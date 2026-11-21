@@ -8,7 +8,7 @@ import { Dashboards } from '../pages/dashboards/Dashboards'
 import { Dashboard, DemoDashboard } from '../pages/dashboard'
 import { JoinDashboard } from '../pages/join-dashboard'
 import { getAccount, type Account } from '../shared/api/account'
-import { api, getToken, setToken, subscribeToSession } from '../shared/api/client'
+import { api, getToken, isMockApi, setToken, subscribeToSession } from '../shared/api/client'
 import { Brand, Icon } from '../shared/ui/Icon'
 
 function PrivateLayout() {
@@ -51,6 +51,9 @@ function PrivateLayout() {
       </div>
     </nav></header>
     <main className="site-main">
+      {isMockApi && <p className="notice server-notice"><Icon name="info" />
+        Локальное демо. Варианты и цены условные. Данные хранятся до перезапуска сервера.
+      </p>}
       {unavailable && <p className="notice server-notice" role="status"><Icon name="info" />
         Сервер TripFlow недоступен. Обновите страницу, чтобы проверить подключение.
       </p>}

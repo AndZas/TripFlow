@@ -1,7 +1,8 @@
 import { useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { returnPath } from '../../shared/api/account'
-import { api, errorMessage, getToken, setToken, subscribeToSession } from '../../shared/api/client'
+import { api, errorMessage, getToken, isMockApi, setToken, subscribeToSession } from '../../shared/api/client'
+import { demoCredentials } from '../../shared/api/demoCredentials'
 import { AuthLayout } from '../../shared/ui/AuthLayout'
 
 export function SignIn() {
@@ -11,15 +12,13 @@ export function SignIn() {
   const [pending, setPending] = useState(false)
   const destination = returnPath(state)
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const fields = new FormData(event.currentTarget)
+  async function signIn(credentials: { email: string; password: string }) {
     setError('')
     setPending(true)
     try {
       const session = await api<{ accessToken: string }>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email: String(fields.get('email')).trim(), password: fields.get('password') }),
+        body: JSON.stringify(credentials),
       })
       setToken(session.accessToken)
     } catch (error) {
@@ -29,15 +28,25 @@ export function SignIn() {
     }
   }
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    void signIn({ email: String(fields.get('email')).trim(), password: String(fields.get('password')) })
+  }
+
   if (token) return <Navigate to={destination} replace />
 
-  return <AuthLayout title="Вход" description="Войдите, чтобы вернуться к своим поездкам."
+  return <AuthLayout title="Вход" description={isMockApi
+    ? 'Локальное демо TripFlow. Для входа используйте тестовые данные.'
+    : 'Войдите, чтобы вернуться к своим поездкам.'}
     alternate={<>Нет аккаунта? <Link to="/sign-up" state={state}>Зарегистрироваться</Link></>}>
     <form onSubmit={submit}>
       <label>Email<input type="email" name="email" autoComplete="username" required /></label>
       <label>Пароль<input type="password" name="password" autoComplete="current-password" required /></label>
       {error && <p role="alert">{error}</p>}
       <button disabled={pending}>{pending ? 'Входим…' : 'Войти'}</button>
+      {isMockApi && <button type="button" className="secondary" disabled={pending}
+        onClick={() => void signIn(demoCredentials)}>Войти в демо</button>}
     </form>
   </AuthLayout>
 }

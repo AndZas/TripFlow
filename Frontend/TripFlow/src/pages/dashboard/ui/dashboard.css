@@ -41,7 +41,7 @@
 .trip-section-heading h2 { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
 .trip-grid {
   display: grid;
-  align-items: start;
+  align-items: stretch;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: clamp(1rem, 2.5vw, 1.6rem);
   margin: 0;
@@ -106,6 +106,7 @@
 .trip-preferences { color: var(--atlas-muted); font-size: .92rem; }
 
 .trip-card-footer, .trip-vote { display: grid; gap: .65rem; }
+.trip-card-footer { margin-top: auto; }
 .trip-heart { width: 100%; }
 .trip-vote .trip-actions > :not(:only-child) { width: auto; }
 .trip-heart.is-voted { background: #f5e8e7; border-color: #e3c8c8; color: #843d51; }
@@ -153,7 +154,8 @@
 .invite-feedback:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; grid-column: 2 / -1; }
 .invite-feedback label { flex: 1 1 14rem; }
 .invite-feedback p { flex-basis: 100%; }
-.trip-editor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.trip-editor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .9rem; }
+.trip-editor-wide { grid-column: 1 / -1; }
 @media (max-width: 43rem) {
   .trip-invite { grid-template-columns: auto minmax(0, 1fr); }
   .trip-invite > button, .invite-feedback:not([hidden]) { grid-column: 1 / -1; }

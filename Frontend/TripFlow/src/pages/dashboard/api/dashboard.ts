@@ -1,5 +1,5 @@
 import { api } from '../../../shared/api/client'
-import type { Card, DashboardDetails, Destination, TripInput } from '../model/types'
+import type { Card, DashboardDetails, Destination, GenerationTarget, PlannedCard, TripInput } from '../model/types'
 
 const dashboardPath = (id: string) => '/dashboards/' + encodeURIComponent(id)
 const cardPath = (dashboardId: string, cardId: string) =>
@@ -8,7 +8,8 @@ const cardPath = (dashboardId: string, cardId: string) =>
 export const getDestinations = (signal: AbortSignal) => api<Destination[]>('/destinations', { signal })
 export const getDashboard = (id: string, signal: AbortSignal) =>
   api<DashboardDetails>(dashboardPath(id), { signal })
-export const getCard = (dashboardId: string, cardId: string) => api<Card>(cardPath(dashboardId, cardId))
+export const getCard = (dashboardId: string, cardId: string, signal?: AbortSignal) =>
+  api<Card>(cardPath(dashboardId, cardId), { signal })
 export const putVote = (dashboardId: string, cardId: string, cardVersion: number) =>
   api<Card>(cardPath(dashboardId, cardId) + '/vote', {
     method: 'PUT',
@@ -25,6 +26,27 @@ export const saveCard = (dashboardId: string, trip: TripInput, cardId?: string) 
 
 export const publishCard = (dashboardId: string, cardId: string) =>
   api<Card>(cardPath(dashboardId, cardId) + '/publish', { method: 'POST' })
+
+export const generateRecommendations = (dashboardId: string, cardId: string, target: GenerationTarget) =>
+  api<PlannedCard>(cardPath(dashboardId, cardId) + '/generation', {
+    method: 'POST',
+    body: JSON.stringify({ target }),
+  })
+
+export const selectHotel = (dashboardId: string, cardId: string, hotelId: string) =>
+  api<PlannedCard>(cardPath(dashboardId, cardId) + '/hotel', {
+    method: 'PUT',
+    body: JSON.stringify({ hotelId }),
+  })
+
+export const selectAttractions = (dashboardId: string, cardId: string, attractionIds: string[]) =>
+  api<PlannedCard>(cardPath(dashboardId, cardId) + '/attractions', {
+    method: 'PUT',
+    body: JSON.stringify({ attractionIds }),
+  })
+
+export const requestBudget = (dashboardId: string, cardId: string) =>
+  api<PlannedCard>(cardPath(dashboardId, cardId) + '/budget', { method: 'POST' })
 
 export const createInvite = (dashboardId: string) =>
   api<{ token: string }>(dashboardPath(dashboardId) + '/invite', { method: 'POST' })

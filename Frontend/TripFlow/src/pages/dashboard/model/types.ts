@@ -7,18 +7,23 @@ export type Card = {
   myVoteVersion: number | null
   myVoteNeedsReview: boolean
   trip: TripInput
+  recommendations?: Recommendations
+  selection?: Selection
+  budget?: Budget
 }
 
 export type TripInput = {
-    destinationId: string
-    startDate: string
-    endDate: string
-    travelers: number
-    budgetRub: number
-    preferences: string | null
+  destinationId: string
+  startDate: string
+  endDate: string
+  travelers: number
+  budgetRub: number
+  preferences: string | null
+  hotelBudgetLimitRub?: number | null
 }
 
 export type DashboardDetails = {
+  id: string
   ownerId: string
   name: string
   description: string | null
@@ -26,4 +31,95 @@ export type DashboardDetails = {
   cards: Card[]
 }
 
-export type Destination = { id: string; city: string }
+type Coordinates = { latitude: number; longitude: number }
+
+export type Destination = {
+  id: string
+  city: string
+  regionName: string | null
+  countryCode: string
+  countryName: string
+  coordinates: Coordinates
+}
+
+type Candidate = {
+  objectId: string
+  name: string
+  address: string | null
+  coordinates: Coordinates | null
+  imageUrl: string | null
+  sourceUrl: string
+  description?: string | null
+  recommendationReason?: string | null
+}
+
+export type Hotel = Candidate & {
+  price: number | null
+  stars?: number | null
+  tariff?: {
+    name: string | null
+    includedServices: {
+      service: string
+      status: 'confirmed' | 'contradicted' | 'unknown'
+      dates: string[] | null
+      sourceUrl: string | null
+    }[]
+  } | null
+}
+
+export type Attraction = Candidate & {
+  category?: string | null
+  price: {
+    amountRub: number
+    basis: 'person_admission' | 'group_admission'
+    kind: 'source' | 'estimate'
+    isFromPrice?: boolean
+    sourceUrl?: string | null
+  } | null
+}
+
+export type CandidateView<T> = { id: string; candidate: T }
+type ErrorDetail = { code: string; message: string; fields?: Record<string, string[]> }
+
+export type RecommendationQueue<T> = {
+  status: 'not_started' | 'pending' | 'succeeded' | 'partial' | 'failed'
+  items: CandidateView<T>[]
+  hasMore: boolean | null
+  error: ErrorDetail | null
+}
+
+type Recommendations = {
+  hotels: RecommendationQueue<Hotel>
+  attractions: RecommendationQueue<Attraction>
+}
+
+type Selection = { hotelId: string | null; attractionIds: string[] }
+export type GenerationTarget = 'all' | keyof Recommendations
+
+export type BudgetSummary = {
+  cardVersion: number
+  accommodationRub: number | null
+  attractionsRub: number
+  expenses: {
+    foodTotalRub: number
+    localTransportTotalRub: number
+    otherExpensesTotalRub: number
+    reserveTotalRub: number
+  }
+  totalRub: number
+  complete: boolean
+  isLowerBound: boolean
+  remainingRub: number | null
+}
+
+export type Budget = {
+  status: 'not_started' | 'pending' | 'succeeded' | 'failed' | 'stale'
+  result: BudgetSummary | null
+  error: ErrorDetail | null
+}
+
+export type PlannedCard = Card & { recommendations: Recommendations; selection: Selection; budget: Budget }
+
+export function hasTripPlan(card: Card): card is PlannedCard {
+  return Boolean(card.recommendations && card.selection && card.budget)
+}

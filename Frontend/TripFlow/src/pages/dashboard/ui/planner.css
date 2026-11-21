@@ -1,0 +1,185 @@
+.trip-planner {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.planner-back {
+  justify-self: start;
+  min-height: 2rem;
+  padding: .2rem 0;
+  color: var(--atlas-forest);
+  border: 0;
+  background: transparent;
+}
+.planner-back:not(:disabled):hover {
+  color: var(--atlas-forest);
+  background: transparent;
+  text-decoration: underline;
+}
+.planner-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; }
+.planner-heading h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
+.planner-heading p { margin-top: .4rem; }
+.planner-muted { color: var(--atlas-muted); }
+.planner-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.planner-steps li {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: .75rem;
+  background: var(--atlas-surface);
+  color: var(--atlas-muted);
+  font-size: .9rem;
+  font-weight: 650;
+}
+.planner-steps li span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--atlas-sage);
+  color: var(--atlas-forest);
+  font-size: .8rem;
+}
+.planner-steps li[data-complete="true"] { color: var(--atlas-forest); }
+.planner-steps li[aria-current="step"] {
+  border-color: var(--atlas-forest);
+  color: #fff;
+  background: var(--atlas-forest);
+}
+.planner-steps li[aria-current="step"] span { background: var(--atlas-accent); }
+.planner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.planner-stage { display: grid; gap: .9rem; min-width: 0; }
+.planner-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  justify-content: space-between;
+  border-top: 1px solid var(--atlas-border);
+  padding-top: .85rem;
+}
+.planner-stage-actions > :only-child { margin-left: auto; }
+.planner-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.planner-hotel-limit {
+  padding: .6rem .85rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: .65rem;
+  background: #f0f2e8;
+}
+.planner-hotel-limit summary { cursor: pointer; font-weight: 650; }
+.planner-hotel-limit label { padding-top: .65rem; }
+.planner-budget { padding: 0; overflow: hidden; }
+.planner-budget-head {
+  padding: 1rem 1.2rem;
+  background: var(--atlas-forest);
+  color: #fff;
+}
+.planner-budget-head h2 { font: 650 .9rem/1.3 "Segoe UI", system-ui, sans-serif; letter-spacing: normal; }
+.planner-budget-head p { font: 400 clamp(1.8rem, 3vw, 2.45rem)/1.2 var(--atlas-display); margin-top: .3rem; }
+.planner-budget-body { display: grid; gap: .8rem; padding: 1rem 1.2rem; font-size: .9rem; }
+.planner-budget-body .trip-costs { margin-top: 0; }
+.planner-budget-body .trip-costs dd,
+.trip-example .trip-costs dd { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.planner-callout, .trip-costs .budget-balance, .trip-costs .budget-over {
+  padding: .55rem .65rem;
+  border-radius: .55rem;
+  background: var(--atlas-sage);
+  color: var(--atlas-forest);
+}
+.planner-callout { margin-top: .5rem; }
+.trip-costs .budget-over { background: #f7eadb; color: #854424; }
+.trip-costs .budget-balance, .trip-costs .budget-over { margin-top: .35rem; font-weight: 650; }
+
+.planner-hotel, .selected-hotel, .planner-place {
+  display: grid;
+  align-items: start;
+  gap: .85rem;
+  padding: .75rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: .85rem;
+  background: #fbfaf2;
+}
+.planner-hotel:has(> img) { grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr); }
+.planner-hotel img, .selected-hotel img, .planner-place img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: .55rem;
+  object-fit: cover;
+}
+.planner-hotel-body, .selected-hotel-info, .planner-place-info { display: grid; gap: .5rem; min-width: 0; }
+.planner-hotel-body h3 {
+  font: 400 clamp(1.35rem, 2.6vw, 1.85rem)/1.14 var(--atlas-display);
+  letter-spacing: -.02em;
+}
+.planner-hotel-body h3 small { font: 650 .83rem "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+.planner-hotel-actions { display: flex; align-items: start; gap: .55rem .75rem; flex-wrap: wrap; }
+.hotel-details { min-width: 0; }
+.hotel-details summary {
+  display: list-item;
+  cursor: pointer;
+  color: var(--atlas-forest);
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  width: fit-content;
+}
+.planner-hotel-actions .hotel-details summary { padding-top: .65rem; }
+.hotel-details div { display: grid; gap: .3rem; margin-top: .35rem; font-size: .875rem; }
+.hotel-price { display: grid; align-content: start; gap: .12rem; }
+.hotel-price strong { color: var(--atlas-forest); font-size: 1.15rem; line-height: 1.22; }
+.hotel-price small { font-size: .75rem; }
+.planner-queue { display: flex; align-items: center; justify-content: space-between; gap: .55rem; flex-wrap: wrap; }
+.planner-queue:empty { display: none; }
+.planner-places { display: grid; gap: .55rem; list-style: none; padding: 0; margin: 0; }
+.planner-place { grid-template-columns: 3.65rem minmax(0, 1fr) auto; align-items: center; }
+.planner-place h3 { font-size: 1rem; }
+.planner-place[data-selected="true"] { border-color: #99ad8d; background: #f0f3e8; }
+.planner-place-info { gap: .18rem; font-size: .86rem; }
+.planner-admission { color: var(--atlas-forest); font-weight: 650; }
+.planner-more-places { justify-self: start; }
+.planner-review-trip { display: grid; gap: .25rem; }
+.planner-review-trip strong { font-size: 1.25rem; }
+.planner-review-trip p { overflow-wrap: anywhere; }
+.selected-hotel:has(> img) { grid-template-columns: clamp(3.75rem, 9vw, 6rem) minmax(0, 1fr); }
+.selected-hotel-info { gap: .32rem; }
+.hotel-identity { display: flex; gap: .35rem .8rem; align-items: start; justify-content: space-between; flex-wrap: wrap; }
+.hotel-identity > div:first-child { display: grid; gap: .13rem; }
+.hotel-identity p { font-size: .8rem; color: var(--atlas-muted); }
+.selected-hotel .hotel-price strong { font-size: 1rem; }
+.plan-places ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+
+@media (max-width: 47rem) {
+  .planner-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 31rem) {
+  .planner-steps { gap: .25rem; }
+  .planner-steps li {
+    flex-direction: column;
+    justify-content: center;
+    gap: .25rem;
+    padding: .35rem .15rem;
+    font-size: .73rem;
+  }
+  .planner-steps li span { width: 1.3rem; height: 1.3rem; }
+  .planner-hotel:has(> img) { grid-template-columns: minmax(0, 1fr); }
+  .planner-hotel img { aspect-ratio: 2 / 1; max-height: 9rem; }
+  .planner-place { gap: .5rem; padding: .55rem; grid-template-columns: 2.6rem minmax(0, 1fr) auto; }
+  .planner-place button { padding-inline: .55rem; }
+}

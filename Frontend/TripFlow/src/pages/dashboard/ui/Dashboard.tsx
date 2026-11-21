@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
-import { ApiError, errorMessage } from '../../../shared/api/client'
+import { ApiError, errorMessage, isMockApi } from '../../../shared/api/client'
 import type { Account } from '../../../shared/api/account'
 import { Icon } from '../../../shared/ui/Icon'
 import { demoCards, demoDetails } from '../model/demo'
-import type { Card, DashboardDetails, Destination } from '../model/types'
+import { hasTripPlan, type Card, type DashboardDetails, type Destination, type PlannedCard } from '../model/types'
 import { getDashboard, getDestinations, getCard, putVote, removeVote, publishCard } from '../api/dashboard'
 import { TripCard, rubles } from './TripCard'
 import { VoteButton } from './VoteButton'
 import { CardEditor } from './CardEditor'
+import { CardPlanner } from './CardPlanner'
 import { InviteControls } from './InviteControls'
+import { PlanSummary, SelectedHotel } from './PlanSummary'
 import './dashboard.css'
+import './planner.css'
 
 export function Dashboard() {
   const { id } = useParams()
@@ -33,9 +36,11 @@ function DashboardScreen({ id }: { id: string }) {
   const account = useOutletContext<Account | null>()
   const [dashboard, setDashboard] = useState<DashboardDetails | null>(null)
   const [editor, setEditor] = useState<{ card?: Card } | null>(null)
+  const [planner, setPlanner] = useState<{ card?: PlannedCard } | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const destinations = useDestinations()
+  const createButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,13 +50,31 @@ function DashboardScreen({ id }: { id: string }) {
     return () => controller.abort()
   }, [id, attempt])
 
-  function updateCard(updated: Card) {
+  const updateCard = useCallback((updated: Card) => {
     setDashboard(current => current && {
       ...current,
       cards: current.cards.some(card => card.id === updated.id)
         ? current.cards.map(card => card.id === updated.id ? updated : card)
         : [...current.cards, updated],
     })
+  }, [])
+
+  function openEditor(card?: Card) {
+    if (card && hasTripPlan(card)) setPlanner({ card })
+    else if (!card && (isMockApi || dashboard?.cards.some(hasTripPlan))) setPlanner({})
+    else setEditor({ card })
+  }
+
+  if (dashboard && planner) {
+    return <CardPlanner dashboardId={id} boardName={dashboard.name} initialCard={planner.card}
+      destinations={destinations} onUpdate={updateCard} onClose={publishedId => {
+        setPlanner(null)
+        requestAnimationFrame(() => {
+          const published = publishedId && document.getElementById('trip-card-' + publishedId)
+          if (published) published.focus()
+          else createButton.current?.focus()
+        })
+      }} />
   }
 
   return <div className="trip-board">
@@ -64,7 +87,7 @@ function DashboardScreen({ id }: { id: string }) {
       {account?.id === dashboard.ownerId && <InviteControls dashboardId={id} />}
       <div className="trip-section-heading">
         <h2>Варианты поездки <span className="count-badge">{dashboard.cards.length}</span></h2>
-        <button type="button" onClick={() => setEditor({})}><Icon name="plus" /> Добавить вариант</button>
+        <button type="button" ref={createButton} onClick={() => openEditor()}><Icon name="plus" /> Создать вариант поездки</button>
       </div>
       {dashboard.cards.length === 0
         ? <div className="panel trip-empty">
@@ -75,12 +98,17 @@ function DashboardScreen({ id }: { id: string }) {
             Посмотреть пример <Icon name="arrowRight" />
           </Link>
         </div>
-        : <ul className="trip-grid">{dashboard.cards.map(card =>
-          <TripCard key={card.id} card={card} destinations={destinations}>
+        : <ul className="trip-grid">{dashboard.cards.map(card => {
+          const plan = hasTripPlan(card) ? card : null
+          const showPlan = plan && (plan.selection.attractionIds.length > 0 || plan.budget.status !== 'not_started')
+          return <TripCard key={card.id} card={card} destinations={destinations}
+            hotel={plan?.selection.hotelId ? <SelectedHotel card={plan} /> : undefined}
+            plan={plan && showPlan ? <PlanSummary card={plan} /> : undefined}>
             {account?.id === card.authorId && <CardActions card={card} dashboardId={id}
-              onEdit={card => setEditor({ card })} onUpdate={updateCard} />}
+              onEdit={openEditor} onUpdate={updateCard} />}
             {card.isPublished && <VoteControls card={card} dashboardId={id} onUpdate={updateCard} />}
-          </TripCard>)}</ul>}
+          </TripCard>
+        })}</ul>}
       {editor && <CardEditor dashboardId={id} card={editor.card} destinations={destinations}
         onClose={() => setEditor(null)} onSave={card => { updateCard(card); setEditor(null) }} />}
     </>}
@@ -153,8 +181,13 @@ function CardActions({ card, dashboardId, onEdit, onUpdate }: {
     setPending(true)
     setError('')
     try {
-      if (action === 'edit') onEdit(await getCard(dashboardId, card.id))
-      else onUpdate(await publishCard(dashboardId, card.id))
+      if (action === 'publish') {
+        onUpdate(await publishCard(dashboardId, card.id))
+      } else {
+        const updated = await getCard(dashboardId, card.id)
+        onUpdate(updated)
+        onEdit(updated)
+      }
     } catch (error) {
       setError(errorMessage(error))
     } finally {
@@ -164,8 +197,11 @@ function CardActions({ card, dashboardId, onEdit, onUpdate }: {
 
   return <div>
     <div className="trip-actions">
-      <button type="button" className="secondary" disabled={pending} onClick={() => act('edit')}>Редактировать</button>
-      {!card.isPublished && <button type="button" disabled={pending} onClick={() => act('publish')}>Опубликовать</button>}
+      <button type="button" className="secondary" disabled={pending} onClick={() => act('edit')}>
+        {hasTripPlan(card) && !card.isPublished ? 'Продолжить черновик' : 'Редактировать'}
+      </button>
+      {!card.isPublished && !hasTripPlan(card) &&
+        <button type="button" disabled={pending} onClick={() => act('publish')}>Опубликовать</button>}
     </div>
     {error && <p role="alert">{error}</p>}
   </div>

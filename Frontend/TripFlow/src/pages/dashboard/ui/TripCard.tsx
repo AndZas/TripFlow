@@ -9,12 +9,13 @@ const dates = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZone: 
 const nightPlural = new Intl.PluralRules('ru-RU')
 const nightUnits: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'ночь', few: 'ночи' }
 
-export function TripCard({ card, destinations, title, label, alternateArt = false, plan, children }: {
+export function TripCard({ card, destinations, title, label, alternateArt = false, hotel, plan, children }: {
   card: Card
   destinations: Destination[]
   title?: string
   label?: string
   alternateArt?: boolean
+  hotel?: ReactNode
   plan?: ReactNode
   children?: ReactNode
 }) {
@@ -27,7 +28,7 @@ export function TripCard({ card, destinations, title, label, alternateArt = fals
   const nights = (end.getTime() - start.getTime()) / 86_400_000
   const nightUnit = nightUnits[nightPlural.select(nights)] ?? 'ночей'
 
-  return <li className="panel trip-card">
+  return <li className="panel trip-card" id={'trip-card-' + card.id} tabIndex={-1}>
     <div className={`trip-card-art${isMoscow ? ' trip-card-art-moscow' : ''}${alternateArt ? ' trip-card-art-alternate' : ''}`}
       aria-hidden="true" />
     <div className={label ? 'trip-card-heading has-label' : 'trip-card-heading'}>
@@ -46,8 +47,9 @@ export function TripCard({ card, destinations, title, label, alternateArt = fals
       <div><dt>Путешественники</dt><dd>{trip.travelers}</dd></div>
     </dl>
     {trip.preferences && <p className="trip-preferences">{trip.preferences}</p>}
+    {hotel}
     {plan && <details className="trip-plan">
-      <summary><span>План и расходы <small>Демо</small></span>
+      <summary><span>План и расходы {label && <small>Демо</small>}</span>
         <Icon name="chevron" />
       </summary>
       <div className="trip-example">{plan}</div>

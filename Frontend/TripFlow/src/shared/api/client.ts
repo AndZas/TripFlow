@@ -1,4 +1,6 @@
-let accessToken = sessionStorage.getItem('tripflow.accessToken')
+export const isMockApi = import.meta.env.DEV && import.meta.env.MODE === 'mock'
+const sessionKey = isMockApi ? 'tripflow.mockAccessToken' : 'tripflow.accessToken'
+let accessToken = sessionStorage.getItem(sessionKey)
 const sessionEvents = new EventTarget()
 
 export function getToken() {
@@ -7,8 +9,8 @@ export function getToken() {
 
 export function setToken(token: string | null) {
   accessToken = token
-  if (token) sessionStorage.setItem('tripflow.accessToken', token)
-  else sessionStorage.removeItem('tripflow.accessToken')
+  if (token) sessionStorage.setItem(sessionKey, token)
+  else sessionStorage.removeItem(sessionKey)
   sessionEvents.dispatchEvent(new Event('change'))
 }
 
