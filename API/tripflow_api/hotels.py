@@ -133,7 +133,7 @@ class HotelSearch:
         self.conditions = [item for item in conditions if item["role"] != "note" and not item["ambiguous"]]
         self.nights = (request.trip.endDate - request.trip.startDate).days
         self.excluded = set(request.excludedObjectIds or [])
-        self.exchange = Exchange(tools)
+        self.exchange = Exchange(lambda: tools.rates())
         self.sources = HotelSources(tools, geo_key)
         self.region = local_region(destination)
         self.destination_place = None

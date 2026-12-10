@@ -17,7 +17,9 @@ from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 
 from .database import Database
-from .portal import ASSETS, Account, configure_portal, data as portal_data, router as portal_router, signed_in
+from .portal import (
+    ASSETS, ASSET_ROOT, PORTAL_ASSETS_URL, Account, configure_portal, data as portal_data, router as portal_router, signed_in,
+)
 from .schemas import (
     BudgetRequest, Destination, ErrorDetail, ErrorResponse, LegacyTrip, RecommendationsRequest, TaskAccepted,
     TaskRequest, TaskStatus,
@@ -73,7 +75,7 @@ async def lifespan(app: FastAPI):
         app.state.portal_attempts = {}
         tasks = TaskStore(database, provider, bool(key), external, legacy)
         app.state.tasks = tasks
-        tasks.prune_usage()
+        tasks.prune_expired()
         app.state.usage_pruned = int(time.time()) // 86400
         recovery = [asyncio.create_task(tasks.run(*identity)) for identity in tasks.pending()]
         recovery.append(asyncio.create_task(recover_hotels(tasks)))
@@ -84,13 +86,15 @@ async def lifespan(app: FastAPI):
             await asyncio.gather(*recovery, return_exceptions=True)
 
 
-app = FastAPI(title="TripFlow API", version="1.1.0", lifespan=lifespan, description=(
+app = FastAPI(title="TripFlow API", version="1.2.0", lifespan=lifespan, description=(
     "Stage 2: hotel recommendations use verified web sources and return a group price in RUB "
-    "for one separate room per traveler and all nights. Attractions and budget are test data. "
-    "Follow the relative Location after 202. The hotels category may complete with partial results."
+    "for one separate room per traveler and all nights. Attractions use DeepSeek Search with a Geoapify fallback. "
+    "Budget uses local reference rates and DeepSeek to estimate additional expenses. "
+    "Follow the relative Location after 202. Recommendation tasks may complete with partial results."
 ))
 app.include_router(portal_router)
-app.mount("/portal/assets", StaticFiles(directory=ASSETS), name="portal-assets")
+app.mount(PORTAL_ASSETS_URL, StaticFiles(directory=ASSETS), name="portal-release-assets")
+app.mount(ASSET_ROOT, StaticFiles(directory=ASSETS), name="portal-assets")
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 error_responses = {
     401: {"model": ErrorResponse},
@@ -128,7 +132,7 @@ async def record_api_usage(request: Request, call_next):
                 tasks.record_usage(client, request.method, status)
                 day = int(time.time()) // 86400
                 if app.state.usage_pruned < day:
-                    tasks.prune_usage()
+                    tasks.prune_expired()
                     app.state.usage_pruned = day
             except Exception:
                 logger.exception("Could not record API usage")
@@ -206,7 +210,7 @@ recommendation_examples = {
     }}
     for target, label, limit, refinement in (
         ("hotels", "Отели", 50000, "Можно дальше от центра"),
-        ("attractions", "Достопримечательности", 5000, "Музеи и парки"),
+        ("attractions", "Достопримечательности", None, "Музеи и парки"),
     )
 }
 budget_examples = {"budget": {"summary": "Смета поездки", "value": {
@@ -267,8 +271,16 @@ async def builder_destinations(request: Request, _client: BuilderClient) -> list
 
 @portal_data.get("/builder/cities")
 async def builder_cities(request: Request, _client: BuilderClient, q: Annotated[str, Query(max_length=120)] = "") -> dict:
-    return await city_suggestions(request.app.state.external, request.app.state.geoapify_key, q.strip(),
-                                  request.app.state.tasks.hotels.remember_place)
+    state = request.app.state
+    query = q.strip()
+    result = await city_suggestions(state.external, state.geoapify_key, query, state.tasks.hotels.remember_place)
+    if result["items"] or not query:
+        return result
+    local = [
+        {"label": f"{row['city']}, {row['countryName']}", **state.tasks.destinations[row["id"]].model_dump()}
+        for row in state.destinations if row["city"].casefold().startswith(query.casefold())
+    ]
+    return {"status": "ok", "items": local} if local else result
 
 
 @portal_data.post("/builder/recommendations", status_code=202)
@@ -291,6 +303,18 @@ async def builder_task_status(taskId: str, request: Request, response: Response,
 
 
 app.include_router(portal_data)
+
+
+def openapi_with_request_examples():
+    schema = FastAPI.openapi(app)
+    examples = schema["paths"]["/v1/recommendations"]["post"]["requestBody"]["content"]["application/json"]["examples"]
+    # FastAPI removes nulls from OpenAPI metadata, but the example body needs its required nullable fields.
+    for kind, example in recommendation_examples.items():
+        examples[kind]["value"] = example["value"]
+    return schema
+
+
+app.openapi = openapi_with_request_examples
 
 
 @app.get("/health", include_in_schema=False)

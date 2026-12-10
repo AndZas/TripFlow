@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -7,7 +8,7 @@ from typing import Annotated, Literal
 
 from anyio import to_thread
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from .database import Database
@@ -21,6 +22,15 @@ from .portal_store import (
 
 
 ASSETS = Path(__file__).with_name("portal_assets")
+ASSET_ROOT = "/portal/assets"
+asset_digest = hashlib.sha256()
+for asset in sorted(ASSETS.iterdir()):
+    if asset.suffix in (".css", ".js"):
+        asset_digest.update(asset.name.encode("utf-8") + b"\0" + asset.read_bytes())
+PORTAL_ASSETS_URL = f"{ASSET_ROOT}/{asset_digest.hexdigest()[:16]}"
+PORTAL_HTML = (ASSETS / "index.html").read_text(encoding="utf-8").replace(
+    ASSET_ROOT + "/", PORTAL_ASSETS_URL + "/",
+)
 SESSION_COOKIE = "tripflow_portal"
 EMAIL = r"[^\s@]+@[^\s@]+\.[^\s@]+"
 AUTH_LIMIT = 12
@@ -63,9 +73,9 @@ async def open_portal() -> RedirectResponse:
 
 
 @router.get("/portal")
-async def portal_page() -> FileResponse:
-    return FileResponse(ASSETS / "index.html", headers={
-        "Cache-Control": "no-cache",
+async def portal_page() -> HTMLResponse:
+    return HTMLResponse(PORTAL_HTML, headers={
+        "Cache-Control": "no-store",
         "Content-Security-Policy": (
             "default-src 'self'; img-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         ),

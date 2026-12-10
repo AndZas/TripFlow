@@ -1,12 +1,16 @@
 **
 !API/
 !API/requirements.txt
+!API/research/
+!API/research/data-coverage-russia-2026-10-28/
+!API/research/data-coverage-russia-2026-10-28/rosstat-budget-reference-2026-09.json
 !API/tripflow_api/
 !API/tripflow_api/*.py
 !API/tripflow_api/portal_assets/
 !API/tripflow_api/portal_assets/index.html
 !API/tripflow_api/portal_assets/portal.css
 !API/tripflow_api/portal_assets/portal.js
+!API/tripflow_api/portal_assets/portal-boot.js
 !API/tripflow_api/portal_assets/card-builder.js
 !API/tripflow_api/portal_assets/preference-view.js
 !shared/

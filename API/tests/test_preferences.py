@@ -272,7 +272,8 @@ class PreferenceApiTest(unittest.TestCase):
         self.resources.enter_context(patch.dict(os.environ, {
             "TRIPFLOW_STATE_PATH": str(Path(directory) / "state.sqlite3"), "DATABASE_URL": url,
             "TRIPFLOW_PORTAL_ADMIN_EMAIL": self.owner["email"], "TRIPFLOW_PORTAL_ADMIN_PASSWORD": self.owner["password"],
-            "DEEPSEEK_API_KEY": "test-provider-key", "HOTEL_ENRICHMENT": "off", "RENDER": "",
+            "DEEPSEEK_API_KEY": "test-provider-key", "GEOAPIFY_API_KEY": "test-places",
+            "HOTEL_ENRICHMENT": "off", "RENDER": "",
         }))
         self.calls = []
         self.hotel_provider = HotelProvider()
@@ -284,7 +285,10 @@ class PreferenceApiTest(unittest.TestCase):
             return self.hotel_provider(request)
         self.assertEqual(request.headers["Authorization"], "Bearer test-provider-key")
         body = json.loads(request.content)
-        if request.url.path != "/chat/completions" or "destination" in json.loads(body["messages"][1]["content"]):
+        if request.url.path != "/chat/completions":
+            return self.hotel_provider(request)
+        input_data = json.loads(body["messages"][1]["content"])
+        if "destination" in input_data or "places" in input_data:
             return self.hotel_provider(request)
         self.calls.append(body)
         response = self.handle(body)
