@@ -1,12 +1,17 @@
 import { randomUUID } from 'node:crypto'
+import { demoCards } from '../src/pages/dashboard/model/demo'
 import type {
-  Attraction, Budget, CandidateView, Card, GenerationTarget, Hotel, PlannedCard,
+  Attraction, Budget, CandidateView, Card, GenerationInput, GenerationTarget, Hotel, PlannedCard,
   RecommendationQueue, TripInput,
 } from '../src/pages/dashboard/model/types'
 
+type SearchTarget = Exclude<GenerationTarget, 'all'>
+type SearchCriteria = { maxTotalRub: number | null; refinement: string | null; targetHotelTotalRub: number | null }
+
 export type StoredCard = Omit<PlannedCard, 'myVoteVersion' | 'myVoteNeedsReview' | 'voteCount'> & {
   votes: Map<string, number>
-  pendingGenerations: Set<() => void>
+  pendingGenerations: Map<string, () => void>
+  lastSearch: Partial<Record<SearchTarget, SearchCriteria>>
 }
 
 const emptyQueue = <T>(): RecommendationQueue<T> => ({
@@ -19,43 +24,51 @@ const emptyBudget = (status: 'not_started' | 'stale' = 'not_started'): Budget =>
 export function createCard(authorId: string, trip: TripInput): StoredCard {
   return {
     id: randomUUID(), authorId, trip, isPublished: false, version: 1, votes: new Map(),
-    pendingGenerations: new Set(),
+    pendingGenerations: new Map(), lastSearch: {},
     recommendations: { hotels: emptyQueue(), attractions: emptyQueue() },
     selection: { hotelId: null, attractionIds: [] },
     budget: emptyBudget(),
   }
 }
 
-export function cardView(card: StoredCard, accountId: string): Card {
-  const { votes, pendingGenerations, ...view } = card
+export function cardView(card: StoredCard, accountId: string, includePlanning = false): Card {
+  const { votes, pendingGenerations, lastSearch, recommendations, selection, budget, ...view } = card
   const myVoteVersion = votes.get(accountId) ?? null
   return {
     ...view, voteCount: votes.size, myVoteVersion,
     myVoteNeedsReview: myVoteVersion !== null && myVoteVersion !== card.version,
+    ...(includePlanning && { recommendations, selection, budget }),
   }
 }
 
 export function changeCard(card: StoredCard) {
   card.version += 1
-  for (const cancel of card.pendingGenerations) cancel()
+  for (const cancel of card.pendingGenerations.values()) cancel()
   card.pendingGenerations.clear()
   if (card.budget.status !== 'not_started') card.budget = emptyBudget('stale')
+}
+
+function resetForTrip<T>(queue: RecommendationQueue<T>, selected: string[]): RecommendationQueue<T> {
+  return {
+    ...emptyQueue<T>(),
+    items: selectedItems(queue, selected).map(item => ({ ...item, needsReview: true })),
+  }
 }
 
 export function updateTrip(card: StoredCard, trip: TripInput) {
   const previous = card.trip
   if (JSON.stringify(previous) === JSON.stringify(trip)) return
   changeCard(card)
-  const destinationChanged = trip.destinationId !== previous.destinationId
-  if (destinationChanged || trip.startDate !== previous.startDate || trip.endDate !== previous.endDate ||
-    trip.travelers !== previous.travelers || trip.hotelBudgetLimitRub !== previous.hotelBudgetLimitRub) {
-    card.recommendations.hotels = emptyQueue()
-    card.selection.hotelId = null
+  const { hotels, attractions } = card.recommendations
+  if (trip.destinationId !== previous.destinationId || trip.startDate !== previous.startDate ||
+    trip.endDate !== previous.endDate || trip.travelers !== previous.travelers) {
+    card.recommendations.hotels = resetForTrip(hotels, card.selection.hotelId ? [card.selection.hotelId] : [])
+    card.recommendations.attractions = resetForTrip(attractions, card.selection.attractionIds)
+  } else {
+    hotels.hasMore = null
+    attractions.hasMore = null
   }
-  if (destinationChanged) {
-    card.recommendations.attractions = emptyQueue()
-    card.selection.attractionIds = []
-  }
+  card.lastSearch = {}
   card.trip = trip
 }
 
@@ -71,6 +84,7 @@ function candidateInfo(objectId: string, name: string) {
 }
 
 function mockHotels(trip: TripInput): Hotel[] {
+  if (trip.destinationId !== 'ru-moscow') return []
   const count = nights(trip)
   if (!count) return []
   return [
@@ -94,7 +108,7 @@ function mockHotels(trip: TripInput): Hotel[] {
       imageUrl: '/demo-media/' + id + '.jpg',
       price: price !== null && Number.isSafeInteger(price) ? price : null,
     }
-  }).filter(({ price }) => trip.hotelBudgetLimitRub == null || (price !== null && price <= trip.hotelBudgetLimitRub))
+  })
 }
 
 const mockAttractions: Attraction[] = [
@@ -108,19 +122,23 @@ const mockAttractions: Attraction[] = [
     price: null },
   { ...candidateInfo('place-tour', 'Прогулка с гидом'), category: 'Экскурсия',
     price: { amountRub: 2100, basis: 'group_admission', kind: 'estimate', isFromPrice: true } },
+  { ...candidateInfo('place-garden', 'Ботанический сад'), category: 'Парк',
+    price: { amountRub: 400, basis: 'person_admission', kind: 'estimate' } },
 ]
 
-function prepareBatch<T>(queue: RecommendationQueue<T>, available: T[]) {
+function prepareBatch<T extends Hotel | Attraction>(queue: RecommendationQueue<T>, available: T[], count: number) {
   const { status, error, hasMore } = queue
   queue.status = 'pending'
   queue.error = null
   queue.hasMore = null
   return {
     apply() {
-      const next = available.slice(queue.items.length, queue.items.length + 2)
+      const excluded = new Set(queue.items.filter(item => !item.needsReview).map(item => item.candidate.objectId))
+      const remaining = available.filter(candidate => !excluded.has(candidate.objectId))
+      const next = remaining.slice(0, count)
       queue.items.push(...next.map(candidate => ({ id: randomUUID(), candidate })))
       queue.status = 'succeeded'
-      queue.hasMore = queue.items.length < available.length
+      queue.hasMore = remaining.length > count
     },
     restore() {
       Object.assign(queue, { status, error, hasMore })
@@ -128,20 +146,60 @@ function prepareBatch<T>(queue: RecommendationQueue<T>, available: T[]) {
   }
 }
 
-export function generationQueues(card: StoredCard, target: GenerationTarget) {
-  return target === 'all' ? Object.values(card.recommendations) : [card.recommendations[target]]
+function admissionTotal(price: Attraction['price'], travelers: number) {
+  return price === null ? null : price.amountRub * (price.basis === 'person_admission' ? travelers : 1)
 }
 
-export function startGeneration(card: StoredCard, target: GenerationTarget) {
+function searchLimit(card: StoredCard, target: SearchTarget, replaceAttractionId?: string | null) {
+  const budget = card.budget.result
+  if (!budget?.complete || budget.isLowerBound) return null
+  const replacement = card.recommendations.attractions.items.find(item => item.id === replaceAttractionId)
+  const released = target === 'hotels' ? budget.accommodationRub
+    : replacement && admissionTotal(replacement.candidate.price, card.trip.travelers)
+  return Math.max(0, card.trip.budgetRub - (budget.totalRub - (released ?? 0)))
+}
+
+function withinLimit(price: number | null, limit: number | null) {
+  return price === null || limit === null || price <= limit
+}
+
+export function startGeneration(card: StoredCard, input: GenerationInput) {
+  const { target, refinement, replaceAttractionId, targetHotelTotalRub } = input
+  const key = JSON.stringify(input)
+  if (card.pendingGenerations.has(key)) return true
+  const targets: SearchTarget[] = target === 'all' ? ['hotels', 'attractions'] : [target]
+  const searches = targets.map(target => ({
+    target, criteria: {
+      maxTotalRub: searchLimit(card, target, replaceAttractionId), refinement: refinement ?? null,
+      targetHotelTotalRub: target === 'hotels' ? targetHotelTotalRub ?? null : null,
+    },
+  }))
+  if (searches.some(({ target, criteria }) => {
+    const queue = card.recommendations[target]
+    const previous = card.lastSearch[target]
+    return queue.status === 'pending' || (queue.hasMore === false && previous?.refinement === criteria.refinement &&
+      previous.maxTotalRub === criteria.maxTotalRub && previous.targetHotelTotalRub === criteria.targetHotelTotalRub)
+  })) return false
+
   const version = card.version
-  const batches: ReturnType<typeof prepareBatch>[] = []
-  if (target !== 'attractions') batches.push(prepareBatch(card.recommendations.hotels, mockHotels(card.trip)))
-  if (target !== 'hotels') batches.push(prepareBatch(card.recommendations.attractions, mockAttractions))
+  const batches = searches.map(({ target, criteria }) => {
+    if (target === 'attractions') return prepareBatch(card.recommendations.attractions,
+      card.trip.destinationId === 'ru-moscow' ? mockAttractions
+        .filter(place => withinLimit(admissionTotal(place.price, card.trip.travelers), criteria.maxTotalRub)) : [], 4)
+    const hotels = mockHotels(card.trip).filter(hotel => withinLimit(hotel.price, criteria.maxTotalRub))
+    const hotelTotal = criteria.targetHotelTotalRub
+    if (hotelTotal !== null) {
+      const distance = (hotel: Hotel) => hotel.price === null ? Number.MAX_SAFE_INTEGER : Math.abs(hotel.price - hotelTotal)
+      hotels.sort((first, second) => distance(first) - distance(second))
+    }
+    return prepareBatch(card.recommendations.hotels, hotels, 3)
+  })
 
   const timer = setTimeout(() => {
-    card.pendingGenerations.delete(cancel)
+    card.pendingGenerations.delete(key)
     if (card.version !== version) return
     for (const batch of batches) batch.apply()
+    for (const { target, criteria } of searches) card.lastSearch[target] = criteria
   }, target === 'hotels' ? 650 : 1100)
 
   function cancel() {
@@ -149,53 +207,77 @@ export function startGeneration(card: StoredCard, target: GenerationTarget) {
     for (const batch of batches) batch.restore()
   }
 
-  card.pendingGenerations.add(cancel)
+  card.pendingGenerations.set(key, cancel)
+  return true
 }
 
 export function selectedItems<T>(queue: RecommendationQueue<T>, ids: string[]): CandidateView<T>[] {
   return queue.items.filter(item => ids.includes(item.id))
 }
 
+export function createDemoCards(authorId: string): StoredCard[] {
+  const draft: TripInput = {
+    destinationId: 'ru-moscow', startDate: '2027-07-02', endDate: '2027-07-04',
+    travelers: 3, budgetRub: 55000, preferences: 'Прогулки и парки',
+  }
+  return [...demoCards.map(card => card.trip), draft].map((trip, index) => {
+    const card = createCard(authorId, trip)
+    const { hotels, attractions } = card.recommendations
+    prepareBatch(hotels, mockHotels(trip), 3).apply()
+    prepareBatch(attractions, mockAttractions, 4).apply()
+    if (trip === draft) return card
+    card.selection.hotelId = hotels.items[index].id
+    card.selection.attractionIds = index === 0
+      ? [attractions.items[0].id, attractions.items[1].id] : [attractions.items[2].id]
+    card.isPublished = true
+    card.budget = calculateBudget(card)
+    return card
+  })
+}
+
 export function startBudget(card: StoredCard) {
   const job: Budget = { status: 'pending', result: null, error: null }
   card.budget = job
   setTimeout(() => {
-    if (card.budget !== job) return
-    const { trip, selection, recommendations } = card
-    const hotel = recommendations.hotels.items.find(item => item.id === selection.hotelId)
-    const accommodationRub = nights(trip) ? hotel?.candidate.price ?? null : 0
-    const visits = selectedItems(recommendations.attractions, selection.attractionIds)
-    let complete = accommodationRub !== null
-    let isLowerBound = !complete
-    let attractionsRub = 0
-    for (const { candidate } of visits) {
-      const { price } = candidate
-      if (price === null) {
-        complete = false
-        isLowerBound = true
-      } else {
-        attractionsRub += price.amountRub * (price.basis === 'person_admission' ? trip.travelers : 1)
-        isLowerBound ||= Boolean(price.isFromPrice)
-      }
-    }
-    const travelerDays = (nights(trip) + 1) * trip.travelers
-    const expenses = {
-      foodTotalRub: travelerDays * 1200,
-      localTransportTotalRub: travelerDays * 350,
-      otherExpensesTotalRub: 0,
-      reserveTotalRub: Math.ceil(trip.budgetRub / 10),
-    }
-    const totalRub = Object.values(expenses).reduce((sum, expense) => sum + expense,
-      (accommodationRub ?? 0) + attractionsRub)
-    if (!Number.isSafeInteger(totalRub)) {
-      card.budget = { status: 'failed', result: null,
-        error: { code: 'BUDGET_RANGE', message: 'Смета выходит за допустимый диапазон сумм.' } }
-      return
-    }
-    card.budget = {
-      status: 'succeeded', error: null,
-      result: { cardVersion: card.version, accommodationRub, attractionsRub, expenses, totalRub,
-        complete, isLowerBound, remainingRub: isLowerBound ? null : trip.budgetRub - totalRub },
-    }
+    if (card.budget === job) card.budget = calculateBudget(card)
   }, 800)
+}
+
+function calculateBudget(card: StoredCard): Budget {
+  const { trip, selection, recommendations } = card
+  const hotel = recommendations.hotels.items.find(item => item.id === selection.hotelId)
+  const accommodationRub = nights(trip) ? hotel?.candidate.price ?? null : 0
+  const visits = selectedItems(recommendations.attractions, selection.attractionIds)
+  let complete = accommodationRub !== null
+  let isLowerBound = !complete
+  let attractionsRub = 0
+  for (const { candidate } of visits) {
+    const { price } = candidate
+    if (price === null) {
+      complete = false
+      isLowerBound = true
+    } else {
+      attractionsRub += admissionTotal(price, trip.travelers) ?? 0
+      isLowerBound ||= Boolean(price.isFromPrice)
+    }
+  }
+  const travelerDays = (nights(trip) + 1) * trip.travelers
+  const expenses = {
+    foodTotalRub: travelerDays * 1200,
+    localTransportTotalRub: travelerDays * 350,
+    otherExpensesTotalRub: 0,
+    reserveTotalRub: Math.ceil(trip.budgetRub / 10),
+  }
+  const totalRub = Object.values(expenses).reduce((sum, expense) => sum + expense,
+    (accommodationRub ?? 0) + attractionsRub)
+  if (!Number.isSafeInteger(totalRub)) {
+    return { status: 'failed', result: null,
+      error: { code: 'BUDGET_RANGE', message: 'Смета выходит за допустимый диапазон сумм.' } }
+  }
+  return {
+    status: 'succeeded', error: null,
+    result: { cardVersion: card.version, accommodationRub, attractionsRub, expenses, totalRub,
+      perPersonRub: Math.ceil(totalRub / trip.travelers),
+      complete, isLowerBound, remainingRub: isLowerBound ? null : trip.budgetRub - totalRub },
+  }
 }

@@ -5,7 +5,7 @@ import catalog from '../../../shared/data/destinations.json'
 import { demoCredentials } from '../src/shared/api/demoCredentials'
 import type { Account } from '../src/shared/api/account'
 import type { DashboardDetails, TripInput } from '../src/pages/dashboard/model/types'
-import { cardView, changeCard, createCard, generationQueues, startBudget, startGeneration,
+import { cardView, changeCard, createCard, createDemoCards, startBudget, startGeneration,
   updateTrip, type StoredCard } from './card'
 
 type StoredAccount = Account & { passwordHash: string }
@@ -57,7 +57,7 @@ function isDate(value: string) {
 }
 
 function tripInput(body: Fields): TripInput {
-  const { destinationId, startDate, endDate, travelers, budgetRub, preferences, hotelBudgetLimitRub } = body
+  const { destinationId, startDate, endDate, travelers, budgetRub, preferences } = body
   const errors: Errors = {}
   if (typeof destinationId !== 'string' || !catalog.destinations.some(city => city.id === destinationId)) {
     errors.destinationId = ['Выберите город из справочника.']
@@ -75,15 +75,10 @@ function tripInput(body: Fields): TripInput {
   if ((preferences != null && typeof preferences !== 'string') || text(preferences).length > 2000) {
     errors.preferences = ['Предпочтения должны содержать не более 2000 символов.']
   }
-  if (hotelBudgetLimitRub != null && (typeof hotelBudgetLimitRub !== 'number' ||
-      !Number.isSafeInteger(hotelBudgetLimitRub) || hotelBudgetLimitRub < 1)) {
-    errors.hotelBudgetLimitRub = ['Укажите положительный лимит на отель в целых рублях.']
-  }
   if (Object.keys(errors).length) throw new Problem(400, { errors })
   return {
     destinationId: destinationId as string, startDate: startDate as string, endDate: endDate as string,
     travelers: travelers as number, budgetRub: budgetRub as number, preferences: text(preferences) || null,
-    hotelBudgetLimitRub: startDate === endDate ? null : (hotelBudgetLimitRub as number | null | undefined) ?? null,
   }
 }
 
@@ -107,6 +102,7 @@ export function mockApi(): Plugin {
   const accounts = new Map<string, StoredAccount>()
   const sessions = new Map<string, { account: StoredAccount; expiresAt: Date }>()
   const boards = new Map<string, Board>()
+  const demoBoardIds = new Map<string, string>()
 
   function addAccount(email: string, password: string) {
     const id = randomUUID()
@@ -115,9 +111,25 @@ export function mockApi(): Plugin {
     return account
   }
 
+  function issueSession(account: StoredAccount) {
+    const accessToken = randomBytes(32).toString('hex')
+    const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000)
+    sessions.set(accessToken, { account, expiresAt })
+    return { accessToken, tokenType: 'Bearer', expiresAt, user: accountView(account) }
+  }
+
+  function openDemoBoard(accountId: string) {
+    const existing = boards.get(demoBoardIds.get(accountId) ?? '')
+    const board = existing ?? makeBoard(accountId, 'Поездка в Москву',
+      'Тестовый дашборд с готовыми вариантами и черновиком.')
+    if (!board.cards.length) board.cards = createDemoCards(accountId)
+    boards.set(board.id, board)
+    demoBoardIds.set(accountId, board.id)
+    return board
+  }
+
   const demo = addAccount(demoCredentials.email, demoCredentials.password)
-  const demoBoard = makeBoard(demo.id, 'Поездка в Москву', 'Попробуйте добавить и опубликовать вариант поездки.')
-  boards.set(demoBoard.id, demoBoard)
+  openDemoBoard(demo.id)
 
   async function handle(req: IncomingMessage, res: ServerResponse, path: string) {
     const method = req.method
@@ -140,18 +152,24 @@ export function mockApi(): Plugin {
         throw new Problem(401)
       }
       const account = existing ?? addAccount(email, password)
-      const token = randomBytes(32).toString('hex')
-      const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000)
-      sessions.set(token, { account, expiresAt })
-      return reply(res, register ? 201 : 200, {
-        accessToken: token, tokenType: 'Bearer', expiresAt, user: accountView(account),
-      }, register ? '/api/auth/me' : undefined)
+      return reply(res, register ? 201 : 200, issueSession(account), register ? '/api/auth/me' : undefined)
     }
 
     const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1]
-    const session = token && sessions.get(token)
-    if (!session || session.expiresAt.getTime() <= Date.now()) throw new Problem(401)
-    const { account } = session
+    const session = token ? sessions.get(token) : undefined
+    const active = session && session.expiresAt.getTime() > Date.now() ? session : undefined
+    if (route === 'POST /demo/session') {
+      const account = active?.account ?? demo
+      const accessToken = active && token ? token : issueSession(account).accessToken
+      return reply(res, 200, { accessToken, dashboardId: openDemoBoard(account.id).id })
+    }
+    if (!active || !token) throw new Problem(401)
+    const { account } = active
+    if (route === 'GET /destinations/search') {
+      const query = new URLSearchParams((req.url ?? '').split('?')[1]).get('q')?.trim().toLocaleLowerCase('ru')
+      if (!query || query.length > 120) throw new Problem(400, { errors: { q: ['Введите название города.'] } })
+      return reply(res, 200, catalog.destinations.filter(city => city.city.toLocaleLowerCase('ru').includes(query)))
+    }
     if (route === 'GET /auth/me') return reply(res, 200, accountView(account))
     if (route === 'POST /auth/logout') {
       sessions.delete(token)
@@ -190,6 +208,12 @@ export function mockApi(): Plugin {
       const cards = board.cards.filter(canSee).map(card => cardView(card, account.id))
       return reply(res, 200, { ...boardSummary(board), cards })
     }
+    if (suffix === '' && method === 'DELETE') {
+      if (board.ownerId !== account.id) throw new Problem(403)
+      for (const card of board.cards) changeCard(card)
+      boards.delete(boardId)
+      return reply(res, 204)
+    }
     if (suffix === '/invite' && method === 'POST') {
       if (board.ownerId !== account.id) throw new Problem(403)
       board.invite = randomBytes(32).toString('hex')
@@ -206,7 +230,7 @@ export function mockApi(): Plugin {
     const [, cardId, action] = cardMatch
     const card = board.cards.find(candidate => candidate.id === cardId && canSee(candidate))
     if (!card) throw new Problem(404)
-    const respondWithCard = (status = 200) => reply(res, status, cardView(card, account.id))
+    const respondWithCard = (status = 200, includePlanning = true) => reply(res, status, cardView(card, account.id, includePlanning))
     if (action === '' && method === 'GET') return respondWithCard()
     if (action === '/vote') {
       if (!card.isPublished) throw new Problem(404)
@@ -214,7 +238,7 @@ export function mockApi(): Plugin {
         const { cardVersion } = await readJson(req)
         if (cardVersion !== card.version) throw new Problem(409)
         card.votes.set(account.id, card.version)
-        return respondWithCard()
+        return respondWithCard(200, false)
       }
       if (method === 'DELETE') {
         card.votes.delete(account.id)
@@ -222,50 +246,77 @@ export function mockApi(): Plugin {
       }
     }
     if (card.authorId !== account.id) throw new Problem(403)
+    if (action === '' && method === 'DELETE') {
+      changeCard(card)
+      board.cards = board.cards.filter(item => item !== card)
+      return reply(res, 204)
+    }
     if (action === '' && method === 'PUT') {
       updateTrip(card, tripInput(await readJson(req)))
       return respondWithCard()
     }
     if (action === '/publish' && method === 'POST') {
       card.isPublished = true
-      return respondWithCard()
+      return respondWithCard(200, false)
     }
     if (action === '/generation' && method === 'POST') {
-      const { target } = await readJson(req)
-      if (target !== 'all' && target !== 'hotels' && target !== 'attractions') throw new Problem(400)
-      const queues = generationQueues(card, target)
-      if (queues.some(queue => queue.status === 'pending' || queue.hasMore === false)) throw new Problem(409)
-      startGeneration(card, target)
+      const { target, refinement, replaceAttractionId, targetHotelTotalRub } = await readJson(req)
+      if (target !== 'all' && target !== 'hotels' && target !== 'attractions') {
+        throw new Problem(400, { errors: { target: ['Выберите тип подбора.'] } })
+      }
+      if ((refinement != null && typeof refinement !== 'string') || text(refinement).length > 2000) {
+        throw new Problem(400, { errors: { refinement: ['Введите не более 2000 символов.'] } })
+      }
+      if (targetHotelTotalRub != null && (target === 'attractions' || typeof targetHotelTotalRub !== 'number' ||
+          !Number.isSafeInteger(targetHotelTotalRub) || targetHotelTotalRub < 1)) {
+        throw new Problem(400, { errors: { targetHotelTotalRub: ['Укажите сумму за отель в целых рублях.'] } })
+      }
+      if (replaceAttractionId != null && (target !== 'attractions' || typeof replaceAttractionId !== 'string' ||
+          !card.selection.attractionIds.includes(replaceAttractionId) ||
+          !card.recommendations.attractions.items.some(item => item.id === replaceAttractionId && !item.needsReview))) {
+        throw new Problem(400, { errors: { replaceAttractionId: ['Укажите действующий выбранный вариант места.'] } })
+      }
+      if (!startGeneration(card, { target, refinement: text(refinement) || null,
+        targetHotelTotalRub: typeof targetHotelTotalRub === 'number' ? targetHotelTotalRub : null,
+        replaceAttractionId: typeof replaceAttractionId === 'string' ? replaceAttractionId : null })) {
+        throw new Problem(409, { detail: 'Поиск ещё идёт или варианты с такими условиями исчерпаны.' })
+      }
       return respondWithCard(202)
     }
     if (action === '/hotel' && method === 'PUT') {
       const { hotelId } = await readJson(req)
-      if (typeof hotelId !== 'string' || !card.recommendations.hotels.items.some(item => item.id === hotelId)) {
+      const queue = card.recommendations.hotels
+      if (hotelId !== null && (typeof hotelId !== 'string' || !queue.items.some(item => item.id === hotelId && !item.needsReview))) {
         throw new Problem(400, { errors: { hotelId: ['Выберите отель из вариантов этой карточки.'] } })
       }
       if (card.selection.hotelId !== hotelId) {
         card.selection.hotelId = hotelId
         changeCard(card)
+        queue.items = queue.items.filter(item => !item.needsReview)
       }
       return respondWithCard()
     }
     if (action === '/attractions' && method === 'PUT') {
       const { attractionIds } = await readJson(req)
-      const available = card.recommendations.attractions.items
-      const ids = new Set<unknown>(Array.isArray(attractionIds) ? attractionIds : [])
-      const selection = available.filter(item => ids.has(item.id)).map(item => item.id)
-      if (!Array.isArray(attractionIds) || ids.size !== attractionIds.length || ids.size !== selection.length) {
+      const queue = card.recommendations.attractions
+      const available = new Set(queue.items.filter(item => !item.needsReview).map(item => item.id))
+      if (!Array.isArray(attractionIds) || attractionIds.length > 100 ||
+        new Set(attractionIds).size !== attractionIds.length || attractionIds.some(id => !available.has(id))) {
         throw new Problem(400, { errors: { attractionIds: ['Выберите уникальные места из этой карточки.'] } })
       }
-      if (JSON.stringify(card.selection.attractionIds) !== JSON.stringify(selection)) {
-        card.selection.attractionIds = selection
+      if (JSON.stringify(card.selection.attractionIds) !== JSON.stringify(attractionIds)) {
+        card.selection.attractionIds = attractionIds
         changeCard(card)
+        queue.items = queue.items.filter(item => !item.needsReview)
       }
       return respondWithCard()
     }
     if (action === '/budget' && method === 'POST') {
-      if (card.budget.status === 'pending') throw new Problem(409)
-      startBudget(card)
+      const { hotels, attractions } = card.recommendations
+      const hasOutdatedHotel = hotels.items.some(item => item.id === card.selection.hotelId && item.needsReview)
+      const hasOutdatedPlaces = attractions.items.some(item => item.needsReview && card.selection.attractionIds.includes(item.id))
+      if (hasOutdatedHotel || hasOutdatedPlaces) throw new Problem(409, { detail: 'Обновите выбор из предыдущего плана.' })
+      if (card.budget.status !== 'pending') startBudget(card)
       return respondWithCard(202)
     }
     throw new Problem(404)

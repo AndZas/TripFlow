@@ -107,41 +107,66 @@
 
 .trip-card-footer, .trip-vote { display: grid; gap: .65rem; }
 .trip-card-footer { margin-top: auto; }
+button.secondary.trip-delete { color: #9d3427; }
+.delete-confirmation { width: min(27rem, calc(100% - 2rem)); }
+.delete-confirmation h2 { margin: 0; }
+.delete-confirmation p { overflow-wrap: anywhere; }
+button.delete-confirmation-submit { background: #9d3427; }
+button.delete-confirmation-submit:not(:disabled):hover { background: #832b22; }
 .trip-heart { width: 100%; }
 .trip-vote .trip-actions > :not(:only-child) { width: auto; }
 .trip-heart.is-voted { background: #f5e8e7; border-color: #e3c8c8; color: #843d51; }
 .trip-heart.is-voted:not(:disabled):hover { background: #f2dcdf; }
-.trip-plan summary {
-  display: flex;
-  align-items: center;
+.trip-plan-trigger {
+  width: 100%;
   justify-content: space-between;
   gap: .55rem;
   padding: .62rem .8rem;
   min-height: 2.75rem;
-  list-style: none;
   border: 1px solid var(--atlas-border);
   border-radius: .65rem;
   color: var(--atlas-forest);
   background: var(--atlas-surface);
-  cursor: pointer;
   font-size: .9rem;
   font-weight: 700;
 }
-.trip-plan summary::-webkit-details-marker { display: none; }
-.trip-plan summary:hover { background: var(--atlas-sage); }
-.trip-plan summary small { margin-left: .25rem; font-weight: 500; }
-.trip-plan summary svg { flex: none; width: 1rem; height: 1rem; }
-.trip-plan[open] summary svg { transform: rotate(180deg); }
-.trip-example {
-  display: grid;
-  gap: .38rem;
-  padding: .7rem .8rem;
-  border: 1px solid var(--atlas-border);
-  border-top: 0;
-  border-radius: 0 0 .65rem .65rem;
-  font-size: .92rem;
+.trip-plan-trigger:not(:disabled):hover { background: var(--atlas-sage); }
+.trip-plan-trigger small { margin-left: .25rem; font-weight: 500; }
+.trip-plan-trigger svg { width: 1rem; height: 1rem; }
+.trip-plan-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-bottom: 1rem;
 }
-.trip-plan[open] summary { border-radius: .65rem .65rem 0 0; background: var(--atlas-sage); }
+.trip-plan-dialog-heading h2 { margin-bottom: .25rem; }
+.trip-plan-dialog-heading p { color: var(--atlas-muted); }
+.trip-plan-dialog-body {
+  display: grid;
+  gap: .6rem;
+}
+.trip-planning { display: grid; gap: 1rem; }
+.trip-planning h4 { margin: 0; }
+.trip-planning > button { justify-self: start; }
+.recommendation-group, .trip-budget {
+  display: grid;
+  gap: .55rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--atlas-border);
+}
+.recommendation-form { display: grid; gap: .55rem; }
+.recommendation-form > button { justify-self: start; }
+.trip-candidates { list-style: none; display: grid; gap: .5rem; padding: 0; margin: 0; }
+.trip-candidates li { display: grid; align-items: start; gap: .3rem; }
+.trip-candidates li > button { justify-self: start; }
+.trip-candidates .attraction-option { grid-template-columns: auto minmax(0, 1fr); gap: .5rem; }
+.attraction-option input { width: auto; margin: .22rem 0 0; accent-color: var(--atlas-forest); }
+.candidate-description { display: grid; overflow-wrap: anywhere; }
+.candidate-description a { font-weight: 680; }
+.candidate-description span, .planning-note, .city-search-status { color: var(--atlas-muted); font-size: .86rem; }
+.city-search-status:empty { display: none; }
 .trip-costs { display: grid; gap: .25rem; margin: .3rem 0 0; }
 .trip-costs div { display: flex; justify-content: space-between; gap: .75rem; }
 .trip-costs dd { margin: 0; white-space: nowrap; }
@@ -156,6 +181,8 @@
 .invite-feedback p { flex-basis: 100%; }
 .trip-editor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .9rem; }
 .trip-editor-wide { grid-column: 1 / -1; }
+.trip-editor-checkbox { display: flex; align-items: center; gap: .6rem; }
+.trip-editor-checkbox input { width: 1.1rem; height: 1.1rem; margin: 0; }
 @media (max-width: 43rem) {
   .trip-invite { grid-template-columns: auto minmax(0, 1fr); }
   .trip-invite > button, .invite-feedback:not([hidden]) { grid-column: 1 / -1; }

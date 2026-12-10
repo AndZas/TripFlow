@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, errorMessage } from '../../shared/api/client'
+import { api, errorMessage, isMockApi } from '../../shared/api/client'
 import { Icon } from '../../shared/ui/Icon'
 import './dashboards.css'
 
@@ -103,7 +103,8 @@ export function Dashboards() {
           <span className="demo-card-art"><span className="demo-tag"><Icon name="pin" /> Москва</span></span>
           <span className="demo-card-copy">
             <strong className="dashboard-card-title">Поездка в Москву</strong>
-            <span className="dashboard-card-description">Сравните два плана и попробуйте проголосовать.</span>
+            <span className="dashboard-card-description">{isMockApi
+              ? 'Две опубликованные карточки и черновик для проверки.' : 'Сравните два плана и попробуйте проголосовать.'}</span>
             <span className="demo-card-action">Открыть демо <Icon name="arrowRight" /></span>
           </span>
         </Link>

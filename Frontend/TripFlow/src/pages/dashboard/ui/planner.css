@@ -29,9 +29,12 @@
   padding: 0;
   list-style: none;
 }
-.planner-steps li {
+.planner-steps li { display: flex; min-width: 0; }
+.planner-step {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  width: 100%;
   gap: .55rem;
   padding: .55rem .7rem;
   border: 1px solid var(--atlas-border);
@@ -41,7 +44,7 @@
   font-size: .9rem;
   font-weight: 650;
 }
-.planner-steps li span {
+.planner-step > span {
   display: grid;
   place-items: center;
   flex: none;
@@ -52,13 +55,14 @@
   color: var(--atlas-forest);
   font-size: .8rem;
 }
-.planner-steps li[data-complete="true"] { color: var(--atlas-forest); }
-.planner-steps li[aria-current="step"] {
+.planner-steps li[data-complete="true"] .planner-step { color: var(--atlas-forest); }
+button.planner-step:not(:disabled):hover { background: var(--atlas-sage); color: var(--atlas-forest); }
+.planner-step[aria-current="step"], button.planner-step[aria-current="step"]:not(:disabled):hover {
   border-color: var(--atlas-forest);
   color: #fff;
   background: var(--atlas-forest);
 }
-.planner-steps li[aria-current="step"] span { background: var(--atlas-accent); }
+.planner-step[aria-current="step"] > span { background: var(--atlas-accent); }
 .planner-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
@@ -76,14 +80,15 @@
 }
 .planner-stage-actions > :only-child { margin-left: auto; }
 .planner-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.planner-hotel-limit {
+.planner-refinement {
   padding: .6rem .85rem;
   border: 1px solid var(--atlas-border);
   border-radius: .65rem;
   background: #f0f2e8;
 }
-.planner-hotel-limit summary { cursor: pointer; font-weight: 650; }
-.planner-hotel-limit label { padding-top: .65rem; }
+.planner-refinement summary { cursor: pointer; font-weight: 650; }
+.planner-refinement form { padding-top: .65rem; }
+.planner-refinement button { justify-self: start; }
 .planner-budget { padding: 0; overflow: hidden; }
 .planner-budget-head {
   padding: 1rem 1.2rem;
@@ -95,7 +100,7 @@
 .planner-budget-body { display: grid; gap: .8rem; padding: 1rem 1.2rem; font-size: .9rem; }
 .planner-budget-body .trip-costs { margin-top: 0; }
 .planner-budget-body .trip-costs dd,
-.trip-example .trip-costs dd { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.trip-plan-dialog .trip-costs dd { white-space: normal; text-align: right; overflow-wrap: anywhere; }
 .planner-callout, .trip-costs .budget-balance, .trip-costs .budget-over {
   padding: .55rem .65rem;
   border-radius: .55rem;
@@ -170,14 +175,14 @@
 }
 @media (max-width: 31rem) {
   .planner-steps { gap: .25rem; }
-  .planner-steps li {
+  .planner-step {
     flex-direction: column;
     justify-content: center;
     gap: .25rem;
     padding: .35rem .15rem;
     font-size: .73rem;
   }
-  .planner-steps li span { width: 1.3rem; height: 1.3rem; }
+  .planner-step > span { width: 1.3rem; height: 1.3rem; }
   .planner-hotel:has(> img) { grid-template-columns: minmax(0, 1fr); }
   .planner-hotel img { aspect-ratio: 2 / 1; max-height: 9rem; }
   .planner-place { gap: .5rem; padding: .55rem; grid-template-columns: 2.6rem minmax(0, 1fr) auto; }

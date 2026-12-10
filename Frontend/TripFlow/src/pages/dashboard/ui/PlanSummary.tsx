@@ -2,7 +2,7 @@ import type { Budget, BudgetSummary, Hotel, PlannedCard } from '../model/types'
 import { rubles } from './TripCard'
 
 export function BudgetDetails({ result }: { result: BudgetSummary }) {
-  const { accommodationRub, attractionsRub, expenses, totalRub, remainingRub, complete, isLowerBound } = result
+  const { accommodationRub, attractionsRub, expenses, totalRub, perPersonRub, remainingRub, complete, isLowerBound } = result
   const lines = [
     ['Проживание', accommodationRub],
     ['Достопримечательности', attractionsRub],
@@ -18,6 +18,8 @@ export function BudgetDetails({ result }: { result: BudgetSummary }) {
       </div>)}
       <div className="trip-total"><dt>{isLowerBound ? 'Известный минимум' : 'Оценка на группу'}</dt>
         <dd>{rubles.format(totalRub)}</dd></div>
+      <div><dt>{isLowerBound ? 'Известный минимум на человека' : 'На человека'}</dt>
+        <dd>{rubles.format(perPersonRub)}</dd></div>
       {remainingRub !== null && <div className={remainingRub < 0 ? 'budget-over' : 'budget-balance'}>
         <dt>{remainingRub < 0 ? 'Превышение бюджета' : 'Остаток бюджета'}</dt>
         <dd>{rubles.format(Math.abs(remainingRub))}</dd></div>}
@@ -64,8 +66,9 @@ export function HotelDetails({ hotel, compact = false }: { hotel: Hotel; compact
 }
 
 export function SelectedHotel({ card }: { card: PlannedCard }) {
-  const hotel = card.recommendations.hotels.items.find(item => item.id === card.selection.hotelId)?.candidate
-  if (!hotel) return null
+  const item = card.recommendations.hotels.items.find(item => item.id === card.selection.hotelId)
+  if (!item) return null
+  const { candidate: hotel, needsReview } = item
   return <div className="selected-hotel">
     {hotel.imageUrl && <img src={hotel.imageUrl} alt="" />}
     <div className="selected-hotel-info">
@@ -78,6 +81,7 @@ export function SelectedHotel({ card }: { card: PlannedCard }) {
         </div>
         <HotelPrice price={hotel.price} />
       </div>
+      {needsReview && <p className="planner-callout">Проверьте отель для новых параметров поездки.</p>}
       <HotelDetails hotel={hotel} compact />
     </div>
   </div>
@@ -90,7 +94,9 @@ export function PlanSummary({ card, review = false }: { card: PlannedCard; revie
     {review && (trip.startDate === trip.endDate ? <p>Поездка без ночёвки.</p> : <SelectedHotel card={card} />)}
     {(review || places.length > 0) && <div className="plan-places">
       <strong>Достопримечательности</strong>
-      {places.length ? <ul>{places.map(item => <li key={item.id}>{item.candidate.name}</li>)}</ul>
+      {places.length ? <ul>{places.map(item => <li key={item.id}>
+        {item.candidate.name}{item.needsReview && ' · нужно проверить'}
+      </li>)}</ul>
         : <p>Без посещений.</p>}
     </div>}
     {!review && budget.status !== 'not_started' && <BudgetStatus budget={budget} />}

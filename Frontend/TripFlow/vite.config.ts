@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { mockApi } from './mock/api'
 
-const proxy = { '/api': 'http://127.0.0.1:5080' }
+const proxy = { '/api': process.env.TRIPFLOW_BACKEND_URL || 'http://127.0.0.1:5080' }
 
 export default defineConfig(({ command, mode }) => ({
   plugins: [react(), command === 'serve' && mode === 'mock' && mockApi()],

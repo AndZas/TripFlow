@@ -10,6 +10,39 @@
         "latitude": 55.75204,
         "longitude": 37.61781
       }
+    },
+    {
+      "id": "ru-saint-petersburg",
+      "city": "Санкт-Петербург",
+      "regionName": "Санкт-Петербург",
+      "countryCode": "RU",
+      "countryName": "Россия",
+      "coordinates": {
+        "latitude": 59.93863,
+        "longitude": 30.31413
+      }
+    },
+    {
+      "id": "ru-kazan",
+      "city": "Казань",
+      "regionName": "Республика Татарстан",
+      "countryCode": "RU",
+      "countryName": "Россия",
+      "coordinates": {
+        "latitude": 55.78874,
+        "longitude": 49.12214
+      }
+    },
+    {
+      "id": "ru-nizhny-novgorod",
+      "city": "Нижний Новгород",
+      "regionName": "Нижегородская область",
+      "countryCode": "RU",
+      "countryName": "Россия",
+      "coordinates": {
+        "latitude": 56.32867,
+        "longitude": 44.00205
+      }
     }
   ]
 }

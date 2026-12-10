@@ -7,9 +7,10 @@ export type Card = {
   myVoteVersion: number | null
   myVoteNeedsReview: boolean
   trip: TripInput
-  recommendations?: Recommendations
-  selection?: Selection
-  budget?: Budget
+  destination?: Destination | null
+  recommendations?: Recommendations | null
+  selection?: Selection | null
+  budget?: Budget | null
 }
 
 export type TripInput = {
@@ -19,7 +20,6 @@ export type TripInput = {
   travelers: number
   budgetRub: number
   preferences: string | null
-  hotelBudgetLimitRub?: number | null
 }
 
 export type DashboardDetails = {
@@ -42,7 +42,7 @@ export type Destination = {
   coordinates: Coordinates
 }
 
-type Candidate = {
+type CandidateDetails = {
   objectId: string
   name: string
   address: string | null
@@ -53,7 +53,7 @@ type Candidate = {
   recommendationReason?: string | null
 }
 
-export type Hotel = Candidate & {
+export type Hotel = CandidateDetails & {
   price: number | null
   stars?: number | null
   tariff?: {
@@ -67,7 +67,7 @@ export type Hotel = Candidate & {
   } | null
 }
 
-export type Attraction = Candidate & {
+export type Attraction = CandidateDetails & {
   category?: string | null
   price: {
     amountRub: number
@@ -78,8 +78,8 @@ export type Attraction = Candidate & {
   } | null
 }
 
-export type CandidateView<T> = { id: string; candidate: T }
-type ErrorDetail = { code: string; message: string; fields?: Record<string, string[]> }
+export type CandidateView<T> = { id: string; candidate: T; needsReview?: boolean }
+type ErrorDetail = { code: string; message: string; fields?: Record<string, string[]> | null }
 
 export type RecommendationQueue<T> = {
   status: 'not_started' | 'pending' | 'succeeded' | 'partial' | 'failed'
@@ -94,7 +94,16 @@ type Recommendations = {
 }
 
 type Selection = { hotelId: string | null; attractionIds: string[] }
-export type GenerationTarget = 'all' | keyof Recommendations
+export type RecommendationTarget = keyof Recommendations
+export type Candidate = CandidateView<Hotel | Attraction>
+export type RecommendationList = RecommendationQueue<Hotel | Attraction>
+export type GenerationTarget = 'all' | RecommendationTarget
+export type GenerationInput = {
+  target: GenerationTarget
+  refinement?: string | null
+  replaceAttractionId?: string | null
+  targetHotelTotalRub?: number | null
+}
 
 export type BudgetSummary = {
   cardVersion: number
@@ -107,6 +116,7 @@ export type BudgetSummary = {
     reserveTotalRub: number
   }
   totalRub: number
+  perPersonRub: number
   complete: boolean
   isLowerBound: boolean
   remainingRub: number | null

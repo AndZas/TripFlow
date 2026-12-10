@@ -6,6 +6,7 @@ import { SignIn } from '../pages/sign-in/SignIn'
 import { SignUp } from '../pages/sign-up/SignUp'
 import { Dashboards } from '../pages/dashboards/Dashboards'
 import { Dashboard, DemoDashboard } from '../pages/dashboard'
+import { OpenDemoDashboard } from '../pages/dashboard/ui/OpenDemoDashboard'
 import { JoinDashboard } from '../pages/join-dashboard'
 import { getAccount, type Account } from '../shared/api/account'
 import { api, getToken, isMockApi, setToken, subscribeToSession } from '../shared/api/client'
@@ -68,10 +69,11 @@ createRoot(document.getElementById('root')!).render(
     <Routes>
       <Route path="/sign-in" element={<SignIn />} />
       <Route path="/sign-up" element={<SignUp />} />
+      {isMockApi && <Route path="/dashboards/demo" element={<OpenDemoDashboard />} />}
       <Route element={<PrivateLayout />}>
         <Route path="/" element={<Navigate to="/dashboards" replace />} />
         <Route path="/dashboards" element={<Dashboards />} />
-        <Route path="/dashboards/demo" element={<DemoDashboard />} />
+        {!isMockApi && <Route path="/dashboards/demo" element={<DemoDashboard />} />}
         <Route path="/dashboards/:id" element={<Dashboard />} />
         <Route path="/join/:token" element={<JoinDashboard />} />
         <Route path="*" element={<><h1>Страница не найдена</h1><Link to="/dashboards">Мои дашборды</Link></>} />

@@ -2,7 +2,6 @@ import { useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { returnPath } from '../../shared/api/account'
 import { api, errorMessage, getToken, isMockApi, setToken, subscribeToSession } from '../../shared/api/client'
-import { demoCredentials } from '../../shared/api/demoCredentials'
 import { AuthLayout } from '../../shared/ui/AuthLayout'
 
 export function SignIn() {
@@ -45,8 +44,7 @@ export function SignIn() {
       <label>Пароль<input type="password" name="password" autoComplete="current-password" required /></label>
       {error && <p role="alert">{error}</p>}
       <button disabled={pending}>{pending ? 'Входим…' : 'Войти'}</button>
-      {isMockApi && <button type="button" className="secondary" disabled={pending}
-        onClick={() => void signIn(demoCredentials)}>Войти в демо</button>}
     </form>
+    {isMockApi && <Link to="/dashboards/demo" className="button-link secondary auth-demo-link">Открыть демо</Link>}
   </AuthLayout>
 }

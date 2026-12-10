@@ -34,6 +34,8 @@ internal sealed class TripPlanning
         }
         else
         {
+            Hotels.Refinement ??= Hotels.LastCompletedSearch?.Refinement;
+            Attractions.Refinement ??= Attractions.LastCompletedSearch?.Refinement;
             Hotels.HasMore = null;
             Attractions.HasMore = null;
             Hotels.LastCompletedSearch = null;
@@ -55,6 +57,7 @@ internal sealed class RecommendationQueue
     public bool? HasMore { get; set; }
     public ErrorDetail? Error { get; set; }
     public SearchCriteria? LastCompletedSearch { get; set; }
+    public string? Refinement { get; set; }
     public Guid? TaskId { get; set; }
     public string? StatusBeforePending { get; set; }
 
@@ -80,6 +83,7 @@ internal sealed class RecommendationQueue
         HasMore = null;
         Error = null;
         LastCompletedSearch = null;
+        Refinement = null;
         TaskId = null;
     }
 }
@@ -98,21 +102,37 @@ internal sealed class PythonTask
     public const string Budget = "budget";
 
     public required Guid Id { get; init; }
+    public required Guid CardId { get; init; }
+    public TripCard Card { get; private set; } = null!;
     public required string Kind { get; init; }
     public required long CardVersion { get; init; }
     public required JsonElement Payload { get; init; }
     public DateTimeOffset Deadline { get; init; }
     public CardGenerationInput? Generation { get; init; }
+    public Guid? GenerationBatchId { get; init; }
     public Dictionary<string, RecommendationTaskTarget> Targets { get; init; } = [];
+    public DateTimeOffset? NextAttemptAt { get; set; }
+    public string? PollPath { get; set; }
     public bool Accepted { get; set; }
     public bool Finished { get; set; }
-    public bool CallbackReceived { get; set; }
 }
 
 internal sealed record RecommendationTaskTarget(int Count, SearchCriteria? Criteria, string[]? Exclusions);
-internal sealed record CardGenerationInput(string? Target, string? Refinement, Guid? ReplaceAttractionId);
-internal sealed record SearchCriteria(long? MaxTotalRub, string? Refinement);
-internal sealed record RecommendationRequestTarget(int Count, long? MaxTotalRub, string? Refinement, string[] ExcludedObjectIds);
+internal sealed record CardGenerationInput(string? Target, string? Refinement, Guid? ReplaceAttractionId,
+    long? TargetHotelTotalRub = null);
+internal sealed record SearchCriteria(long? MaxTotalRub, string? Refinement, long? TargetHotelTotalRub = null);
+internal sealed record PythonDestination(string City, string CountryCode, double Latitude, double Longitude);
+// Old task snapshots use destinationId. The remaining fields are identical and needed to total both formats.
+internal sealed record PythonTrip(PythonDestination? Destination, DateOnly StartDate, DateOnly EndDate,
+    int Travelers, long BudgetRub, string? Preferences)
+{
+    public static PythonTrip From(TripDetails trip, Destination destination) =>
+        new(new PythonDestination(destination.City, destination.CountryCode, destination.Coordinates.Latitude,
+            destination.Coordinates.Longitude), trip.StartDate, trip.EndDate, trip.Travelers, trip.BudgetRub, trip.Preferences);
+}
+internal sealed record PythonRecommendationRequest(Guid TaskId, PythonTrip Trip, string Targets,
+    int Count, long? MaxTotalRub, string? Refinement, string[] ExcludedObjectIds,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? TargetHotelTotalRub = null);
 internal sealed record HotelSelectionInput([property: JsonRequired] Guid? HotelId);
 internal sealed record AttractionSelectionInput(Guid[]? AttractionIds);
 
@@ -190,7 +210,7 @@ internal static class PlanningBudget
     }
 }
 
-internal sealed record PythonBudgetRequest(Guid TaskId, TripDetails Trip, PythonSelectedHotel? SelectedHotel,
+internal sealed record PythonBudgetRequest(Guid TaskId, PythonTrip Trip, PythonSelectedHotel? SelectedHotel,
     PythonSelectedAttraction[] SelectedAttractions);
-internal sealed record PythonSelectedHotel(string ObjectId, long? Price, TariffSnapshot Tariff);
+internal sealed record PythonSelectedHotel(string ObjectId, long? Price);
 internal sealed record PythonSelectedAttraction(string ObjectId, AdmissionPriceQuote? Price);
