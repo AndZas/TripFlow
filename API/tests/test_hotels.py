@@ -881,11 +881,12 @@ class StageTwoTest(unittest.TestCase):
                 body = dict(base, trip={**trip, **geographic})
                 for prefix in (BUILDER, "/v1"):
                     self.assertEqual(self.client.post(prefix + "/recommendations", json=body, headers=self.headers).status_code, 422)
-        body = recommendation(targets="attractions", trip={**trip, "destination": {**KYOTO, "city": " Киото ", "countryCode": "jp"}})
+        body = recommendation(targets="attractions", maxTotalRub=None,
+                              trip={**trip, "destination": {**KYOTO, "city": " Киото ", "countryCode": "jp"}})
         report = self.submit(body)
         self.assertTrue(report["results"]["attractions"]["items"])
         self.assertEqual(self.submit(dict(body, trip={**trip, "destination": KYOTO})), report)
-        body = recommendation(targets="attractions", trip={**trip, **old})
+        body = recommendation(targets="attractions", maxTotalRub=None, trip={**trip, **old})
         self.assertTrue(self.submit(body)["results"]["attractions"]["items"])
 
     def test_historical_payload_matches_without_new_destination_field(self):

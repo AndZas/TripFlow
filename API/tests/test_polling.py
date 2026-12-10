@@ -27,7 +27,7 @@ class PollingTest(unittest.TestCase):
             "TRIPFLOW_PORTAL_ADMIN_PASSWORD": self.admin["password"],
             "TRIPFLOW_STATE_PATH": str(Path(directory) / "tasks.sqlite3"),
             "DATABASE_URL": isolated_test_url(self.resources),
-            "DEEPSEEK_API_KEY": "fixture-key", "HOTEL_ENRICHMENT": "off",
+            "DEEPSEEK_API_KEY": "fixture-key", "GEOAPIFY_API_KEY": "fixture-places", "HOTEL_ENRICHMENT": "off",
         }))
         original = httpx.AsyncClient
         self.hotel_provider = HotelProvider()
@@ -67,6 +67,8 @@ class PollingTest(unittest.TestCase):
         ]
         self.assertEqual({kind for _, kind, _ in cases}, {"hotels", "attractions", "budget"})
         for endpoint, kind, example in cases:
+            self.hotel_provider.attraction_web = kind == "attractions"
+            previous_calls = len(self.hotel_provider.calls)
             result = self.client.post(endpoint, json=example, headers=key)
             self.assertEqual(result.status_code, 202)
             url = result.headers["Location"]
@@ -79,6 +81,15 @@ class PollingTest(unittest.TestCase):
                 items = task["result"]["results"][kind]["items"]
                 self.assertTrue(items)
                 self.assertTrue(all("tariff" not in item for item in items))
+                if kind == "attractions":
+                    self.assertEqual(items[0]["address"], "12 Karasuma Street, Kyoto, Japan")
+                    self.assertEqual(items[0]["price"]["amountRub"], 500)
+                    self.assertEqual(items[1]["price"]["amountRub"], 0)
+                    self.assertEqual(items[0]["sourceUrl"], "https://museum.example.test/visit")
+                    self.assertIsNone(task["result"]["results"][kind]["hasMore"])
+                    calls = self.hotel_provider.calls[previous_calls:]
+                    self.assertIn("/v1/tools/search", calls)
+                    self.assertNotIn("/v2/places", calls)
             self.assertEqual(self.client.post(endpoint, json=example, headers=key).status_code, 202)
             self.assertEqual(self.client.get(url, headers=key).json(), task)
             self.assertEqual(self.client.get(url, headers={"X-API-Key": admin_key}).status_code, 404)
@@ -149,6 +160,13 @@ class PollingTest(unittest.TestCase):
         items = self.client.get(created.headers["Location"], headers=key).json()["result"]["results"]["hotels"]["items"]
         self.assertEqual(len(items), 2)
         self.assertNotIn(first["objectId"], [item["objectId"] for item in items])
+
+        places = dict(recommendation_examples["attractions"]["value"], taskId=uuid4().hex,
+                      maxTotalRub=0, excludedObjectIds=["osm:way:1234"])
+        created = self.client.post(endpoint, json=places, headers=key)
+        self.assertEqual(created.status_code, 202)
+        batch = self.client.get(created.headers["Location"], headers=key).json()["result"]["results"]["attractions"]
+        self.assertEqual(batch, {"status": "succeeded", "items": [], "hasMore": None})
 
         budget = budget_examples["budget"]["value"]
         with_tariff = dict(budget, selectedHotel=dict(budget["selectedHotel"], tariff={"name": "Old"}))

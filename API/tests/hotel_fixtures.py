@@ -10,6 +10,17 @@ USAGE = {"prompt_tokens": 120, "completion_tokens": 80, "total_tokens": 200}
 BREAKFAST = "Breakfast served daily from 06:00 to 09:00."
 CHECK_IN = "24-hour check-in, including arrivals after midnight."
 SEWING = "A sewing machine is available for guest use in the lobby."
+ATTRACTIONS = [
+    {"properties": {
+        "place_id": "kyoto-museum", "name": "Kyoto Museum", "country_code": "jp", "lat": 35.01, "lon": 135.77,
+        "formatted": "Kyoto, Japan", "categories": ["entertainment.museum"],
+    }},
+    {"properties": {
+        "place_id": "kyoto-park", "name": "Kyoto Park", "country_code": "jp", "lat": 35.011, "lon": 135.77,
+        "categories": ["leisure.park"],
+        "datasource": {"raw": {"osm_type": "w", "osm_id": 1234, "fee": "no"}},
+    }},
+]
 
 
 def completion(body):
@@ -43,6 +54,7 @@ class HotelProvider:
         self.queries = []
         self.plans = []
         self.fx_unavailable = False
+        self.attraction_web = False
 
     def price_line(self, name):
         amount = {"RUB": "8,000", "JPY": "12,001"}[self.currency]
@@ -62,6 +74,14 @@ class HotelProvider:
             return httpx.Response(503) if self.russ is None else httpx.Response(200, json=self.russ)
         if request.url.host == "api.geoapify.com":
             if request.url.path == "/v2/places":
+                if "tourism.sights" in request.url.params.get("categories", ""):
+                    if "countrycode:ru" in request.url.params.get("filter", ""):
+                        moscow = {"properties": {
+                            "place_id": "moscow-museum", "name": "Исторический музей", "country_code": "ru",
+                            "lat": 55.7558, "lon": 37.6176, "categories": ["entertainment.museum"],
+                        }}
+                        return httpx.Response(200, json={"features": [moscow]})
+                    return httpx.Response(200, json={"features": ATTRACTIONS})
                 return httpx.Response(503) if self.geo is None else httpx.Response(200, json={"features": self.geo})
             if request.url.path == "/v1/geocode/reverse":
                 return httpx.Response(200, json={"results": self.geography})
@@ -96,6 +116,14 @@ class HotelProvider:
         if request.url.path == "/v1/tools/search":
             self.search_count += 1
             self.queries.append(body["query"])
+            if body["query"] == "Kyoto attractions":
+                pages = [
+                    {"url": "https://museum.example.test/visit", "title": "Kyoto Art Museum",
+                     "content": "Музей-заповедник «Kyoto Art Museum»\n12 Karasuma Street, Kyoto, Japan\nAdult admission: 500 RUB"},
+                    {"url": "https://garden.example.test/visit", "title": "Kyoto Botanical Garden",
+                     "content": "Kyoto Botanical Garden\n7 Garden Road, Kyoto, Japan\nFree admission"},
+                ]
+                return httpx.Response(200, json={"results": pages if self.attraction_web else []})
             if self.failed_after is not None and self.search_count > self.failed_after:
                 return httpx.Response(503)
             return httpx.Response(200, json={"results": self.pages() if self.query_limit is None or self.search_count <= self.query_limit else []})
@@ -105,6 +133,19 @@ class HotelProvider:
                 return httpx.Response(200, json={**row, "content": self.fetch_content.get(body["url"], row["content"])})
             return httpx.Response(404)
         data = json.loads(body["messages"][1]["content"])
+        if "maxTotalRub" in data and "cityNames" not in data:
+            return completion({"queries": ["Kyoto attractions", "Kyoto attractions"], "cityNames": [self.city]})
+        if "maxTotalRub" in data and "pages" in data:
+            return completion({"items": [
+                {"source": 1, "name": "Kyoto Art Museum", "location": "Kyoto, Japan", "category": "Музей",
+                 "address": "12 Karasuma Street, Kyoto, Japan", "admission": "Adult admission: 500 RUB"},
+                {"source": 2, "name": "Kyoto Botanical Garden", "location": "Kyoto, Japan", "category": "Парк",
+                 "address": "7 Garden Road, Kyoto, Japan", "admission": "Free admission"},
+                {"source": 1, "name": "Музей-заповедник «Kyoto Art Museum»", "location": "Kyoto, Japan"},
+                {"source": 2, "name": "Invented Palace", "location": "Kyoto, Japan"},
+            ]})
+        if "places" in data:
+            return completion({"order": [place["id"] for place in data["places"][:12]]})
         if "pages" not in data:
             if "destination" in data:
                 self.plans.append(data)

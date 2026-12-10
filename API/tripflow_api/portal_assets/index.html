@@ -109,6 +109,7 @@
                   <div class="builder-settings" id="builder-settings"></div>
                 </details>
                 <button class="button primary wide" type="submit">Подобрать отели и места</button>
+                <button class="button secondary wide" type="submit" value="attractions">Подобрать только места</button>
               </fieldset>
             </form>
             <div class="builder-results">
@@ -180,9 +181,12 @@
   <template id="builder-result-template">
     <article class="panel builder-result">
       <div class="card-heading"><h2 data-builder-label></h2><span class="pill" data-builder-status hidden></span></div>
-      <p class="metadata" data-builder-mock hidden>Тестовые данные Москвы</p>
       <p data-builder-message aria-live="polite" hidden></p>
       <div class="builder-candidates" data-builder-candidates></div>
+      <p class="metadata" data-places-credit hidden>
+        Данные резервного каталога <a href="https://www.geoapify.com/">Geoapify</a> и
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+      </p>
       <button class="button secondary" data-builder-more type="button" hidden>Подобрать ещё</button>
       <details class="builder-json" data-builder-trace hidden>
         <summary>Запрос и результат JSON</summary>

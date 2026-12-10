@@ -8,6 +8,8 @@ from uuid import uuid4
 import httpx
 
 from . import mock_results
+from .attraction_web import discover_web, place_key
+from .attractions import discover, rank_places
 from .database import Database
 from .hotel_catalog import HotelCatalog
 from .hotel_enrichment import HotelEnrichment
@@ -135,7 +137,7 @@ class TaskStore:
         with self.connection.transaction():
             inserted = self.connection.execute(
                 "INSERT INTO tasks (client_id, task_id, operation, payload, created_at, handler_version, hotel_job) "
-                "VALUES (?, ?, ?, ?, ?, 2, ?) "
+                "VALUES (?, ?, ?, ?, ?, 3, ?) "
                 "ON CONFLICT(client_id, task_id) DO NOTHING",
                 (client_id, request.taskId, operation, payload, int(time.time()),
                  int(isinstance(request, RecommendationsRequest) and request.targets == "hotels")),
@@ -191,22 +193,95 @@ class TaskStore:
             if version >= 2 and operation == "recommendations" and body["targets"] == "hotels":
                 await self.run_hotels(identity, body)
                 return
-            if operation == "recommendations":
-                started = time.monotonic()
-                try:
-                    await self.preferences.run(client_id, task_id, body)
-                except Exception:
-                    logger.error("Preference analysis failed internally")
-                    try:
-                        self.preferences.finish_task(client_id, task_id, "failed",
-                                                     round((time.monotonic() - started) * 1000), "internal")
-                    except Exception:
-                        logger.error("Could not save the preference analysis status")
-            result = json.dumps(build_result(task_id, operation, body, historical=version < 2), ensure_ascii=False)
+            if version >= 3 and operation == "recommendations" and body["targets"] == "attractions":
+                result = await self.run_attractions(identity, body)
+            else:
+                if operation == "recommendations":
+                    await self.analyze_preferences(identity, body)
+                result = build_result(task_id, operation, body, historical=version < 2)
             self.connection.execute(
                 "UPDATE tasks SET result = ?, finished = 1 WHERE client_id = ? AND task_id = ? AND result IS NULL",
-                (result, client_id, task_id),
+                (json.dumps(result, ensure_ascii=False), client_id, task_id),
             )
+
+    async def analyze_preferences(self, identity, body, *, timeout=None):
+        started = time.monotonic()
+        try:
+            async with asyncio.timeout(timeout):
+                await self.preferences.run(*identity, body)
+        except TimeoutError:
+            error = "timeout"
+        except Exception:
+            logger.exception("Preference analysis failed internally")
+            error = "internal"
+        else:
+            return
+        try:
+            self.preferences.finish_task(*identity, "failed", round((time.monotonic() - started) * 1000), error)
+        except Exception:
+            logger.exception("Could not save the preference analysis status")
+
+    def destination_for(self, request: RecommendationsRequest) -> Destination | None:
+        return (request.trip.destination if isinstance(request.trip, LocatedTrip)
+                else self.destinations.get(request.trip.destinationId))
+
+    def attraction_exclusions(self, client_id, destination, excluded):
+        if not excluded:
+            return excluded, []
+        rows = self.connection.execute(
+            "SELECT result FROM tasks WHERE client_id = ? AND operation = 'recommendations' AND result LIKE ? "
+            "ORDER BY created_at DESC",
+            (client_id, '%"attractions"%'),
+        ).fetchall()
+        names = {}
+        for (result,) in rows:
+            for item in json.loads(result).get("results", {}).get("attractions", {}).get("items", []):
+                if item["objectId"] in excluded:
+                    names[item["objectId"]] = item["name"]
+            if names.keys() >= excluded:
+                break
+        return excluded | {place_key(destination, name) for name in names.values()}, list(names.values())
+
+    async def run_attractions(self, identity, body):
+        request = RecommendationsRequest.model_validate(body)
+        destination = self.destination_for(request)
+        try:
+            await self.analyze_preferences(identity, body, timeout=10)
+            refined = request.refinement is not None
+            conditions = self.preferences.conditions(*identity, category="attractions", refined=refined)
+            if conditions is None and refined:
+                conditions = self.preferences.conditions(*identity, category="attractions", refined=False)
+            conditions = [condition for condition in conditions or ()
+                          if condition["role"] != "note" and not condition["ambiguous"]]
+            items, exhausted, error = [], False, None
+            web_failed = False
+            if self.configured and destination:
+                excluded, shown_names = self.attraction_exclusions(identity[0], destination,
+                                                                   set(request.excludedObjectIds or ()))
+                items, web_failed = await discover_web(self.provider, destination, request, conditions, excluded, shown_names)
+            if len(items) < request.count and (self.geoapify_key or not self.configured or not destination):
+                fallback, exhausted, error = await discover(self.external, self.geoapify_key, destination, request)
+                if destination:
+                    seen = {place_key(destination, item["name"]) for item in items} | set(request.excludedObjectIds or ())
+                    fallback = [item for item in fallback if place_key(destination, item["name"]) not in seen]
+                items.extend(await rank_places(self.provider, fallback, conditions))
+            if self.configured:
+                # The web has no enumerable last page, even when the map fallback is exhausted.
+                exhausted = False
+            if web_failed and not items and error is None:
+                error = {"code": "ATTRACTION_WEB_UNAVAILABLE", "message": "DeepSeek не завершил поиск мест. Попробуйте ещё раз."}
+        except Exception:
+            logger.exception("Attraction search failed internally")
+            items, exhausted = [], False
+            error = {"code": "ATTRACTION_INTERNAL", "message": "Не удалось завершить подбор мест. Попробуйте ещё раз."}
+        batch = {
+            "status": ("partial" if items else "failed") if error else "succeeded",
+            "items": items[:request.count],
+            "hasMore": None if error else True if len(items) > request.count else False if exhausted else None,
+        }
+        if error:
+            batch["error"] = error
+        return {"taskId": identity[1], "event": "recommendations.finished", "results": {"attractions": batch}}
 
     def runnable_hotels(self):
         return self.connection.execute("""
@@ -264,15 +339,15 @@ class TaskStore:
         heartbeat = asyncio.create_task(self.renew_hotel_lease(identity, lease, asyncio.current_task()))
         search, error, exhausted = None, None, False
         request = RecommendationsRequest.model_validate(body)
-        destination = (request.trip.destination if isinstance(request.trip, LocatedTrip)
-                       else self.destinations.get(request.trip.destinationId))
+        destination = self.destination_for(request)
         try:
             try:
                 async with asyncio.timeout(started + JOB_SECONDS - time.time()) as deadline:
                     conditions = []
                     if request.trip.startDate != request.trip.endDate:
                         await self.preferences.run(*identity, body)
-                        conditions = self.preferences.hotel_conditions(*identity, refined=request.refinement is not None)
+                        conditions = self.preferences.conditions(*identity, category="hotels",
+                                                                 refined=request.refinement is not None)
                         if conditions is None:
                             raise SearchInterrupted("preferences")
                     else:

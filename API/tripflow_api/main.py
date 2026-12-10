@@ -86,8 +86,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="TripFlow API", version="1.1.0", lifespan=lifespan, description=(
     "Stage 2: hotel recommendations use verified web sources and return a group price in RUB "
-    "for one separate room per traveler and all nights. Attractions and budget are test data. "
-    "Follow the relative Location after 202. The hotels category may complete with partial results."
+    "for one separate room per traveler and all nights. Attractions use DeepSeek Search with a Geoapify fallback. "
+    "Budget uses test rates. "
+    "Follow the relative Location after 202. Recommendation tasks may complete with partial results."
 ))
 app.include_router(portal_router)
 app.mount("/portal/assets", StaticFiles(directory=ASSETS), name="portal-assets")
@@ -206,7 +207,7 @@ recommendation_examples = {
     }}
     for target, label, limit, refinement in (
         ("hotels", "Отели", 50000, "Можно дальше от центра"),
-        ("attractions", "Достопримечательности", 5000, "Музеи и парки"),
+        ("attractions", "Достопримечательности", None, "Музеи и парки"),
     )
 }
 budget_examples = {"budget": {"summary": "Смета поездки", "value": {
@@ -291,6 +292,18 @@ async def builder_task_status(taskId: str, request: Request, response: Response,
 
 
 app.include_router(portal_data)
+
+
+def openapi_with_request_examples():
+    schema = FastAPI.openapi(app)
+    examples = schema["paths"]["/v1/recommendations"]["post"]["requestBody"]["content"]["application/json"]["examples"]
+    # FastAPI removes nulls from OpenAPI metadata, but the example body needs its required nullable fields.
+    for kind, example in recommendation_examples.items():
+        examples[kind]["value"] = example["value"]
+    return schema
+
+
+app.openapi = openapi_with_request_examples
 
 
 @app.get("/health", include_in_schema=False)
