@@ -89,6 +89,59 @@ def initialize_attempts(db):
         db.execute("ALTER TABLE hotel_step_cache ADD COLUMN failure TEXT")
 
 
+async def request_web_tool(provider, kind, payload):
+    try:
+        async with asyncio.timeout(14), provider.stream(
+            "POST", "/v1/tools/" + kind, json=payload, timeout=None,
+        ) as response:
+            status = response.status_code
+            if status != 200:
+                code = {401: "authorization", 402: "balance", 403: "source_blocked", 404: "source_unavailable"}.get(
+                    status, kind + "_http")
+                raise SearchInterrupted(code, status >= 500 or status in (408, 429))
+            data = bytearray()
+            async for chunk in response.aiter_bytes(chunk_size=8192):
+                data.extend(chunk)
+                if len(data) > 1_000_000:
+                    raise SearchInterrupted(kind + "_response_limit")
+        result = json.loads(data)
+    except (TimeoutError, httpx.HTTPError):
+        raise SearchInterrupted(kind + "_unavailable", True) from None
+    except (ValueError, RecursionError):
+        raise SearchInterrupted(kind + "_response", True) from None
+    if not isinstance(result, dict) or result.get("error"):
+        raise SearchInterrupted(kind + "_response", True)
+    if kind == "fetch":
+        content = result.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise SearchInterrupted("source_unavailable")
+        return {"title": short_text(result.get("title"), 300), "content": content[:40_000]}, None, 1
+    rows = result.get("results")
+    if not isinstance(rows, list):
+        raise SearchInterrupted("search_response", True)
+    return [
+        {"url": short_text(row.get("url"), 2048), "title": short_text(row.get("title"), 300),
+         "content": short_text(row.get("content"), 16_000)}
+        for row in rows[:payload["count"]] if isinstance(row, dict)
+    ], None, int(bool(rows))
+
+
+async def fetch_fx(external):
+    try:
+        response = await external.get(FX_URL, timeout=6)
+        response.raise_for_status()
+        if len(response.content) > 100_000:
+            raise ValueError
+        root = ElementTree.fromstring(response.content)
+        return {
+            "date": root.attrib["Date"],
+            "rates": {row.findtext("CharCode"): [row.findtext("Nominal"), row.findtext("Value")]
+                      for row in root.findall("Valute")},
+        }
+    except (httpx.HTTPError, ValueError, KeyError, ElementTree.ParseError):
+        raise SearchInterrupted("fx_unavailable", True) from None
+
+
 class HotelTools:
     def __init__(self, db, provider, external, identity, lease, deadline=None, profile="A"):
         self.db = db
@@ -267,40 +320,7 @@ class HotelTools:
 
     async def web_tool(self, kind, body, *, ledger_kind=None):
         async def request(payload):
-            try:
-                async with asyncio.timeout(14), self.provider.stream(
-                    "POST", "/v1/tools/" + kind, json=payload, timeout=None,
-                ) as response:
-                    status = response.status_code
-                    if status != 200:
-                        code = {401: "authorization", 402: "balance", 403: "source_blocked", 404: "source_unavailable"}.get(
-                            status, kind + "_http")
-                        raise SearchInterrupted(code, status >= 500 or status in (408, 429))
-                    data = bytearray()
-                    async for chunk in response.aiter_bytes(chunk_size=8192):
-                        data.extend(chunk)
-                        if len(data) > 1_000_000:
-                            raise SearchInterrupted(kind + "_response_limit")
-                result = json.loads(data)
-            except (TimeoutError, httpx.HTTPError):
-                raise SearchInterrupted(kind + "_unavailable", True) from None
-            except (ValueError, RecursionError):
-                raise SearchInterrupted(kind + "_response", True) from None
-            if not isinstance(result, dict) or result.get("error"):
-                raise SearchInterrupted(kind + "_response", True)
-            if kind == "fetch":
-                content = result.get("content")
-                if not isinstance(content, str) or not content.strip():
-                    raise SearchInterrupted("source_unavailable")
-                return {"title": short_text(result.get("title"), 300), "content": content[:40_000]}, None, 1
-            rows = result.get("results")
-            if not isinstance(rows, list):
-                raise SearchInterrupted("search_response", True)
-            return [
-                {"url": short_text(row.get("url"), 2048), "title": short_text(row.get("title"), 300),
-                 "content": short_text(row.get("content"), 16_000)}
-                for row in rows[:SEARCH_RESULTS] if isinstance(row, dict)
-            ], None, int(bool(rows))
+            return await request_web_tool(self.provider, kind, payload)
 
         return await self.step(ledger_kind or kind, body, request)
 
@@ -378,19 +398,7 @@ class HotelTools:
             return json.loads(cached[0])
 
         async def request(_):
-            try:
-                response = await self.external.get(FX_URL, timeout=6)
-                response.raise_for_status()
-                if len(response.content) > 100_000:
-                    raise ValueError
-                root = ElementTree.fromstring(response.content)
-                return {
-                    "date": root.attrib["Date"],
-                    "rates": {row.findtext("CharCode"): [row.findtext("Nominal"), row.findtext("Value")]
-                              for row in root.findall("Valute")},
-                }, None, None
-            except (httpx.HTTPError, ValueError, KeyError, ElementTree.ParseError):
-                raise SearchInterrupted("fx_unavailable", True) from None
+            return await fetch_fx(self.external), None, None
 
         try:
             document = await self.step("fx", {"source": FX_URL}, request)

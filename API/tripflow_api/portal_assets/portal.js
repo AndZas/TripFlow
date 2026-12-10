@@ -359,10 +359,9 @@ for (const button of document.querySelectorAll("[data-key-action]")) {
 $("refresh-tasks").addEventListener("click", () => busy($("refresh-tasks"), loadActivity));
 $("refresh-accounts").addEventListener("click", () => busy($("refresh-accounts"), loadAccounts));
 
-try {
-  const initial = await call("/session");
-  if (initial.account) showApp(initial.account);
-  else showAccess(initial.enabled);
-} catch {
-  $("boot").textContent = "Кабинет недоступен. Обновите страницу.";
+const { payload: initial } = await portalRequest("/session", undefined, AbortSignal.timeout(15000));
+if (typeof initial.enabled !== "boolean") {
+  throw new Error("Invalid portal session response");
 }
+if (initial.account) showApp(initial.account);
+else showAccess(initial.enabled);

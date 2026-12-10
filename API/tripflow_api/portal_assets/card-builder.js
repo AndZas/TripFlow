@@ -45,6 +45,7 @@ function failureMessage(error) {
 function formatPrice(item) {
   if (item.price == null) return "Цена неизвестна";
   if (typeof item.price === "number") return money.format(item.price) + " · ориентир за всю группу и все ночи";
+  if (item.price.amountRub === 0) return "Бесплатный вход";
   const units = item.price.basis === "person_admission" ? " с человека" : " за группу";
   return (item.price.isFromPrice ? "от " : "") + money.format(item.price.amountRub) + units;
 }
@@ -84,7 +85,6 @@ export function setupCardBuilder(request) {
     const settings = byId("builder-settings-template").content.firstElementChild.cloneNode(true);
     const panel = byId("builder-result-template").content.firstElementChild.cloneNode(true);
     for (const node of [settings, panel]) node.querySelector("[data-builder-label]").textContent = label;
-    panel.querySelector("[data-builder-mock]").hidden = kind === "hotels";
     if (kind === "hotels") {
       settings.querySelector("[data-builder-money-label]").textContent = "Желаемая сумма проживания на всю группу, ₽";
       const target = settings.querySelector("[data-builder-limit]");
@@ -183,6 +183,7 @@ export function setupCardBuilder(request) {
       group.submission = null;
       group.more.hidden = true;
       group.panel.querySelector("[data-builder-candidates]").replaceChildren();
+      group.panel.querySelector("[data-places-credit]").hidden = true;
       status(group.panel, "");
       updateTrace(group.panel, "", null);
     }
@@ -381,10 +382,11 @@ export function setupCardBuilder(request) {
           info.append(element("span", text, "metadata"));
         }
       }
-      if (hotel && item.address) info.append(element("span", item.address, "metadata"));
+      if (item.address) info.append(element("span", item.address, "metadata"));
+      if (!hotel && item.description) info.append(element("span", item.description, "metadata"));
     }
     label.append(input, info);
-    if (!hotel || !item?.sourceUrl) return label;
+    if (!item?.sourceUrl) return label;
     const card = element("div", undefined, "builder-hotel-card");
     const photo = item.imageUrl;
     if (photo) {
@@ -400,8 +402,14 @@ export function setupCardBuilder(request) {
     const links = element("div", undefined, "builder-hotel-links");
     const proof = group.proofs?.get(item.objectId);
     const website = proof?.metadata?.website?.value;
-    const source = proof?.price?.level === "market" ? "Источник сведений об отеле" : "Источник цены";
-    for (const [href, title] of [[item.sourceUrl, source], [website, "Сайт гостиницы"]]) {
+    const source = hotel
+      ? (proof?.price?.level === "market" ? "Источник сведений об отеле" : "Источник цены")
+      : "Источник сведений о месте";
+    const linksToShow = [[item.sourceUrl, source], [website, "Сайт гостиницы"]];
+    if (!hotel && item.price?.sourceUrl && item.price.sourceUrl !== item.sourceUrl) {
+      linksToShow.push([item.price.sourceUrl, "Источник цены"]);
+    }
+    for (const [href, title] of linksToShow) {
       if (!href) continue;
       const link = element("a", title, "metadata");
       link.href = href;
@@ -453,6 +461,9 @@ export function setupCardBuilder(request) {
     group.proofs ??= new Map();
     for (const proof of hotelReport?.hotels ?? []) group.proofs.set(proof.item.objectId, proof);
     for (const item of batch.items) group.items.set(item.objectId, item);
+    group.panel.querySelector("[data-places-credit]").hidden = ![...group.items.keys()].some(
+      (id) => id.startsWith("osm:") || id.startsWith("geoapify:")
+    );
     const choices = [...group.items.values()].map((item) => choice(group, item));
     if (group.kind === "hotels" && choices.length) choices.unshift(choice(group, null));
     group.panel.querySelector("[data-builder-candidates]").replaceChildren(...choices);
@@ -508,9 +519,16 @@ export function setupCardBuilder(request) {
     byId("builder-empty").hidden = true;
     byId("builder-tabs").hidden = false;
     selectTab(tabs[0]);
-    work((signal) => Promise.all(groups.map((group) => find(group, trip, signal))));
+    if (event.submitter?.value === "budget") {
+      for (const group of groups) group.panel.hidden = true;
+      calculateBudget();
+      return;
+    }
+    const requested = groups.filter((group) => !event.submitter?.value || event.submitter.value === group.kind);
+    for (const group of groups) group.panel.hidden = !requested.includes(group);
+    work((signal) => Promise.all(requested.map((group) => find(group, trip, signal))));
   });
-  estimate.addEventListener("click", () => {
+  function calculateBudget() {
     const trip = tripSnapshot();
     const hotel = groups[0].items.get(selectedHotel);
     const items = [...selectedAttractions].map((id) => groups[1].items.get(id));
@@ -537,7 +555,8 @@ export function setupCardBuilder(request) {
       expenseList.hidden = false;
       status(budget, "Готово", "", "good");
     });
-  });
+  }
+  estimate.addEventListener("click", calculateBudget);
 
   updateControls();
   return { open, reset };

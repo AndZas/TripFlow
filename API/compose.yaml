@@ -15,6 +15,11 @@ services:
       HOTEL_ENRICHMENT: ${HOTEL_ENRICHMENT:-on}
     volumes:
       - api-state:/app/API/.state
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
 volumes:
   api-state:

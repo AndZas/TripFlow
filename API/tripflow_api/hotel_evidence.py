@@ -1222,8 +1222,8 @@ def condition_key(condition):
 
 
 class Exchange:
-    def __init__(self, tools):
-        self.tools = tools
+    def __init__(self, fetch_rates):
+        self.fetch_rates = fetch_rates
         self.document = None
         self.error = None
 
@@ -1243,7 +1243,7 @@ class Exchange:
             return {"currency": currency, "nominal": 1, "valueRub": "1", "date": None, "sourceUrl": None}
         if self.document is None and self.error is None and refresh:
             try:
-                self.document = await self.tools.rates()
+                self.document = await self.fetch_rates()
             except SearchInterrupted as error:
                 self.error = error
         if not self.document:
