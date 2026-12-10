@@ -49,6 +49,22 @@ docker compose exec postgres psql -U tripflow -d tripflow -c "SELECT 1;"
 
 Бесплатная Render PostgreSQL действует 30 дней. В одном workspace может быть одна активная бесплатная база. [Настройка Blueprint](https://render.com/docs/infrastructure-as-code) · [Условия бесплатного тарифа](https://render.com/docs/free)
 
+## Деплой TripFlow на Amvera
+
+[Конфигурация Amvera](../amvera.yaml) собирает React и C# Backend через `Backend/Dockerfile` из корня репозитория. Приложение слушает порт 8080, React обращается к `/api` на том же домене.
+
+Создайте приложение и управляемую PostgreSQL в одном регионе. При создании базы укажите имя базы и пользователя `tripflow`. Публичный домен нужен приложению. Для подключения к базе возьмите внутренний домен для чтения и записи из вкладки «Домены». [Docker](https://docs.amvera.ru/applications/configuration/docker.html) · [PostgreSQL](https://docs.amvera.ru/databases/postgreSQL.html)
+
+| Имя | Тип | Значение |
+|---|---|---|
+| `TRIPFLOW_POSTGRES_HOST` | Переменная | Внутренний домен базы, например `cnpg-tripflow-db-rw` |
+| `TRIPFLOW_POSTGRES_PORT` | Переменная | `5432` |
+| `TRIPFLOW_POSTGRES_PASSWORD` | Секрет | Пароль пользователя базы |
+| `API_TRIPFLOW` | Секрет | Ключ TripFlow Python API для подбора и сметы |
+| `GEOAPIFY_API_KEY` | Секрет | Ключ поиска городов за пределами общего справочника |
+
+Загрузите ветку релиза из корня репозитория. После запуска проверьте `/api/health` на публичном домене приложения. Backend применит миграции при старте. [Деплой из Git](https://docs.amvera.ru/applications/git/secondary-origin.html) · [Переменные и секреты](https://docs.amvera.ru/applications/configuration/variables.html)
+
 ## Проверка через Swagger
 
 Откройте [Swagger UI](http://127.0.0.1:5080/swagger). Страница доступна в режиме `Development`.
