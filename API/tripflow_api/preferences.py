@@ -74,6 +74,18 @@ class PreferenceAnalysis:
     def register(self, client_id: str, task_id: str) -> None:
         self.db.execute("INSERT INTO preference_tasks (client_id, task_id) VALUES (?, ?)", (client_id, task_id))
 
+    def reuse(self, client_id: str, source_task_id: str, task_id: str) -> None:
+        original = self.db.execute("SELECT status, error FROM preference_tasks WHERE client_id = ? AND task_id = ?",
+                                   (client_id, source_task_id)).fetchone()
+        if original:
+            self.db.execute("""
+                INSERT INTO preference_links (client_id, task_id, stage, run_id, source)
+                SELECT client_id, ?, stage, run_id, CASE WHEN source = 'call' THEN 'reused' ELSE source END
+                FROM preference_links WHERE client_id = ? AND task_id = ?
+                ON CONFLICT DO NOTHING
+            """, (task_id, client_id, source_task_id))
+            self.finish_task(client_id, task_id, original[0], 0, original[1])
+
     def finish_task(self, client_id: str, task_id: str, status: str, duration: int, error: str | None) -> None:
         self.db.execute("""
             UPDATE preference_tasks SET status = ?, duration_ms = ?, error = ?

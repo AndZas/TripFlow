@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 
 from . import mock_results
+from .attraction_cache import AttractionCache, attraction_fingerprint
 from .attraction_web import discover_web, place_key
 from .attractions import discover, rank_places
 from .database import Database
@@ -88,6 +89,7 @@ class TaskStore:
                 connection.execute("INSERT INTO hotel_worker_slots (slot) VALUES (?) ON CONFLICT DO NOTHING", (slot,))
             initialize_attempts(connection)
             self.hotels = HotelCatalog(connection)
+            self.attraction_cache = AttractionCache(connection)
 
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS api_usage_hours (
@@ -125,9 +127,10 @@ class TaskStore:
             "lastRequestHour": rows[-1][0] * HOUR_SECONDS if rows else None,
         }
 
-    def prune_usage(self) -> None:
+    def prune_expired(self) -> None:
         hour = int(time.time()) // HOUR_SECONDS
         self.connection.execute("DELETE FROM api_usage_hours WHERE hour < ?", (hour - USAGE_DAYS * 24,))
+        self.attraction_cache.prune()
 
     def accept(self, client_id: str, operation: str, request: TaskRequest) -> bool:
         body = request.model_dump(mode="json")
@@ -194,15 +197,18 @@ class TaskStore:
                 await self.run_hotels(identity, body)
                 return
             if version >= 3 and operation == "recommendations" and body["targets"] == "attractions":
-                result = await self.run_attractions(identity, body)
-            else:
-                if operation == "recommendations":
-                    await self.analyze_preferences(identity, body)
-                result = build_result(task_id, operation, body, historical=version < 2)
-            self.connection.execute(
-                "UPDATE tasks SET result = ?, finished = 1 WHERE client_id = ? AND task_id = ? AND result IS NULL",
-                (json.dumps(result, ensure_ascii=False), client_id, task_id),
-            )
+                await self.run_attractions(identity, body)
+                return
+            if operation == "recommendations":
+                await self.analyze_preferences(identity, body)
+            self.save_result(identity, build_result(task_id, operation, body, historical=version < 2))
+
+    def save_result(self, identity, result) -> bool:
+        saved = self.connection.execute(
+            "UPDATE tasks SET result = ?, finished = 1 WHERE client_id = ? AND task_id = ? AND result IS NULL",
+            (json.dumps(result, ensure_ascii=False), *identity),
+        )
+        return bool(saved.rowcount)
 
     async def analyze_preferences(self, identity, body, *, timeout=None):
         started = time.monotonic()
@@ -240,15 +246,44 @@ class TaskStore:
                     names[item["objectId"]] = item["name"]
             if names.keys() >= excluded:
                 break
-        return excluded | {place_key(destination, name) for name in names.values()}, list(names.values())
+        return excluded | {place_key(destination, name) for name in names.values()}, sorted(set(names.values()))
 
     async def run_attractions(self, identity, body):
         request = RecommendationsRequest.model_validate(body)
         destination = self.destination_for(request)
+        excluded, shown_names = set(request.excludedObjectIds or ()), []
+        if self.configured and destination:
+            excluded, shown_names = self.attraction_exclusions(identity[0], destination, excluded)
+        fingerprint = attraction_fingerprint(request, destination, excluded, shown_names,
+                                             deepseek=self.configured, geoapify=bool(self.geoapify_key))
+        client_id, task_id = identity
+        async with self.attraction_cache.lock(client_id, fingerprint):
+            cached = self.attraction_cache.get(client_id, fingerprint)
+            if cached:
+                source_task_id, result = cached
+                result["taskId"] = task_id
+                with self.connection.transaction():
+                    saved = self.save_result(identity, result)
+                    if saved:
+                        self.preferences.reuse(client_id, source_task_id, task_id)
+                if saved:
+                    logger.info("Attraction cache hit task_id=%r source_task_id=%r", task_id, source_task_id)
+                return
+
+            result, cacheable = await self.search_attractions(identity, body, request, destination, excluded, shown_names)
+            with self.connection.transaction():
+                stored = (self.save_result(identity, result) and cacheable
+                          and self.attraction_cache.remember(client_id, fingerprint, task_id))
+            if stored:
+                logger.info("Attraction cache stored task_id=%r", task_id)
+
+    async def search_attractions(self, identity, body, request, destination, excluded, shown_names):
+        cacheable = False
         try:
             await self.analyze_preferences(identity, body, timeout=10)
             refined = request.refinement is not None
             conditions = self.preferences.conditions(*identity, category="attractions", refined=refined)
+            preferences_ready = conditions is not None or not self.configured
             if conditions is None and refined:
                 conditions = self.preferences.conditions(*identity, category="attractions", refined=False)
             conditions = [condition for condition in conditions or ()
@@ -256,8 +291,6 @@ class TaskStore:
             items, exhausted, error = [], False, None
             web_failed = False
             if self.configured and destination:
-                excluded, shown_names = self.attraction_exclusions(identity[0], destination,
-                                                                   set(request.excludedObjectIds or ()))
                 items, web_failed = await discover_web(self.provider, destination, request, conditions, excluded, shown_names)
             if len(items) < request.count and (self.geoapify_key or not self.configured or not destination):
                 fallback, exhausted, error = await discover(self.external, self.geoapify_key, destination, request)
@@ -270,6 +303,7 @@ class TaskStore:
                 exhausted = False
             if web_failed and not items and error is None:
                 error = {"code": "ATTRACTION_WEB_UNAVAILABLE", "message": "DeepSeek не завершил поиск мест. Попробуйте ещё раз."}
+            cacheable = bool(items and error is None and not web_failed and preferences_ready)
         except Exception:
             logger.exception("Attraction search failed internally")
             items, exhausted = [], False
@@ -281,7 +315,7 @@ class TaskStore:
         }
         if error:
             batch["error"] = error
-        return {"taskId": identity[1], "event": "recommendations.finished", "results": {"attractions": batch}}
+        return {"taskId": identity[1], "event": "recommendations.finished", "results": {"attractions": batch}}, cacheable
 
     def runnable_hotels(self):
         return self.connection.execute("""

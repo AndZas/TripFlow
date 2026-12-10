@@ -75,7 +75,7 @@ async def lifespan(app: FastAPI):
         app.state.portal_attempts = {}
         tasks = TaskStore(database, provider, bool(key), external, legacy)
         app.state.tasks = tasks
-        tasks.prune_usage()
+        tasks.prune_expired()
         app.state.usage_pruned = int(time.time()) // 86400
         recovery = [asyncio.create_task(tasks.run(*identity)) for identity in tasks.pending()]
         recovery.append(asyncio.create_task(recover_hotels(tasks)))
@@ -132,7 +132,7 @@ async def record_api_usage(request: Request, call_next):
                 tasks.record_usage(client, request.method, status)
                 day = int(time.time()) // 86400
                 if app.state.usage_pruned < day:
-                    tasks.prune_usage()
+                    tasks.prune_expired()
                     app.state.usage_pruned = day
             except Exception:
                 logger.exception("Could not record API usage")

@@ -146,6 +146,81 @@ class PollingTest(unittest.TestCase):
         usage = self.client.get("/portal/data/" + route + "/activity").json()["usage"]
         self.assertEqual((usage["submissions"], usage["polls"]), (2, 3))
 
+    def test_attraction_cache_reuses_batch_after_restart_and_expires(self):
+        self.login(self.admin)
+        key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        self.hotel_provider.attraction_web = True
+        example = recommendation_examples["attractions"]["value"]
+
+        def submit(client, **changes):
+            body = {**example, "taskId": uuid4().hex, **changes}
+            response = client.post("/v1/recommendations", json=body, headers=key)
+            self.assertEqual(response.status_code, 202)
+            task = client.get(response.headers["Location"], headers=key).json()
+            self.assertEqual(task["status"], "completed")
+            self.assertEqual(task["result"]["taskId"], body["taskId"])
+            return task["result"]
+
+        first = submit(self.client)
+        first_batch = first["results"]["attractions"]
+        self.assertTrue(first_batch["items"])
+        self.assertIn("/v1/tools/search", self.hotel_provider.calls)
+        calls = len(self.hotel_provider.calls)
+
+        with TestClient(app, headers={"X-Portal-Request": "1"}) as restarted:
+            with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                repeated = submit(restarted, excludedObjectIds=None)
+            self.assertNotEqual(repeated["taskId"], first["taskId"])
+            self.assertEqual(repeated["results"], first["results"])
+            self.assertEqual(len(self.hotel_provider.calls), calls)
+            expected_log = (
+                f'Attraction cache hit task_id={repeated["taskId"]!r} source_task_id={first["taskId"]!r}'
+            )
+            self.assertIn(expected_log, "\n".join(logs.output))
+
+            self.assertEqual(restarted.post("/portal/data/login", json=self.admin).status_code, 200)
+            diagnostics = restarted.get(f'/portal/data/preferences/tasks/{repeated["taskId"]}').json()
+            self.assertEqual(diagnostics["status"], "succeeded")
+            self.assertEqual([stage["source"] for stage in diagnostics["stages"]], ["reused", "reused"])
+
+            excluded = first_batch["items"][0]["objectId"]
+            filtered = submit(restarted, excludedObjectIds=[excluded])["results"]["attractions"]
+            self.assertNotIn(excluded, {item["objectId"] for item in filtered["items"]})
+            self.assertGreater(len(self.hotel_provider.calls), calls)
+
+            calls = len(self.hotel_provider.calls)
+            restarted.portal.call(app.state.tasks.connection.execute, "UPDATE attraction_result_cache SET expires_at = 0")
+            submit(restarted)
+            self.assertGreater(len(self.hotel_provider.calls), calls)
+            saved = restarted.get(f'/v1/tasks/{first["taskId"]}', headers=key).json()["result"]
+            self.assertEqual(saved, first)
+
+    def test_attraction_cache_is_account_local_and_skips_provider_failures(self):
+        user, approval = self.make_user()
+        owner_key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        self.assertEqual(self.post(approval, {"action": "approve"}).status_code, 200)
+        self.assertEqual(self.login(user).status_code, 200)
+        developer_key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        self.hotel_provider.attraction_web = True
+        example = recommendation_examples["attractions"]["value"]
+
+        def submit(key):
+            response = self.client.post("/v1/recommendations", json={**example, "taskId": uuid4().hex}, headers=key)
+            self.assertEqual(response.status_code, 202)
+            result = self.client.get(response.headers["Location"], headers=key).json()["result"]
+            return result["results"]["attractions"]
+
+        def ids(batch):
+            return [item["objectId"] for item in batch["items"]]
+
+        web_ids = ids(submit(owner_key))
+        self.assertTrue(web_ids and all(value.startswith("web-place:") for value in web_ids))
+        self.hotel_provider.outages.add("/v1/tools/search")
+        fallback_ids = ids(submit(developer_key))
+        self.assertTrue(fallback_ids and all(not value.startswith("web-place:") for value in fallback_ids))
+        self.hotel_provider.outages.clear()
+        self.assertEqual(ids(submit(developer_key)), web_ids)
+
     def test_single_target_and_nullable_refinement_fields(self):
         self.login(self.admin)
         key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
