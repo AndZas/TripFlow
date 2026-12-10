@@ -20,7 +20,8 @@ export function TripCard({ card, destinations, title, label, alternateArt = fals
 }) {
   const { trip } = card
   const isMoscow = trip.destinationId === 'ru-moscow'
-  const city = destinations.find(destination => destination.id === trip.destinationId)?.city ?? (isMoscow ? 'Москва' : undefined)
+  const city = card.destination?.city ?? destinations.find(destination => destination.id === trip.destinationId)?.city
+    ?? (isMoscow ? 'Москва' : undefined)
   const heading = <h3>{title ?? city ?? trip.destinationId}</h3>
   const start = new Date(trip.startDate)
   const end = new Date(trip.endDate)
@@ -46,12 +47,7 @@ export function TripCard({ card, destinations, title, label, alternateArt = fals
       <div><dt>Путешественники</dt><dd>{trip.travelers}</dd></div>
     </dl>
     {trip.preferences && <p className="trip-preferences">{trip.preferences}</p>}
-    {plan && <details className="trip-plan">
-      <summary><span>План и расходы <small>Демо</small></span>
-        <Icon name="chevron" />
-      </summary>
-      <div className="trip-example">{plan}</div>
-    </details>}
+    {plan}
     {children && <div className="trip-card-footer">{children}</div>}
   </li>
 }

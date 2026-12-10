@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { errorMessage } from '../../../shared/api/client'
+import { ApiError, errorMessage } from '../../../shared/api/client'
 import { Icon } from '../../../shared/ui/Icon'
-import { saveCard } from '../api/dashboard'
+import { saveCard, searchDestinations } from '../api/dashboard'
 import type { Card, Destination, TripInput } from '../model/types'
 
 export function CardEditor({ dashboardId, card, destinations, onClose, onSave }: {
@@ -47,13 +47,7 @@ export function CardEditor({ dashboardId, card, destinations, onClose, onSave }:
     <span className="icon-tile dialog-icon"><Icon name="pin" /></span>
     <h2 id="trip-editor-title">{card ? 'Редактировать вариант' : 'Новый вариант поездки'}</h2>
     <form onSubmit={submit}>
-      <label>Направление
-        <select name="destinationId" defaultValue={card?.trip.destinationId ?? ''} required>
-          <option value="" disabled>Выберите город</option>
-          {destinations.map(({ id, city }) => <option key={id} value={id}>{city}</option>)}
-        </select>
-      </label>
-      {destinations.length === 0 && <p>Справочник направлений пока недоступен.</p>}
+      <CityPicker card={card} destinations={destinations} />
       <div className="trip-editor-fields">
         <label>Начало<input type="date" name="startDate" value={startDate} required
           onChange={event => setStartDate(event.target.value)} /></label>
@@ -65,10 +59,66 @@ export function CardEditor({ dashboardId, card, destinations, onClose, onSave }:
       {error && <p role="alert">{error}</p>}
       <div className="dialog-actions">
         <button type="button" className="secondary" disabled={pending} onClick={() => dialog.current?.close()}>Отмена</button>
-        <button disabled={pending || destinations.length === 0}>
+        <button disabled={pending}>
           {pending ? 'Сохраняем…' : card ? 'Сохранить' : 'Создать черновик'}
         </button>
       </div>
     </form>
   </dialog>
+}
+
+function CityPicker({ card, destinations }: { card?: Card; destinations: Destination[] }) {
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<Destination | undefined>(card?.destination)
+  const [destinationId, setDestinationId] = useState(card?.trip.destinationId ?? '')
+  const [result, setResult] = useState<{ query: string; items: Destination[]; error?: string }>()
+  const search = query.trim()
+
+  useEffect(() => {
+    if (!search) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      searchDestinations(search, controller.signal)
+        .then(items => { if (!controller.signal.aborted) setResult({ query: search, items }) })
+        .catch(error => {
+          if (controller.signal.aborted) return
+          const message = error instanceof ApiError && error.status === 503
+            ? 'Поиск городов сейчас недоступен.' : errorMessage(error)
+          setResult({ query: search, items: [], error: message })
+        })
+    }, 300)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [search])
+
+  const current = result?.query === search ? result : undefined
+  const builtIn = search ? destinations.filter(city =>
+    city.city.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru'))) : destinations
+  const options = new Map((current && !current.error ? current.items : builtIn).map(city => [city.id, city]))
+  const saved = selected ?? destinations.find(city => city.id === destinationId)
+  if (saved && !options.has(saved.id)) options.set(saved.id, saved)
+
+  return <>
+    <label>Поиск города
+      <input type="search" placeholder="Введите название города" maxLength={120}
+        value={query} onChange={event => setQuery(event.target.value)}
+        onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
+    </label>
+    {search && <p className="city-search-status" role="status">
+      {!current ? 'Ищем города…' : current.error ?? (current.items.length === 0 ? 'Города не найдены.' : '')}
+    </p>}
+    <label>Направление
+      <select name="destinationId" value={destinationId} required onChange={event => {
+        setDestinationId(event.target.value)
+        setSelected(options.get(event.target.value))
+      }}>
+        <option value="" disabled>Выберите город</option>
+        {[...options.values()].map(city => <option key={city.id} value={city.id}>
+          {[...new Set([city.city, city.regionName, city.countryName].filter(Boolean))].join(', ')}
+        </option>)}
+      </select>
+    </label>
+  </>
 }

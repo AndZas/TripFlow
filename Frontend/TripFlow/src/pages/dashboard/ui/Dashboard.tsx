@@ -10,6 +10,7 @@ import { TripCard, rubles } from './TripCard'
 import { VoteButton } from './VoteButton'
 import { CardEditor } from './CardEditor'
 import { InviteControls } from './InviteControls'
+import { TripPlanning } from './TripPlanning'
 import './dashboard.css'
 
 export function Dashboard() {
@@ -76,7 +77,9 @@ function DashboardScreen({ id }: { id: string }) {
           </Link>
         </div>
         : <ul className="trip-grid">{dashboard.cards.map(card =>
-          <TripCard key={card.id} card={card} destinations={destinations}>
+          <TripCard key={card.id} card={card} destinations={destinations}
+            plan={<TripPlanning dashboardId={id} cardId={card.id} version={card.version}
+              canEdit={account?.id === card.authorId} onUpdate={updateCard} />}>
             {account?.id === card.authorId && <CardActions card={card} dashboardId={id}
               onEdit={card => setEditor({ card })} onUpdate={updateCard} />}
             {card.isPublished && <VoteControls card={card} dashboardId={id} onUpdate={updateCard} />}
@@ -101,15 +104,18 @@ export function DemoDashboard() {
       const voted = Boolean(votes[card.id])
       return <TripCard key={card.id} card={{ ...card, voteCount: card.voteCount + Number(voted) }}
         destinations={destinations} title={details.title} label={`Вариант ${String(index + 1).padStart(2, '0')}`}
-        alternateArt={card.id === 'demo-weekend'} plan={<>
-          <p><strong>Проживание:</strong> {details.hotel}</p>
-          <p><strong>Места:</strong> {details.places.join(' · ')}</p>
-          <dl className="trip-costs">{details.expenses.map(({ label, amount }) =>
-            <div key={label}><dt>{label}</dt><dd>{rubles.format(amount)}</dd></div>)}
-            <div className="trip-total"><dt>Оценка на группу</dt>
-              <dd>{rubles.format(details.expenses.reduce((total, row) => total + row.amount, 0))}</dd></div>
-          </dl>
-        </>}>
+        alternateArt={card.id === 'demo-weekend'} plan={<details className="trip-plan">
+          <summary><span>План и расходы <small>Демо</small></span><Icon name="chevron" /></summary>
+          <div className="trip-example">
+            <p><strong>Проживание:</strong> {details.hotel}</p>
+            <p><strong>Места:</strong> {details.places.join(' · ')}</p>
+            <dl className="trip-costs">{details.expenses.map(({ label, amount }) =>
+              <div key={label}><dt>{label}</dt><dd>{rubles.format(amount)}</dd></div>)}
+              <div className="trip-total"><dt>Оценка на группу</dt>
+                <dd>{rubles.format(details.expenses.reduce((total, row) => total + row.amount, 0))}</dd></div>
+            </dl>
+          </div>
+        </details>}>
         <VoteButton voted={voted} onClick={() => setVotes(current => ({
           ...current, [card.id]: !current[card.id],
         }))}>{voted ? 'Снять голос' : 'Проголосовать'}</VoteButton>

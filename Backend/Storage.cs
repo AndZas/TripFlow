@@ -26,6 +26,7 @@ internal sealed class TripCard
     public required Guid DashboardId { get; init; }
     public required Guid AuthorId { get; init; }
     public required TripDetails Trip { get; set; }
+    public Destination? Destination { get; set; }
     public bool IsPublished { get; set; }
     public long Version { get; set; } = 1;
     public List<CardVote> Votes { get; init; } = [];
@@ -49,6 +50,8 @@ internal sealed record Coordinates(double Latitude, double Longitude);
 internal sealed record Destination(string Id, string City, string? RegionName, string CountryCode,
     string CountryName, Coordinates Coordinates);
 
+internal sealed record StoredDestination(string Id, Destination Value);
+
 internal sealed class DestinationCatalog
 {
     public DestinationCatalog()
@@ -60,6 +63,12 @@ internal sealed class DestinationCatalog
     }
 
     public IReadOnlyList<Destination> Destinations { get; }
+
+    public Destination? FindBundled(string? id) => Destinations.FirstOrDefault(destination => destination.Id == id);
+
+    public Destination? Find(TripFlowDbContext data, string? id) =>
+        FindBundled(id) ?? (id?.StartsWith(GeoapifyClient.DestinationIdPrefix, StringComparison.Ordinal) == true
+            ? data.Destinations.Find(id)?.Value : null);
 
     private sealed record CatalogFile(Destination[] Destinations);
 }

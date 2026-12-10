@@ -140,6 +140,26 @@
   border-radius: 0 0 .65rem .65rem;
   font-size: .92rem;
 }
+.trip-planning { gap: 1rem; }
+.trip-planning h4 { margin: 0; }
+.trip-planning > button { justify-self: start; }
+.recommendation-group, .trip-budget {
+  display: grid;
+  gap: .55rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--atlas-border);
+}
+.recommendation-form { display: grid; gap: .55rem; }
+.recommendation-form > button { justify-self: start; }
+.trip-candidates { list-style: none; display: grid; gap: .5rem; padding: 0; margin: 0; }
+.trip-candidates li { display: grid; align-items: start; gap: .3rem; }
+.trip-candidates li > button { justify-self: start; }
+.trip-candidates .attraction-option { grid-template-columns: auto minmax(0, 1fr); gap: .5rem; }
+.attraction-option input { width: auto; margin: .22rem 0 0; accent-color: var(--atlas-forest); }
+.candidate-description { display: grid; overflow-wrap: anywhere; }
+.candidate-description a { font-weight: 680; }
+.candidate-description span, .planning-note, .city-search-status { color: var(--atlas-muted); font-size: .86rem; }
+.city-search-status:empty { display: none; }
 .trip-plan[open] summary { border-radius: .65rem .65rem 0 0; background: var(--atlas-sage); }
 .trip-costs { display: grid; gap: .25rem; margin: .3rem 0 0; }
 .trip-costs div { display: flex; justify-content: space-between; gap: .75rem; }
