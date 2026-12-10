@@ -26,6 +26,10 @@ builder.Services.AddHttpClient(PythonApiClient.HttpClientName, client => client.
 builder.Services.AddSingleton<PythonApiClient>();
 builder.Services.AddSingleton<PythonTaskWorker>();
 builder.Services.AddHostedService(services => services.GetRequiredService<PythonTaskWorker>());
+builder.Services.AddHttpClient(GeoapifyClient.ClientName, client => client.Timeout = TimeSpan.FromSeconds(5))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
+builder.Services.AddSingleton<GeoapifyClient>();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -84,6 +88,9 @@ api.MapGet("/health", async (TripFlowDbContext data, CancellationToken cancellat
 api.MapGet("/destinations", (DestinationCatalog catalog) => Results.Ok(catalog.Destinations))
     .WithTags("Справочные маршруты").WithSummary("Получить список направлений")
     .Produces<Destination[]>();
+api.MapGet("/destinations/search", DestinationEndpoints.Search).RequireAuthorization()
+    .WithTags("Справочные маршруты").WithSummary("Найти город для карточки")
+    .Produces<Destination[]>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 api.MapAccountEndpoints();
 api.MapDashboardEndpoints();
 if (servesFrontend)

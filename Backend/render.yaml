@@ -18,6 +18,8 @@ services:
           property: connectionString
       - key: PythonApi__ApiKey
         sync: false
+      - key: GEOAPIFY_API_KEY
+        sync: false
 
 databases:
   - name: tripflow-web-db

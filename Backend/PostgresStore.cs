@@ -15,6 +15,7 @@ internal sealed class TripFlowDbContext(DbContextOptions<TripFlowDbContext> opti
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Dashboard> Dashboards => Set<Dashboard>();
     public DbSet<TripCard> Cards => Set<TripCard>();
+    public DbSet<StoredDestination> Destinations => Set<StoredDestination>();
     public DbSet<PythonTask> PythonTasks => Set<PythonTask>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -48,11 +49,17 @@ internal sealed class TripFlowDbContext(DbContextOptions<TripFlowDbContext> opti
         cards.ToTable("cards");
         cards.Property(card => card.Id).ValueGeneratedNever();
         cards.ComplexProperty(card => card.Trip).IsRequired();
+        MapJson(cards.Property(card => card.Destination));
         MapJson(cards.Property(card => card.Planning));
         cards.HasOne<Account>().WithMany().HasForeignKey(card => card.AuthorId)
             .OnDelete(DeleteBehavior.Restrict);
         cards.HasMany(card => card.Votes).WithOne().HasForeignKey(vote => vote.CardId);
         cards.HasMany(card => card.PythonTasks).WithOne(task => task.Card).HasForeignKey(task => task.CardId);
+
+        var destinations = model.Entity<StoredDestination>();
+        destinations.ToTable("destinations");
+        destinations.Property(destination => destination.Id).ValueGeneratedNever();
+        MapJson(destinations.Property(destination => destination.Value));
 
         var votes = model.Entity<CardVote>();
         votes.ToTable("card_votes");

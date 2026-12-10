@@ -186,6 +186,20 @@ namespace TripFlow.Backend.Migrations
                     b.ToTable("sessions", (string)null);
                 });
 
+            modelBuilder.Entity("TripFlow.Backend.StoredDestination", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("destinations", (string)null);
+                });
+
             modelBuilder.Entity("TripFlow.Backend.TripCard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -196,6 +210,9 @@ namespace TripFlow.Backend.Migrations
 
                     b.Property<Guid>("DashboardId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Destination")
+                        .HasColumnType("jsonb");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean");
