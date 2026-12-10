@@ -519,11 +519,16 @@ export function setupCardBuilder(request) {
     byId("builder-empty").hidden = true;
     byId("builder-tabs").hidden = false;
     selectTab(tabs[0]);
+    if (event.submitter?.value === "budget") {
+      for (const group of groups) group.panel.hidden = true;
+      calculateBudget();
+      return;
+    }
     const requested = groups.filter((group) => !event.submitter?.value || event.submitter.value === group.kind);
     for (const group of groups) group.panel.hidden = !requested.includes(group);
     work((signal) => Promise.all(requested.map((group) => find(group, trip, signal))));
   });
-  estimate.addEventListener("click", () => {
+  function calculateBudget() {
     const trip = tripSnapshot();
     const hotel = groups[0].items.get(selectedHotel);
     const items = [...selectedAttractions].map((id) => groups[1].items.get(id));
@@ -550,7 +555,8 @@ export function setupCardBuilder(request) {
       expenseList.hidden = false;
       status(budget, "Готово", "", "good");
     });
-  });
+  }
+  estimate.addEventListener("click", calculateBudget);
 
   updateControls();
   return { open, reset };

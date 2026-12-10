@@ -86,10 +86,10 @@ async def lifespan(app: FastAPI):
             await asyncio.gather(*recovery, return_exceptions=True)
 
 
-app = FastAPI(title="TripFlow API", version="1.1.0", lifespan=lifespan, description=(
+app = FastAPI(title="TripFlow API", version="1.2.0", lifespan=lifespan, description=(
     "Stage 2: hotel recommendations use verified web sources and return a group price in RUB "
     "for one separate room per traveler and all nights. Attractions use DeepSeek Search with a Geoapify fallback. "
-    "Budget uses test rates. "
+    "Budget uses local reference rates and DeepSeek to estimate additional expenses. "
     "Follow the relative Location after 202. Recommendation tasks may complete with partial results."
 ))
 app.include_router(portal_router)
@@ -271,8 +271,16 @@ async def builder_destinations(request: Request, _client: BuilderClient) -> list
 
 @portal_data.get("/builder/cities")
 async def builder_cities(request: Request, _client: BuilderClient, q: Annotated[str, Query(max_length=120)] = "") -> dict:
-    return await city_suggestions(request.app.state.external, request.app.state.geoapify_key, q.strip(),
-                                  request.app.state.tasks.hotels.remember_place)
+    state = request.app.state
+    query = q.strip()
+    result = await city_suggestions(state.external, state.geoapify_key, query, state.tasks.hotels.remember_place)
+    if result["items"] or not query:
+        return result
+    local = [
+        {"label": f"{row['city']}, {row['countryName']}", **state.tasks.destinations[row["id"]].model_dump()}
+        for row in state.destinations if row["city"].casefold().startswith(query.casefold())
+    ]
+    return {"status": "ok", "items": local} if local else result
 
 
 @portal_data.post("/builder/recommendations", status_code=202)

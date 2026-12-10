@@ -55,6 +55,8 @@ class HotelProvider:
         self.plans = []
         self.fx_unavailable = False
         self.attraction_web = False
+        self.budget_plan = None
+        self.budget_bad_quote = False
 
     def price_line(self, name):
         amount = {"RUB": "8,000", "JPY": "12,001"}[self.currency]
@@ -116,6 +118,16 @@ class HotelProvider:
         if request.url.path == "/v1/tools/search":
             self.search_count += 1
             self.queries.append(body["query"])
+            if body["query"].endswith("cafe menu lunch price meal"):
+                return httpx.Response(200, json={"results": [
+                    {"url": "https://cafe.example.test/menu", "title": "Kyoto, Japan",
+                     "content": "Lunch meal: 1000 JPY"},
+                ]})
+            if body["query"].endswith("public transport adult single fare bus metro ticket"):
+                return httpx.Response(200, json={"results": [
+                    {"url": "https://bus.example.test/fares", "title": "Kyoto, Japan",
+                     "content": "Adult single fare: 230 JPY"},
+                ]})
             if body["query"] == "Kyoto attractions":
                 pages = [
                     {"url": "https://museum.example.test/visit", "title": "Kyoto Art Museum",
@@ -133,6 +145,26 @@ class HotelProvider:
                 return httpx.Response(200, json={**row, "content": self.fetch_content.get(body["url"], row["content"])})
             return httpx.Response(404)
         data = json.loads(body["messages"][1]["content"])
+        if "categories" in data and "pages" in data:
+            return completion({"cityNames": ["Kyoto"], "rates": [
+                {"source": 1, "location": "Kyoto, Japan", "currency": "JPY", "unit": "meal",
+                 "quote": "Lunch meal: 1 JPY" if self.budget_bad_quote else "Lunch meal: 1000 JPY"},
+                {"source": 2, "location": "Kyoto, Japan", "currency": "JPY", "unit": "ride",
+                 "quote": "Adult single fare: 230 JPY"},
+            ]})
+        if "referenceRates" in data:
+            if self.budget_plan is not None:
+                return completion(self.budget_plan)
+            rate_ids = {category: next(rate["id"] for rate in data["referenceRates"] if rate["category"] == category)
+                        for category in ("food", "transport")}
+            days = data["days"]
+            return completion({
+                "food": [{"meal": "breakfast", "rateId": rate_ids["food"], "firstDay": 1,
+                          "lastDay": days, "unitsPerDay": 1}],
+                "transport": [{"rateId": rate_ids["transport"], "firstDay": 1, "lastDay": days, "unitsPerDay": 2}],
+                "otherGroupRub": 321,
+                "assumptions": "Завтрак и две поездки на человека в день, покупки на группу.",
+            })
         if "maxTotalRub" in data and "cityNames" not in data:
             return completion({"queries": ["Kyoto attractions", "Kyoto attractions"], "cityNames": [self.city]})
         if "maxTotalRub" in data and "pages" in data:

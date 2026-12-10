@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import time
+from functools import partial
 from uuid import uuid4
 
 import httpx
@@ -11,11 +12,15 @@ from . import mock_results
 from .attraction_cache import AttractionCache, attraction_fingerprint
 from .attraction_web import discover_web, place_key
 from .attractions import discover, rank_places
+from .budget import BudgetError, estimate, failed_budget
+from .budget_cache import BudgetCache, budget_fingerprint
 from .database import Database
 from .hotel_catalog import HotelCatalog
 from .hotel_enrichment import HotelEnrichment
-from .hotel_tools import BudgetStop, HotelTools, JOB_SECONDS, SLOTS, SearchInterrupted, initialize_attempts, search_profile
+from .hotel_evidence import Exchange
+from .hotel_tools import BudgetStop, HotelTools, JOB_SECONDS, SLOTS, SearchInterrupted, fetch_fx, initialize_attempts, search_profile
 from .hotels import HotelSearch, result_for
+from .preference_model import AnalysisError
 from .preferences import PreferenceAnalysis
 from .schemas import BudgetRequest, Destination, LocatedTrip, RecommendationsRequest, TaskRequest
 
@@ -25,6 +30,7 @@ DEMO_CLIENT_ID = "demo"
 HOUR_SECONDS = 3600
 USAGE_DAYS = 7
 LEASE_SECONDS = 18
+BUDGET_HANDLER_VERSION = 4
 
 TASKS_SCHEMA = """
     CREATE TABLE IF NOT EXISTS tasks (
@@ -55,6 +61,7 @@ class TaskStore:
         self.hotel_profile = search_profile()
         self.hotel_enrichment = os.getenv("HOTEL_ENRICHMENT", "on").strip().lower() != "off"
         self.geoapify_key = os.getenv("GEOAPIFY_API_KEY", "").strip()
+        self.budget_slots = asyncio.Semaphore(SLOTS)
         with connection.transaction():
             columns = connection.columns("tasks")
             if columns and "client_id" not in columns:
@@ -72,6 +79,7 @@ class TaskStore:
             for name, declaration in (
                 ("handler_version", "INTEGER NOT NULL DEFAULT 1"), ("hotel_started", "BIGINT"),
                 ("hotel_lease", "TEXT"), ("hotel_expires_at", "BIGINT"), ("hotel_job", "INTEGER NOT NULL DEFAULT 0"),
+                ("budget_diagnostics", "TEXT"),
             ):
                 if name not in columns:
                     connection.execute(f"ALTER TABLE tasks ADD COLUMN {name} {declaration}")
@@ -90,6 +98,7 @@ class TaskStore:
             initialize_attempts(connection)
             self.hotels = HotelCatalog(connection)
             self.attraction_cache = AttractionCache(connection)
+            self.budget_cache = BudgetCache(connection)
 
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS api_usage_hours (
@@ -131,6 +140,7 @@ class TaskStore:
         hour = int(time.time()) // HOUR_SECONDS
         self.connection.execute("DELETE FROM api_usage_hours WHERE hour < ?", (hour - USAGE_DAYS * 24,))
         self.attraction_cache.prune()
+        self.budget_cache.prune()
 
     def accept(self, client_id: str, operation: str, request: TaskRequest) -> bool:
         body = request.model_dump(mode="json")
@@ -140,9 +150,10 @@ class TaskStore:
         with self.connection.transaction():
             inserted = self.connection.execute(
                 "INSERT INTO tasks (client_id, task_id, operation, payload, created_at, handler_version, hotel_job) "
-                "VALUES (?, ?, ?, ?, ?, 3, ?) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(client_id, task_id) DO NOTHING",
                 (client_id, request.taskId, operation, payload, int(time.time()),
+                 BUDGET_HANDLER_VERSION if operation == "budget" else 3,
                  int(isinstance(request, RecommendationsRequest) and request.targets == "hotels")),
             )
             if inserted.rowcount:
@@ -199,6 +210,9 @@ class TaskStore:
             if version >= 3 and operation == "recommendations" and body["targets"] == "attractions":
                 await self.run_attractions(identity, body)
                 return
+            if version >= BUDGET_HANDLER_VERSION and operation == "budget":
+                await self.run_budget(identity, body)
+                return
             if operation == "recommendations":
                 await self.analyze_preferences(identity, body)
             self.save_result(identity, build_result(task_id, operation, body, historical=version < 2))
@@ -227,9 +241,111 @@ class TaskStore:
         except Exception:
             logger.exception("Could not save the preference analysis status")
 
-    def destination_for(self, request: RecommendationsRequest) -> Destination | None:
+    def destination_for(self, request: TaskRequest) -> Destination | None:
         return (request.trip.destination if isinstance(request.trip, LocatedTrip)
                 else self.destinations.get(request.trip.destinationId))
+
+    def confirmed_breakfast(self, client_id, request, destination):
+        selected = request.selectedHotel
+        trip = request.trip
+        if selected is None or selected.price is None or trip.startDate == trip.endDate:
+            return None
+
+        # A property amenity or a different offer at the same hotel cannot establish inclusion.
+        rows = self.connection.execute("""
+            SELECT tasks.payload, hotel_diagnostics.outcome FROM tasks JOIN hotel_diagnostics
+            USING (client_id, task_id) WHERE tasks.client_id = ? AND tasks.hotel_job = 1
+            AND hotel_diagnostics.outcome IS NOT NULL AND tasks.result IS NOT NULL
+            ORDER BY tasks.created_at DESC
+        """, (client_id,))
+        expected = trip.model_dump(mode="json", include={"startDate", "endDate", "travelers"})
+        proof = None
+        for payload, outcome in rows:
+            saved_trip = json.loads(payload)["trip"]
+            if any(saved_trip.get(key) != value for key, value in expected.items()):
+                continue
+            if saved_trip.get("destination", None) != destination.model_dump() and (
+                "destinationId" not in saved_trip or self.destinations.get(saved_trip["destinationId"]) != destination
+            ):
+                continue
+            for match in json.loads(outcome).get("hotels", []):
+                item, price = match["item"], match["price"]
+                if (item["objectId"], item["price"]) != (selected.objectId, selected.price):
+                    continue
+                rate = price.get("rate") or {}
+                policies = rate.get("policies", [])
+                if (price.get("level") != "offer" or price.get("basis") != "dated"
+                        or "breakfast_included" not in policies or "breakfast_extra" in policies
+                        or not rate.get("sourceUrl") or not rate.get("unitQuote")):
+                    return None
+                evidence = {"sourceUrl": rate["sourceUrl"], "quote": rate["unitQuote"]}
+                if proof is not None and proof != evidence:
+                    return None
+                proof = evidence
+        return proof
+
+    async def run_budget(self, identity, body):
+        client_id, task_id = identity
+        started = time.monotonic()
+        diagnostics = {}
+        try:
+            request = BudgetRequest.model_validate(body)
+            destination = self.destination_for(request)
+            if destination is None:
+                raise BudgetError("destination")
+            region = (self.hotels.geography(self.hotels.hint_key(destination)) or {}).get("region")
+            breakfast = self.confirmed_breakfast(client_id, request, destination)
+            key = budget_fingerprint(request, destination, region, breakfast)
+            async with self.budget_cache.lock(client_id, key):
+                if self.load(*identity)[2] is not None:
+                    return
+                cached = self.budget_cache.result(client_id, key)
+                if cached:
+                    source_task_id, result = cached
+                    result["taskId"] = task_id
+                    self.save_budget(identity, result, {"reusedFromTaskId": source_task_id}, started)
+                    logger.info("Budget cache hit task_id=%r source_task_id=%r", task_id, source_task_id)
+                    return
+                if not self.configured:
+                    raise BudgetError("not_configured")
+                async with self.budget_slots, asyncio.timeout(70):
+                    expenses, diagnostics = await estimate(
+                        request, destination, region, self.provider, Exchange(partial(fetch_fx, self.external)),
+                        breakfast, self.budget_cache,
+                    )
+                result = {"taskId": task_id, "event": "budget.finished", "status": "succeeded", "expenses": expenses}
+                self.save_budget(identity, result, diagnostics, started, cache_key=key)
+                logger.info("Budget computed task_id=%r web_rate_cache_hit=%s", task_id, diagnostics["webRateCacheHit"])
+        except Exception as error:
+            if isinstance(error, BudgetError):
+                reason = str(error)
+            elif isinstance(error, (AnalysisError, SearchInterrupted)):
+                reason = error.code
+            elif isinstance(error, TimeoutError):
+                reason = "timeout"
+            else:
+                logger.exception("Budget task %r failed internally", task_id)
+                reason = "internal"
+            messages = {
+                "not_configured": "Для расчёта сметы требуется настроенный DeepSeek.",
+                "missing_rates": "Не удалось получить местные ставки питания и транспорта.",
+                "invalid_rates": "Не удалось проверить найденные местные ставки.",
+                "invalid_plan": "DeepSeek не вернул пригодный план расходов.",
+            }
+            diagnostics["error"] = reason
+            result = failed_budget(task_id, "BUDGET_ESTIMATE_FAILED",
+                                   messages.get(reason, "Не удалось завершить расчёт сметы. Попробуйте ещё раз."))
+            self.save_budget(identity, result, diagnostics, started)
+
+    def save_budget(self, identity, result, diagnostics, started, *, cache_key=None):
+        diagnostics["elapsedMs"] = round((time.monotonic() - started) * 1000)
+        with self.connection.transaction():
+            saved = self.connection.execute("""
+                UPDATE tasks SET result = ?, finished = 1, budget_diagnostics = ?
+                WHERE client_id = ? AND task_id = ? AND result IS NULL
+            """, (json.dumps(result, ensure_ascii=False), json.dumps(diagnostics, ensure_ascii=False), *identity))
+            if saved.rowcount and cache_key is not None:
+                self.budget_cache.remember_result(identity[0], cache_key, identity[1])
 
     def attraction_exclusions(self, client_id, destination, excluded):
         if not excluded:
@@ -481,13 +597,7 @@ def build_result(task_id: str, operation: str, body: dict, *, historical: bool) 
         return mock_results.budget(BudgetRequest.model_validate(body))
     except Exception:
         logger.exception("Budget task %r failed", task_id)
-        return {
-            "taskId": task_id,
-            "event": "budget.finished",
-            "status": "failed",
-            "expenses": None,
-            "error": {"code": "BUDGET_ESTIMATE_FAILED", "message": "Mock budget failed"},
-        }
+        return failed_budget(task_id, "BUDGET_ESTIMATE_FAILED", "Mock budget failed")
 
 
 def build_recommendation_result(body: dict, *, historical: bool) -> dict:

@@ -126,6 +126,22 @@ async def request_web_tool(provider, kind, payload):
     ], None, int(bool(rows))
 
 
+async def fetch_fx(external):
+    try:
+        response = await external.get(FX_URL, timeout=6)
+        response.raise_for_status()
+        if len(response.content) > 100_000:
+            raise ValueError
+        root = ElementTree.fromstring(response.content)
+        return {
+            "date": root.attrib["Date"],
+            "rates": {row.findtext("CharCode"): [row.findtext("Nominal"), row.findtext("Value")]
+                      for row in root.findall("Valute")},
+        }
+    except (httpx.HTTPError, ValueError, KeyError, ElementTree.ParseError):
+        raise SearchInterrupted("fx_unavailable", True) from None
+
+
 class HotelTools:
     def __init__(self, db, provider, external, identity, lease, deadline=None, profile="A"):
         self.db = db
@@ -382,19 +398,7 @@ class HotelTools:
             return json.loads(cached[0])
 
         async def request(_):
-            try:
-                response = await self.external.get(FX_URL, timeout=6)
-                response.raise_for_status()
-                if len(response.content) > 100_000:
-                    raise ValueError
-                root = ElementTree.fromstring(response.content)
-                return {
-                    "date": root.attrib["Date"],
-                    "rates": {row.findtext("CharCode"): [row.findtext("Nominal"), row.findtext("Value")]
-                              for row in root.findall("Valute")},
-                }, None, None
-            except (httpx.HTTPError, ValueError, KeyError, ElementTree.ParseError):
-                raise SearchInterrupted("fx_unavailable", True) from None
+            return await fetch_fx(self.external), None, None
 
         try:
             document = await self.step("fx", {"source": FX_URL}, request)

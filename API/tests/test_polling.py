@@ -89,6 +89,11 @@ class PollingTest(unittest.TestCase):
             self.assertEqual(task["status"], "completed")
             if kind == "budget":
                 self.assertEqual(task["result"]["status"], "succeeded")
+                self.assertEqual(task["result"]["expenses"], {
+                    "foodTotalRub": 4205, "localTransportTotalRub": 1935,
+                    "otherExpensesTotalRub": 321, "reserveTotalRub": 8500,
+                })
+                self.assertEqual(self.hotel_provider.calls[previous_calls:].count("/chat/completions"), 2)
             else:
                 self.assertEqual(set(task["result"]["results"]), {kind})
                 items = task["result"]["results"][kind]["items"]
@@ -103,8 +108,10 @@ class PollingTest(unittest.TestCase):
                     calls = self.hotel_provider.calls[previous_calls:]
                     self.assertIn("/v1/tools/search", calls)
                     self.assertNotIn("/v2/places", calls)
+            calls_before_repeat = len(self.hotel_provider.calls)
             self.assertEqual(self.client.post(endpoint, json=example, headers=key).status_code, 202)
             self.assertEqual(self.client.get(url, headers=key).json(), task)
+            self.assertEqual(len(self.hotel_provider.calls), calls_before_repeat)
             self.assertEqual(self.client.get(url, headers={"X-API-Key": admin_key}).status_code, 404)
             different = dict(example, trip=dict(example["trip"], travelers=3))
             self.assertEqual(self.client.post(endpoint, json=different, headers=key).status_code, 409)
@@ -333,7 +340,113 @@ class PollingTest(unittest.TestCase):
         with TestClient(app) as restarted:
             result = restarted.get(path, headers=key).json()
             self.assertEqual(result["result"]["event"], "budget.finished")
+            self.assertEqual(result["result"]["status"], "succeeded")
             self.assertEqual(result["status"], "completed")
+
+    def test_budget_rejects_unverified_rates_and_invalid_plans(self):
+        self.login(self.admin)
+        key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        example = budget_examples["budget"]["value"]
+        self.hotel_provider.budget_bad_quote = True
+        accepted = self.client.post("/v1/budget", json=dict(example, taskId=uuid4().hex), headers=key)
+        result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
+        self.assertEqual(result["status"], "failed")
+        self.assertIsNone(result["expenses"])
+        self.assertEqual(result["error"]["code"], "BUDGET_ESTIMATE_FAILED")
+
+        self.hotel_provider.budget_bad_quote = False
+        self.hotel_provider.budget_plan = {
+            "food": [{"meal": "lunch", "rateId": 2, "firstDay": 1, "lastDay": 4, "unitsPerDay": 1}],
+            "transport": [], "otherGroupRub": 0, "assumptions": "Указана ставка другой категории.",
+        }
+        before = self.hotel_provider.calls.count("/chat/completions")
+        accepted = self.client.post("/v1/budget", json=dict(example, taskId=uuid4().hex), headers=key)
+        result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
+        self.assertEqual(result["status"], "failed")
+        self.assertIsNone(result["expenses"])
+        self.assertEqual(self.hotel_provider.calls.count("/chat/completions") - before, 3)
+
+    def test_budget_for_single_day_uses_local_rosstat_rates(self):
+        self.login(self.admin)
+        key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        example = budget_examples["budget"]["value"]
+        trip = dict(example["trip"], destinationId="ru-moscow", endDate=example["trip"]["startDate"], budgetRub=85001)
+        del trip["destination"]
+        body = dict(example, trip=trip, selectedHotel=None, taskId=uuid4().hex)
+        before = len(self.hotel_provider.calls)
+        accepted = self.client.post("/v1/budget", json=body, headers=key)
+        result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
+        self.assertEqual(result["status"], "succeeded")
+        self.assertGreater(result["expenses"]["foodTotalRub"], 0)
+        self.assertEqual(result["expenses"]["reserveTotalRub"], 8501)
+        self.assertEqual(self.hotel_provider.calls[before:], ["/chat/completions"])
+
+    def test_budget_counts_breakfast_only_for_the_selected_dated_offer(self):
+        self.login(self.admin)
+        key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        hotels = recommendation_examples["hotels"]["value"]
+        trip = hotels["trip"]
+        stay = f"?checkin={trip['startDate']}&checkout={trip['endDate']}"
+        self.hotel_provider.rate_text = "Single room for 1 adult | 8000 RUB per room per night | Breakfast included"
+        original_pages = self.hotel_provider.pages
+        self.hotel_provider.pages = lambda: [{**row, "url": row["url"] + stay} for row in original_pages()]
+        accepted = self.client.post("/v1/recommendations", json=dict(hotels, taskId=uuid4().hex), headers=key)
+        result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
+        hotel = result["results"]["hotels"]["items"][0]
+        for price, expected in ((hotel["price"], 1052), (hotel["price"] + 1, 4205)):
+            body = {"taskId": uuid4().hex, "trip": trip, "selectedAttractions": [],
+                    "selectedHotel": {"objectId": hotel["objectId"], "price": price}}
+            accepted = self.client.post("/v1/budget", json=body, headers=key)
+            estimate_result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
+            self.assertEqual(estimate_result["expenses"]["foodTotalRub"], expected)
+
+    def test_budget_reuses_results_and_rates_separately(self):
+        admin_id = self.login(self.admin).json()["account"]["id"]
+        key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        example = budget_examples["budget"]["value"]
+
+        def submit(client, headers, body):
+            task_id = uuid4().hex
+            accepted = client.post("/v1/budget", json=dict(body, taskId=task_id), headers=headers)
+            self.assertEqual(accepted.status_code, 202)
+            result = client.get(accepted.headers["Location"], headers=headers).json()["result"]
+            self.assertEqual((result["taskId"], result["status"]), (task_id, "succeeded"))
+            return result
+
+        original = submit(self.client, key, example)
+        calls = len(self.hotel_provider.calls)
+        self.assertEqual(submit(self.client, key, example)["expenses"], original["expenses"])
+        self.assertEqual(len(self.hotel_provider.calls), calls)
+
+        changed = dict(example, trip=dict(example["trip"], budgetRub=50001))
+        changed_result = submit(self.client, key, changed)
+        self.assertEqual(changed_result["expenses"]["reserveTotalRub"], 5001)
+        self.assertEqual(self.hotel_provider.calls[calls:], ["/chat/completions"])
+
+        user, route = self.make_user()
+        self.assertEqual(self.post(route, {"action": "approve"}).status_code, 200)
+        self.assertEqual(self.login(user).status_code, 200)
+        user_key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
+        calls = len(self.hotel_provider.calls)
+        submit(self.client, user_key, example)
+        self.assertEqual(self.hotel_provider.calls[calls:], ["/chat/completions"])
+
+        with TestClient(app) as restarted:
+            calls = len(self.hotel_provider.calls)
+            self.assertEqual(submit(restarted, key, example)["expenses"], original["expenses"])
+            self.assertEqual(len(self.hotel_provider.calls), calls)
+            restarted.portal.call(app.state.tasks.connection.execute,
+                                  "UPDATE budget_result_cache SET expires_at = 0 WHERE client_id = ?", (admin_id,))
+            restarted.portal.call(app.state.tasks.connection.execute, "UPDATE budget_rate_cache SET expires_at = 0")
+            submit(restarted, key, example)
+            self.assertEqual(self.hotel_provider.calls[calls:].count("/v1/tools/search"), 2)
+
+    def test_builder_city_falls_back_to_local_destination(self):
+        self.login(self.admin)
+        with patch.object(app.state, "geoapify_key", ""):
+            response = self.client.get("/portal/data/builder/cities?q=Моск")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["items"][0]["city"], "Москва")
 
     def test_owner_roles_and_reapplication(self):
         moderator, moderator_route = self.make_user()

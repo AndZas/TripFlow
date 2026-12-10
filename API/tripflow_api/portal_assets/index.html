@@ -86,7 +86,7 @@
         <section data-section="builder" hidden>
           <div class="page-heading">
             <h1>Конструктор карточки</h1>
-            <p>Подберите отели и достопримечательности по опубликованным источникам. Смета использует тестовые ставки.</p>
+            <p>Подберите отели и достопримечательности. После выбора рассчитайте дополнительные расходы по местным ценам.</p>
           </div>
           <div class="builder-layout">
             <form id="builder-form" class="panel builder-form">
@@ -115,6 +115,7 @@
                 </details>
                 <button class="button primary wide" type="submit">Подобрать отели и места</button>
                 <button class="button secondary wide" type="submit" value="attractions">Подобрать только места</button>
+                <button class="button secondary wide" type="submit" value="budget">Рассчитать смету без подбора</button>
               </fieldset>
             </form>
             <div class="builder-results">
@@ -127,7 +128,6 @@
                 <div id="builder-recommendations" class="builder-results"></div>
                 <article id="builder-budget" class="panel builder-result">
                   <div class="card-heading"><h2>Смета поездки</h2><span class="pill" data-builder-status hidden></span></div>
-                  <p class="metadata">Тестовые данные</p>
                   <p class="metadata" id="builder-selection"></p>
                   <button class="button primary" id="builder-estimate" type="button">Рассчитать смету</button>
                   <p data-builder-message aria-live="polite" hidden></p>
