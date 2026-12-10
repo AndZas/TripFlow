@@ -6,11 +6,16 @@
   <title>TripFlow API · Кабинет разработчика</title>
   <meta name="description" content="Доступ и история задач для интеграции с TripFlow API.">
   <link rel="stylesheet" href="/portal/assets/portal.css">
-  <script type="module" src="/portal/assets/portal.js"></script>
+  <script defer src="/portal/assets/portal-boot.js"></script>
 </head>
 <body>
   <div class="notice" id="notice" role="status" hidden></div>
-  <main id="boot" class="boot">Загрузка кабинета TripFlow…</main>
+  <main id="boot" class="boot">
+    <div>
+      <p id="boot-status" role="status">Загрузка кабинета TripFlow…</p>
+      <a href="/portal">Обновить страницу</a>
+    </div>
+  </main>
 
   <main id="access" class="access" hidden>
     <section class="access-side">
@@ -81,7 +86,7 @@
         <section data-section="builder" hidden>
           <div class="page-heading">
             <h1>Конструктор карточки</h1>
-            <p>Подберите отели по опубликованным источникам. Для мест и сметы используются тестовые данные.</p>
+            <p>Подберите отели и достопримечательности по опубликованным источникам. Смета использует тестовые ставки.</p>
           </div>
           <div class="builder-layout">
             <form id="builder-form" class="panel builder-form">

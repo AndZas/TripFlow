@@ -17,7 +17,9 @@ from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 
 from .database import Database
-from .portal import ASSETS, Account, configure_portal, data as portal_data, router as portal_router, signed_in
+from .portal import (
+    ASSETS, ASSET_ROOT, PORTAL_ASSETS_URL, Account, configure_portal, data as portal_data, router as portal_router, signed_in,
+)
 from .schemas import (
     BudgetRequest, Destination, ErrorDetail, ErrorResponse, LegacyTrip, RecommendationsRequest, TaskAccepted,
     TaskRequest, TaskStatus,
@@ -91,7 +93,8 @@ app = FastAPI(title="TripFlow API", version="1.1.0", lifespan=lifespan, descript
     "Follow the relative Location after 202. Recommendation tasks may complete with partial results."
 ))
 app.include_router(portal_router)
-app.mount("/portal/assets", StaticFiles(directory=ASSETS), name="portal-assets")
+app.mount(PORTAL_ASSETS_URL, StaticFiles(directory=ASSETS), name="portal-release-assets")
+app.mount(ASSET_ROOT, StaticFiles(directory=ASSETS), name="portal-assets")
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 error_responses = {
     401: {"model": ErrorResponse},

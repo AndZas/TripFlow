@@ -24,7 +24,7 @@ button:disabled { opacity: .55; cursor: progress; }
 :focus-visible { outline: 3px solid #4b74fb; outline-offset: 3px; }
 code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
 
-.boot { display: grid; min-height: 100vh; place-items: center; color: var(--muted); }
+.boot { display: grid; min-height: 100vh; place-items: center; padding: 1rem; text-align: center; color: var(--muted); }
 .brand { display: flex; gap: .75rem; align-items: center; color: white; font-size: 1.16rem; font-weight: 750; white-space: nowrap; }
 .brand small { margin-left: .25rem; font-size: .81rem; color: #b4c5ff; letter-spacing: .07em; }
 .brand-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .66rem; background: #3b64f3; color: white; font-size: .8rem; letter-spacing: -.025em; }

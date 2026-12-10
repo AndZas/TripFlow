@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -51,6 +52,18 @@ class PollingTest(unittest.TestCase):
         users = self.client.get("/portal/data/admin/accounts").json()["accounts"]
         user_id = next(row["id"] for row in users if row["email"] == user["email"])
         return user, "admin/accounts/" + user_id
+
+    def test_portal_loads_assets_from_the_same_release(self):
+        page = self.client.get("/portal")
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.headers["Cache-Control"], "no-store")
+        script = re.search(r'src="(/portal/assets/[a-f0-9]{16})/portal-boot\.js"', page.text)
+        self.assertIsNotNone(script)
+        prefix = script[1]
+        self.assertIn(f'href="{prefix}/portal.css"', page.text)
+        self.assertIn('<a href="/portal">Обновить страницу</a>', page.text)
+        for asset in ("portal.css", "portal-boot.js", "portal.js", "card-builder.js", "preference-view.js"):
+            self.assertEqual(self.client.get(f"{prefix}/{asset}").status_code, 200)
 
     def test_lifecycle_and_ownership(self):
         user, route = self.make_user()
