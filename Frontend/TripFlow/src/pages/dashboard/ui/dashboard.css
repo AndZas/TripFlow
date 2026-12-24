@@ -165,8 +165,7 @@ button.delete-confirmation-submit:not(:disabled):hover { background: #832b22; }
 .attraction-option input { width: auto; margin: .22rem 0 0; accent-color: var(--atlas-forest); }
 .candidate-description { display: grid; overflow-wrap: anywhere; }
 .candidate-description a { font-weight: 680; }
-.candidate-description span, .planning-note, .city-search-status { color: var(--atlas-muted); font-size: .86rem; }
-.city-search-status:empty { display: none; }
+.candidate-description span, .planning-note { color: var(--atlas-muted); font-size: .86rem; }
 .trip-costs { display: grid; gap: .25rem; margin: .3rem 0 0; }
 .trip-costs div { display: flex; justify-content: space-between; gap: .75rem; }
 .trip-costs dd { margin: 0; white-space: nowrap; }
@@ -181,6 +180,22 @@ button.delete-confirmation-submit:not(:disabled):hover { background: #832b22; }
 .invite-feedback p { flex-basis: 100%; }
 .trip-editor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .9rem; }
 .trip-editor-wide { grid-column: 1 / -1; }
+.city-picker { position: relative; min-width: 0; }
+.city-picker-popup {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + .3rem) 0 auto;
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: .65rem;
+  box-shadow: var(--atlas-shadow);
+  overflow: hidden;
+}
+.city-picker-popup ul { list-style: none; margin: 0; padding: 0; max-height: 15rem; overflow-y: auto; }
+.city-picker-popup li { display: grid; gap: .15rem; padding: .6rem .8rem; cursor: pointer; }
+.city-picker-popup li:hover, .city-picker-popup li[aria-selected="true"] { background: var(--atlas-sage); }
+.city-picker-popup small, .city-search-status { color: var(--atlas-muted); font-size: .86rem; }
+.city-search-status { padding: .6rem .8rem; }
 .trip-editor-checkbox { display: flex; align-items: center; gap: .6rem; }
 .trip-editor-checkbox input { width: 1.1rem; height: 1.1rem; margin: 0; }
 @media (max-width: 43rem) {

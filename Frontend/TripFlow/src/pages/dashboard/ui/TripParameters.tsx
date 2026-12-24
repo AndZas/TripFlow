@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 import { ApiError, errorMessage } from '../../../shared/api/client'
 import { searchDestinations } from '../api/dashboard'
 import type { Destination, TripInput } from '../model/types'
@@ -100,13 +100,17 @@ function CityPicker({ destinationId, destinations, savedDestination, onChange }:
   savedDestination?: Destination | null
   onChange: (id: string) => void
 }) {
+  const fieldId = useId()
+  const listId = `${fieldId}-cities`
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Destination>()
   const [result, setResult] = useState<{ query: string; items: Destination[]; error?: string }>()
-  const search = query.trim()
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const search = destinationId ? '' : query.trim()
 
   useEffect(() => {
-    if (!search) return
+    if (!open || !search) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
       searchDestinations(search, controller.signal)
@@ -117,39 +121,87 @@ function CityPicker({ destinationId, destinations, savedDestination, onChange }:
             ? 'Поиск городов сейчас недоступен.' : errorMessage(error)
           setResult({ query: search, items: [], error: message })
         })
-    }, 300)
+    }, 250)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [search])
+  }, [open, search])
 
   const current = result?.query === search ? result : undefined
-  const builtIn = search ? destinations.filter(city =>
-    city.city.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru'))) : destinations
-  const options = new Map([...builtIn, ...(current?.items ?? [])].map(city => [city.id, city]))
+  const searchName = search.toLocaleLowerCase('ru')
+  const builtIn = destinations.filter(city => city.city.toLocaleLowerCase('ru').includes(searchName))
   const saved = [selected, savedDestination, ...destinations].find(city => city?.id === destinationId)
-  if (saved && !options.has(saved.id)) options.set(saved.id, saved)
+  const matches = saved ? [saved, ...builtIn] : builtIn
+  const options = [...new Map([...matches, ...(current?.items ?? [])].map(city => [city.id, city])).values()]
+  const status = search && options.length === 0
+    ? current?.error ?? (current ? 'Города не найдены.' : 'Ищем города…') : ''
+  const expanded = open && (options.length > 0 || Boolean(status))
+  const activeId = expanded && options[activeIndex] ? `${listId}-${activeIndex}` : undefined
 
-  return <>
-    <label className="trip-editor-wide">Поиск города
-      <input type="search" placeholder="Введите название города" maxLength={120}
-        value={query} onChange={event => setQuery(event.currentTarget.value)}
-        onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId])
+
+  function close() {
+    setOpen(false)
+    setActiveIndex(-1)
+  }
+
+  function choose(city: Destination) {
+    setSelected(city)
+    setQuery('')
+    close()
+    onChange(city.id)
+  }
+
+  function handleKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      setOpen(true)
+      if (options.length === 0) return
+      setActiveIndex(index => {
+        if (event.key === 'ArrowDown') return (index + 1) % options.length
+        return index <= 0 ? options.length - 1 : index - 1
+      })
+    } else if (event.key === 'Enter') {
+      const option = expanded ? options[activeIndex] ?? (search ? options[0] : undefined) : undefined
+      if (option || !destinationId) event.preventDefault()
+      if (option) choose(option)
+    } else if (event.key === 'Escape' && expanded) {
+      event.preventDefault()
+      close()
+    }
+  }
+
+  return <div className="city-picker trip-editor-wide">
+    <label htmlFor={fieldId}>Город
+      <input id={fieldId} type="text" role="combobox" autoComplete="off" required maxLength={120}
+        aria-autocomplete="list" aria-expanded={expanded} aria-controls={expanded ? listId : undefined}
+        aria-activedescendant={activeId} placeholder="Введите название города"
+        value={destinationId ? saved?.city ?? destinationId : query}
+        ref={input => { input?.setCustomValidity(!destinationId && query.trim() ? 'Выберите город из подсказок.' : '') }}
+        onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={close} onKeyDown={handleKey}
+        onChange={event => {
+          setQuery(event.currentTarget.value)
+          setOpen(true)
+          setActiveIndex(-1)
+          if (destinationId) onChange('')
+        }} />
     </label>
-    {search && <p className="city-search-status trip-editor-wide" role="status">
-      {!current ? 'Ищем города…' : current.error ?? (options.size === 0 ? 'Города не найдены.' : '')}
-    </p>}
-    <label className="trip-editor-wide">Направление
-      <select name="destinationId" value={destinationId} required onChange={event => {
-        setSelected(options.get(event.currentTarget.value))
-        onChange(event.currentTarget.value)
-      }}>
-        <option value="" disabled>Выберите город</option>
-        {[...options.values()].map(city => <option key={city.id} value={city.id}>
-          {[...new Set([city.city, city.regionName, city.countryName].filter(Boolean))].join(', ')}
-        </option>)}
-      </select>
-    </label>
-  </>
+    {expanded && <div className="city-picker-popup">
+      <ul id={listId} role="listbox" aria-label="Подсказки городов">
+        {options.map((city, index) => {
+          const region = [...new Set([city.regionName, city.countryName])]
+            .filter(part => part && part !== city.city).join(', ')
+          return <li key={city.id} id={`${listId}-${index}`} role="option" aria-selected={index === activeIndex}
+            onMouseDown={event => event.preventDefault()} onClick={() => choose(city)}>
+            <strong>{city.city}</strong>{region && <small>{region}</small>}
+          </li>
+        })}
+      </ul>
+      {status && <p className="city-search-status" role="status">{status}</p>}
+    </div>}
+  </div>
 }
