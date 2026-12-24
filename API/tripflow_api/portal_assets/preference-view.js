@@ -15,6 +15,8 @@ export function hotelPriceBasis(price) {
     const reference = "Ориентир по цене отдельного номера в этой гостинице";
     return price.basis === "other_period" ? reference + " · другой период" + (observation || period ? " (" + (observation || period) + ")" : "") : reference;
   }
+  if (price?.basis === "city_reference") return "Оценка по опубликованной статистике цен города";
+  if (price?.basis === "listing_reference") return "Ориентир от указанной цены в каталоге гостиниц";
   if (price?.level === "market") return "Оценка по другим объектам города";
   return {
     dated: "Тариф для выбранных дат",
@@ -50,7 +52,7 @@ export function hotelCoverage(report, batch) {
 export function hotelDiagnostics(report) {
   const details = element("details", undefined, "builder-json");
   const labels = { published: "Опубликованная ставка", from: "Ставка «от»", range: "Нижняя граница диапазона",
-    analogs: "Оценка по аналогам" };
+    analogs: "Оценка по аналогам", city_reference: "Оценка по статистике города", listing_reference: "Ориентир по каталогу" };
   const units = { room_night: "за номер за ночь", room_stay: "за номер за период",
     group_night: "за группу номеров за ночь", group_stay: "за группу за период" };
   const verdicts = { confirmed: "подтверждено", refuted: "опровергнуто", unknown: "неизвестно" };
@@ -95,6 +97,7 @@ export function hotelDiagnostics(report) {
       + " · новых из веба " + report.newWebObjects + " · пригодные цены по источникам "
       + Object.entries(prices).map(([source, count]) => source + " " + count).join(", "), "metadata"));
     if (sources) details.append(element("p", "Геокодирование " + sources.geocode
+      + " · проверка названий отелей " + (sources.property_geocode ?? 0)
       + " · Places " + sources.places + " · Russhotels " + sources.russhotels, "metadata"));
   }
   if (report.error) {
@@ -168,8 +171,15 @@ export function hotelDiagnostics(report) {
       const fx = price.exchange;
       if (fx.sourceUrl) {
         const conversion = element("p", fx.nominal + " " + fx.currency + " = " + fx.valueRub + " ₽ · " + fx.date + " · ");
-        conversion.append(link(fx.sourceUrl, "Банк России"));
+        conversion.append(link(fx.sourceUrl, fx.sourceUrl.includes("frankfurter.dev") ? "Frankfurter" : "Банк России"));
         details.append(conversion);
+      }
+    } else if (price.basis === "city_reference" || price.basis === "listing_reference") {
+      details.append(element("p", "Ориентир за номер за ночь " + rubles(price.rateRubPerRoomNight)));
+      for (const reference of price.references ?? []) {
+        const row = element("p");
+        row.append(link(reference.sourceUrl, reference.name ?? "Статистика цен"), document.createTextNode(" · "), element("q", reference.quote));
+        details.append(row);
       }
     } else {
       const spread = price.spreadRubPerRoomNight;

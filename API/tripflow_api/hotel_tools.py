@@ -3,6 +3,8 @@ import hashlib
 import json
 import os
 import time
+from datetime import date
+from decimal import Decimal, DecimalException
 from xml.etree import ElementTree
 
 import httpx
@@ -12,7 +14,7 @@ from .preferences import encode
 
 
 # Counts are physical requests, including retries and unfinished attempts.
-LIMITS = {"search": 7, "fetch": 5, "flash": 6, "fx": 2, "geocode": 1, "places": 1, "russhotels": 2,
+LIMITS = {"search": 7, "fetch": 5, "flash": 6, "fx": 2, "global_fx": 1, "geocode": 1, "property_geocode": 8, "places": 1, "russhotels": 3,
           "enrich_search": 2, "enrich_fetch": 6}
 EXTENDED = {"search": 10, "fetch": 8, "flash": 10}
 EXTRA_FLASH_BYTES = 240_000
@@ -20,9 +22,10 @@ EXTRA_FLASH_OUTPUT = 30_000
 SEARCH_RESULTS = 6
 MAX_FLASH_BYTES = 150_000
 MAX_FLASH_OUTPUT = 18_000
-JOB_SECONDS = 210
+JOB_SECONDS = 58  # leave headroom for persistence and the client's polling interval
 SLOTS = 3
 FX_URL = "https://www.cbr.ru/scripts/XML_daily.asp"
+GLOBAL_FX_URL = "https://api.frankfurter.dev/v2/rates"
 REUSE_SECONDS = 30 * 60
 BAD_EXTRACTION = frozenset(("flash_truncated", "flash_response", "invalid_response"))
 
@@ -142,6 +145,40 @@ async def fetch_fx(external):
         raise SearchInterrupted("fx_unavailable", True) from None
 
 
+async def fetch_global_fx(external):
+    """Fetch reference rates for currencies not covered by the CBR document."""
+    try:
+        async with asyncio.timeout(7):
+            response = await external.get(GLOBAL_FX_URL, params={"base": "RUB"})
+            response.raise_for_status()
+        if len(response.content) > 200_000:
+            raise ValueError
+        rows = json.loads(response.content, parse_float=Decimal)
+        if not isinstance(rows, list):
+            raise ValueError
+        rates = {}
+        for row in rows:
+            if not isinstance(row, dict) or row.get("base") != "RUB":
+                continue
+            currency = row.get("quote")
+            if not isinstance(currency, str) or len(currency) != 3 or not currency.isascii() or not currency.isalpha() or not currency.isupper():
+                continue
+            try:
+                observed = date.fromisoformat(row["date"])
+                value = Decimal(str(row["rate"]))
+                age = (date.today() - observed).days
+                if not value.is_finite() or value <= 0 or not -1 <= age <= 7:
+                    continue
+                rates[currency] = {"valueRub": str(Decimal(1) / value), "date": observed.isoformat()}
+            except (KeyError, TypeError, ValueError, DecimalException):
+                continue
+        if not rates:
+            raise ValueError
+        return {"rates": rates}
+    except (httpx.HTTPError, TimeoutError, ValueError, RecursionError):
+        raise SearchInterrupted("fx_unavailable") from None
+
+
 class HotelTools:
     def __init__(self, db, provider, external, identity, lease, deadline=None, profile="A"):
         self.db = db
@@ -207,11 +244,14 @@ class HotelTools:
         """, (*self.identity, step)).fetchone()
         if own:
             return own, False
-        if self.work and kind != "fx":
+        if self.work and kind not in ("fx", "global_fx"):
             shared = self.db.execute("""
                 SELECT response, failure FROM hotel_step_cache
                 WHERE client_id = ? AND fingerprint = ? AND step = ? AND saved_at >= ?
             """, (*self.work, step, int(time.time()) - REUSE_SECONDS)).fetchone()
+            if kind == "flash" and shared and not shared[1] and json.loads(shared[0]).get("items") == []:
+                # A new task may recover a useful extraction from previously saved source text.
+                return None, False
             return shared, bool(shared)
         return None, False
 
@@ -296,7 +336,7 @@ class HotelTools:
                 return result
             except SearchInterrupted as failure:
                 error, usage, finish_reason = failure.code, failure.usage, failure.finish_reason
-                if not failure.retryable or earlier:
+                if not failure.retryable or earlier or (kind == "fetch" and self.profile == "B"):
                     raise
             except asyncio.CancelledError:
                 error = "interrupted"
@@ -309,7 +349,7 @@ class HotelTools:
                         WHERE client_id = ? AND task_id = ? AND attempt = ?
                     """, (round((time.monotonic() - started) * 1000), encode(result) if result is not None else None,
                           encode(usage) if usage else None, error, billable, finish_reason, *self.identity, number))
-                    if self.work and kind != "fx" and (result is not None or kind == "flash" and error in BAD_EXTRACTION):
+                    if self.work and kind not in ("fx", "global_fx") and (result is not None or kind == "flash" and error in BAD_EXTRACTION):
                         self.db.execute("""
                             INSERT INTO hotel_step_cache (client_id, fingerprint, step, saved_at, response, failure)
                             VALUES (?, ?, ?, ?, ?, ?)
@@ -320,6 +360,12 @@ class HotelTools:
 
     async def web_tool(self, kind, body, *, ledger_kind=None):
         async def request(payload):
+            if kind == "fetch" and self.profile == "B":
+                try:
+                    async with asyncio.timeout(4):
+                        return await request_web_tool(self.provider, kind, payload)
+                except TimeoutError:
+                    raise SearchInterrupted("fetch_unavailable") from None
             return await request_web_tool(self.provider, kind, payload)
 
         return await self.step(ledger_kind or kind, body, request)
@@ -385,23 +431,29 @@ class HotelTools:
         return await self.step("flash", body, request)
 
     async def rates(self):
+        return await self.cached_rates("fx", FX_URL, fetch_fx)
+
+    async def global_rates(self):
+        return await self.cached_rates("global_fx", GLOBAL_FX_URL, fetch_global_fx)
+
+    async def cached_rates(self, kind, source, loader):
         previous = self.db.execute("""
-            SELECT response FROM hotel_attempts WHERE client_id = ? AND task_id = ? AND kind = 'fx'
+            SELECT response FROM hotel_attempts WHERE client_id = ? AND task_id = ? AND kind = ?
             AND response IS NOT NULL
-        """, self.identity).fetchone()
+        """, (*self.identity, kind)).fetchone()
         if previous:
             return json.loads(previous[0])
         now = int(time.time())
         cached = self.db.execute("SELECT document, received_at FROM hotel_fx_cache WHERE source = ?",
-                                 (FX_URL,)).fetchone()
+                                 (source,)).fetchone()
         if cached and cached[1] >= now - 6 * 3600:
             return json.loads(cached[0])
 
         async def request(_):
-            return await fetch_fx(self.external), None, None
+            return await loader(self.external), None, None
 
         try:
-            document = await self.step("fx", {"source": FX_URL}, request)
+            document = await self.step(kind, {"source": source}, request)
         except SearchInterrupted:
             if cached and cached[1] >= now - 3 * 86400:
                 return json.loads(cached[0])
@@ -410,7 +462,7 @@ class HotelTools:
             INSERT INTO hotel_fx_cache (source, received_at, document) VALUES (?, ?, ?)
             ON CONFLICT(source) DO UPDATE SET received_at = excluded.received_at, document = excluded.document
             WHERE hotel_fx_cache.received_at <= excluded.received_at
-        """, (FX_URL, now, encode(document)))
+        """, (source, now, encode(document)))
         return document
 
 

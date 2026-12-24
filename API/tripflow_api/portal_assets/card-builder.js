@@ -86,8 +86,9 @@ export function setupCardBuilder(request) {
     const panel = byId("builder-result-template").content.firstElementChild.cloneNode(true);
     for (const node of [settings, panel]) node.querySelector("[data-builder-label]").textContent = label;
     if (kind === "hotels") {
-      settings.querySelector("[data-builder-money-label]").textContent = "Желаемая сумма проживания на всю группу, ₽";
+      settings.querySelector("[data-builder-money-label]").textContent = "Цель за всё жильё, ₽";
       const target = settings.querySelector("[data-builder-limit]");
+      target.placeholder = "Не задана";
       target.min = "1";
       target.dataset.builderTarget = "";
     }

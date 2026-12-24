@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3e9">
+  <title>Новый вариант поездки · TripFlow</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f3e9;
+      --surface: #fffdf7;
+      --ink: #1d3328;
+      --forest: #234d38;
+      --sage: #e7eddc;
+      --line: #dce1d3;
+      --muted: #526458;
+      --accent: #e0edb8;
+      --warning: #943b2c;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    h1, h2, p, dl, dd { margin: 0; }
+    button, input, select, textarea { font: inherit; }
+    :focus-visible { outline: 2px solid #52763c; outline-offset: 3px; }
+    .wrap { width: min(100% - 3rem, 69rem); margin-inline: auto; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 1.1rem; min-height: 4.25rem; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.3rem; font-weight: 750; letter-spacing: -.045em; }
+    .mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: var(--forest); color: var(--accent); }
+    .mark::before { content: ''; width: .75rem; height: .75rem; border: 2px solid currentColor; transform: rotate(45deg); }
+    .board { border-inline-start: 1px solid var(--line); padding-inline-start: 1.1rem; color: var(--muted); font-size: .875rem; }
+    main { padding-block: clamp(1.8rem, 4.5vw, 3.4rem) 3rem; }
+    .intro { margin-bottom: 1.45rem; }
+    h1 { font: 400 clamp(2.1rem, 5.5vw, 3.6rem)/1.07 Georgia, serif; letter-spacing: -.045em; }
+    .intro p { margin-top: .55rem; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: 1.25rem; }
+    .panel { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: 0 5px 20px #283b2409; }
+    form { padding: clamp(1rem, 3vw, 1.55rem); }
+    h2 { font-size: 1.12rem; line-height: 1.3; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .full { grid-column: 1 / -1; }
+    .field { display: grid; align-content: start; gap: .35rem; min-width: 0; font-size: .88rem; font-weight: 650; }
+    small, .field-note { font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .field-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .55rem; }
+    input, select, textarea {
+      width: 100%; min-width: 0; min-height: 2.75rem; padding: .55rem .7rem;
+      border: 1px solid #cbd5c5; border-radius: .5rem; background: #fffefa; color: var(--ink); font-weight: 400;
+    }
+    textarea { resize: vertical; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.6rem; padding: .5rem .85rem; border: 1px solid transparent; border-radius: .55rem; font-size: .9rem; font-weight: 650; cursor: pointer; }
+    .button.primary { color: #fff; background: var(--forest); }
+    .button.primary:hover { background: #173b2b; }
+    .button.secondary { color: var(--forest); background: var(--sage); border-color: var(--line); }
+    .button.secondary:hover { background: #dce7d0; }
+    .button:disabled { opacity: .5; cursor: default; }
+    .limit-control { padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .65rem; background: #f7f9ef; }
+    .limit-toggle { padding: .2rem 0; border: 0; background: transparent; color: var(--forest); text-align: left; font-size: .88rem; font-weight: 650; cursor: pointer; }
+    .limit-toggle:hover { text-decoration: underline; text-underline-offset: .2em; }
+    .limit-field { margin-top: .65rem; }
+    .actions { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+    details > summary { display: flex; justify-content: space-between; align-items: center; gap: .5rem; cursor: pointer; list-style: none; font-size: .9rem; font-weight: 650; }
+    .payload > summary { padding: .85rem 1rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; width: .47rem; height: .47rem; margin: 0 .18rem .2rem .25rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); flex: none; }
+    details[open] > summary::after { transform: rotate(225deg); margin-top: .4rem; }
+    .payload { margin-top: .8rem; }
+    .payload-body { padding: 0 1rem 1rem; }
+    pre { max-height: 21rem; overflow: auto; margin: 0 0 .65rem; padding: .75rem; border-radius: .55rem; background: #eef1e7; font: .8rem/1.5 Consolas, monospace; }
+    .copy-status { display: block; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
+    .copy-status:empty { display: none; }
+
+    .estimate { overflow: hidden; }
+    .estimate-header { position: relative; overflow: hidden; padding: 1.2rem 1.25rem 1.25rem; background: var(--forest); color: #fffdf7; }
+    .estimate-header::after {
+      content: ''; pointer-events: none; position: absolute; width: 15.5rem; height: 15.5rem; right: -5.5rem; top: -8rem; border-radius: 50%;
+      background: repeating-radial-gradient(circle, transparent 0 16px, #e0edb82e 17px 18px, transparent 19px 27px);
+      mask-image: linear-gradient(155deg, #000, transparent 82%);
+    }
+    .estimate-header > * { position: relative; z-index: 1; }
+    .estimate-header h2 { font-size: .93rem; font-weight: 650; color: var(--accent); }
+    .hotel-total { margin: .28rem 0 .55rem; font: 400 clamp(2.4rem, 6vw, 3.25rem)/1.07 Georgia, serif; letter-spacing: -.035em; overflow-wrap: anywhere; }
+    .per-person { width: fit-content; padding: .32rem .55rem; border: 1px solid #dcebb34d; border-radius: .35rem; background: #e0edb81c; color: #f3f7e7; font-size: .85rem; }
+    .estimate-body { padding: 1.1rem 1.25rem 1.25rem; }
+    .budget-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem .5rem; margin-bottom: .34rem; font-weight: 650; }
+    .group { color: var(--muted); font-size: .83rem; }
+    .auto-reference { margin-top: .65rem; color: var(--muted); font-size: .85rem; }
+    .calculation { margin-top: .8rem; border-top: 1px solid var(--line); }
+    .calculation > summary { padding-block: .7rem .05rem; color: var(--forest); }
+    .bar { display: flex; overflow: hidden; margin-block: .9rem .55rem; height: .6rem; border-radius: .35rem; background: #ecede4; }
+    .bar span { flex: 0 0 0; }
+    .food { --category: #aebd79; }
+    .transport { --category: #e4c386; }
+    .activities { --category: #bca991; }
+    .reserve { --category: #d1d6c7; }
+    .hotel { --category: #386a50; }
+    .bar span, .dot { background: var(--category); }
+    .breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; padding: .48rem 0; border-bottom: 1px solid #e9ebe2; font-size: .87rem; }
+    .breakdown dt { display: flex; align-items: center; gap: .48rem; }
+    .breakdown dd { flex-shrink: 0; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; flex: none; }
+    .breakdown .hotel { font-weight: 700; color: var(--forest); border-bottom: 0; }
+    .estimate-note { margin-top: .72rem; color: var(--muted); font-size: .79rem; line-height: 1.45; }
+    .estimate-status { margin-top: .65rem; padding: .55rem .65rem; border-radius: .45rem; background: var(--sage); color: var(--forest); font-size: .85rem; line-height: 1.4; }
+    .estimate-status[data-tone="warning"] { background: #faeee5; color: var(--warning); }
+    .estimate-status:empty { display: none; }
+    @media (max-width: 51rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 36rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .topbar .wrap { gap: .75rem; }
+      .board { padding-inline-start: .75rem; }
+      .fields { gap: .8rem .6rem; }
+    }
+    @media (max-width: 23rem) {
+      .fields { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="brand"><span class="mark" aria-hidden="true"></span>TripFlow</span>
+      <span class="board">Дашборд «Поездка в Москву»</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Новый вариант поездки</h1>
+      <p>Укажите общий бюджет, чтобы оценить, сколько можно потратить на отель.</p>
+    </div>
+
+    <div class="layout">
+      <div>
+        <form class="panel" id="trip-form">
+          <h2>Параметры поездки</h2>
+          <div class="fields">
+            <label class="field full">Направление
+              <select name="destinationId" required>
+                <option value="ru-moscow">Москва, Россия</option>
+              </select>
+            </label>
+            <label class="field">Начало поездки
+              <input type="date" name="startDate" value="2027-06-10" required>
+            </label>
+            <label class="field">Окончание поездки
+              <input type="date" name="endDate" value="2027-06-15" required>
+            </label>
+            <label class="field">Путешественники
+              <input type="number" name="travelers" value="2" min="1" max="2147483647" step="1" required>
+            </label>
+            <label class="field">Бюджет группы, ₽
+              <input type="number" name="budgetRub" value="60000" min="1" max="9007199254740991" step="1" aria-describedby="budget-note" required>
+              <span class="field-note" id="budget-note">На всю поездку, без дороги до города.</span>
+            </label>
+            <div class="limit-control full" id="hotel-limit-control">
+              <button class="limit-toggle" id="limit-toggle" type="button" aria-expanded="false" aria-controls="limit-field">＋ Задать лимит на отель</button>
+              <label class="field limit-field" id="limit-field" hidden>Лимит на отель, ₽
+                <input type="number" name="hotelBudgetLimitRub" min="1" max="9007199254740991" step="1" placeholder="Например, 25000" required disabled>
+                <span class="field-note">Максимум на всю группу за все ночи.</span>
+              </label>
+            </div>
+            <label class="field full">
+              <span class="field-title">Пожелания <small>Необязательно</small></span>
+              <textarea name="preferences" rows="3" maxlength="2000" placeholder="Например, два отдельных номера и отель рядом с метро"></textarea>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="button primary" type="submit">Посмотреть данные карточки <span aria-hidden="true">↓</span></button>
+          </div>
+        </form>
+
+        <details class="panel payload" id="payload">
+          <summary id="payload-title">Данные карточки (JSON)</summary>
+          <div class="payload-body">
+            <pre id="payload-data" tabindex="0" aria-label="Данные карточки в JSON"></pre>
+            <button class="button secondary" type="button" id="copy-json">Скопировать JSON</button>
+            <span class="copy-status" id="copy-status" role="status"></span>
+          </div>
+        </details>
+      </div>
+
+      <section class="panel estimate" aria-labelledby="estimate-heading">
+        <div class="estimate-header" aria-live="polite" aria-atomic="true">
+          <h2 id="estimate-heading">Ориентир на отель для группы</h2>
+          <p class="hotel-total" id="hotel-total">—</p>
+          <p class="per-person" id="per-person" hidden></p>
+        </div>
+        <div class="estimate-body">
+          <div class="budget-heading"><span>Общий бюджет</span><span id="budget-total">—</span></div>
+          <p class="group" id="group-summary">Укажите даты и число гостей.</p>
+          <p class="auto-reference" id="auto-reference" hidden></p>
+          <p class="estimate-status" id="estimate-status" role="status"></p>
+          <details class="calculation" id="calculation">
+            <summary>Как посчитали</summary>
+            <div class="bar" aria-hidden="true">
+              <span class="food"></span><span class="transport"></span><span class="activities"></span><span class="reserve"></span><span class="hotel"></span>
+            </div>
+            <dl class="breakdown">
+              <div class="food"><dt><span class="dot" aria-hidden="true"></span>Питание</dt><dd id="food">—</dd></div>
+              <div class="transport"><dt><span class="dot" aria-hidden="true"></span>Городской транспорт</dt><dd id="transport">—</dd></div>
+              <div class="activities"><dt><span class="dot" aria-hidden="true"></span>Достопримечательности</dt><dd id="activities">—</dd></div>
+              <div class="reserve"><dt><span class="dot" aria-hidden="true"></span>Резерв · 10%</dt><dd id="reserve">—</dd></div>
+              <div class="hotel"><dt><span class="dot" aria-hidden="true"></span>Остаётся на отель</dt><dd id="hotel">—</dd></div>
+            </dl>
+            <p class="estimate-note">В демо используются условные ставки расходов на человека в день. Стоимость отеля зависит от тарифов на ваши даты и выбранных номеров.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const find = (id) => document.getElementById(id);
+    const form = find('trip-form');
+    const fields = form.elements;
+    const limitToggle = find('limit-toggle');
+    const limitInput = fields.hotelBudgetLimitRub;
+    const payload = find('payload-data');
+    const copyButton = find('copy-json');
+    const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+    const plural = new Intl.PluralRules('ru-RU');
+    const travelerNames = { one: 'путешественник', few: 'путешественника', many: 'путешественников', other: 'путешественника' };
+    const nightNames = { one: 'ночь', few: 'ночи', many: 'ночей', other: 'ночи' };
+    const dayNames = { one: 'день', few: 'дня', many: 'дней', other: 'дня' };
+    const dailyRates = { food: 1400, transport: 400, activities: 200 };
+    const millisecondsPerDay = 24 * 60 * 60 * 1000;
+    let manualMode = false;
+
+    function update() {
+      fields.endDate.min = fields.startDate.value;
+      const travelers = fields.travelers.valueAsNumber;
+      const budget = fields.budgetRub.valueAsNumber;
+      const nights = (fields.endDate.valueAsNumber - fields.startDate.valueAsNumber) / millisecondsPerDay;
+      const days = nights + 1;
+      const manualActive = manualMode && nights !== 0;
+      find('hotel-limit-control').hidden = nights === 0;
+      limitInput.disabled = !manualActive;
+      const manualLimit = manualActive && limitInput.validity.valid ? limitInput.valueAsNumber : null;
+      const groupValid = fields.travelers.validity.valid && Number.isFinite(nights) && nights >= 0;
+      const budgetValid = fields.budgetRub.validity.valid;
+      const estimateReady = groupValid && budgetValid;
+      const reserve = budgetValid ? Math.ceil(budget / 10) : null;
+      const expenses = Object.fromEntries(Object.entries(dailyRates).map(([category, rate]) =>
+        [category, groupValid ? rate * travelers * days : null]));
+      const baseCost = expenses.food + expenses.transport + expenses.activities + reserve;
+      const hotelBudget = estimateReady && nights > 0 ? Math.max(0, budget - baseCost) : null;
+      const selectedBudget = manualActive ? manualLimit : hotelBudget;
+      const nightlyRate = estimateReady && nights > 0 && selectedBudget !== null
+        ? Math.floor(selectedBudget / travelers / nights)
+        : null;
+
+      find('budget-total').textContent = budgetValid ? currency.format(budget) : '—';
+      find('group-summary').textContent = groupValid
+        ? [
+            travelers + ' ' + travelerNames[plural.select(travelers)],
+            nights + ' ' + nightNames[plural.select(nights)],
+            days + ' ' + dayNames[plural.select(days)],
+          ].join(' · ')
+        : 'Укажите даты и число гостей.';
+      find('estimate-heading').textContent = manualActive ? 'Лимит на отель для группы' : 'Ориентир на отель для группы';
+      find('hotel-total').textContent = selectedBudget === null ? '—' : currency.format(selectedBudget);
+      find('per-person').hidden = nightlyRate === null;
+      find('per-person').textContent = nightlyRate === null
+        ? ''
+        : currency.format(nightlyRate) + ' на человека за ночь';
+      find('auto-reference').hidden = !manualActive || hotelBudget === null;
+      find('auto-reference').textContent = hotelBudget === null ? '' : 'Автоматический ориентир — ' + currency.format(hotelBudget) + '.';
+
+      const breakdown = { ...expenses, reserve, hotel: hotelBudget };
+      const scale = Math.max(budget || 0, baseCost + hotelBudget, 1);
+      for (const [category, amount] of Object.entries(breakdown)) {
+        find(category).textContent = amount === null ? '—' : currency.format(amount);
+        document.querySelector('.bar .' + category).style.flexBasis = estimateReady ? (amount / scale * 100) + '%' : '0%';
+      }
+
+      let status = '';
+      let overBudget = false;
+      if (estimateReady && nights === 0) {
+        status = 'Поездка без ночёвки. Бюджет на отель не рассчитывается.';
+      } else if (estimateReady && manualLimit !== null) {
+        const balance = budget - baseCost - manualLimit;
+        overBudget = balance < 0;
+        if (overBudget) {
+          status = 'Если потратить весь лимит, оценка поездки превысит общий бюджет на ' + currency.format(-balance) + '.';
+        } else if (balance > 0) {
+          status = 'Если потратить весь лимит, от общего бюджета останется ' + currency.format(balance) + '.';
+        } else {
+          status = 'При таком лимите оценка поездки совпадает с общим бюджетом.';
+        }
+      } else if (hotelBudget === 0) {
+        overBudget = baseCost > budget;
+        status = overBudget
+          ? 'Расходы и резерв превышают бюджет на ' + currency.format(baseCost - budget) + '.'
+          : 'Весь бюджет уходит на другие расходы и резерв.';
+      }
+      find('estimate-status').textContent = status;
+      find('estimate-status').dataset.tone = overBudget ? 'warning' : 'info';
+
+      const trip = {
+        destinationId: fields.destinationId.value,
+        startDate: fields.startDate.value,
+        endDate: fields.endDate.value,
+        travelers,
+        budgetRub: budget,
+        preferences: fields.preferences.value.trim() || null,
+        ...(manualLimit === null ? {} : { hotelBudgetLimitRub: manualLimit }),
+      };
+      const formValid = form.matches(':valid');
+      payload.textContent = formValid ? JSON.stringify({ trip }, null, 2) : 'Проверьте параметры поездки.';
+      copyButton.disabled = !formValid;
+      find('copy-status').textContent = '';
+    }
+
+    limitToggle.addEventListener('click', () => {
+      manualMode = !manualMode;
+      limitToggle.setAttribute('aria-expanded', String(manualMode));
+      limitToggle.textContent = manualMode ? 'Вернуться к автоматическому расчёту' : '＋ Задать лимит на отель';
+      find('limit-field').hidden = !manualMode;
+      update();
+      if (manualMode) limitInput.focus();
+    });
+    form.addEventListener('input', update);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      update();
+      find('payload').open = true;
+      find('payload-title').focus();
+    });
+    copyButton.addEventListener('click', async () => {
+      const status = find('copy-status');
+      try {
+        await navigator.clipboard.writeText(payload.textContent);
+        status.textContent = 'JSON скопирован.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(payload);
+        payload.focus();
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'JSON выделен. Нажмите Ctrl+C или ⌘C.';
+      }
+    });
+    update();
+  </script>
+</body>
+</html>

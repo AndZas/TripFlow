@@ -1,4 +1,5 @@
 import { setupCardBuilder } from "./card-builder.js";
+import { setupMetrics } from "./metrics.js";
 import { element, hotelDiagnostics, preferenceAttempts, preferenceInterpretation, preferencePath, preferenceSummary } from "./preference-view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +13,7 @@ let account = null;
 let registration = false;
 let noticeTimer;
 const builder = setupCardBuilder(portalRequest);
+const metrics = setupMetrics(portalRequest);
 let selectedPreference = null;
 
 function showNotice(message, error = false) {
@@ -77,6 +79,8 @@ function setAccessMode(register) {
 
 function showAccess(enabled) {
   account = null;
+  metrics.reset();
+  closeMenu();
   builder.reset();
   if (dialog.open) dialog.close();
   $("task-rows").replaceChildren();
@@ -123,7 +127,8 @@ function showApp(current) {
   $("account-email").textContent = account.email;
   $("initials").textContent = account.email.slice(0, 2).toUpperCase();
   renderAccount();
-  selectView("keys");
+  selectView("metrics");
+  metrics.open(account.role);
 }
 
 async function refreshAccount() {
@@ -157,7 +162,22 @@ $("copy-secret").addEventListener("click", async () => {
   }
 });
 
+const toggle = $("nav-toggle");
+function closeMenu() {
+  toggle.setAttribute("aria-expanded", "false");
+}
+toggle.onclick = () => toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    toggle.focus();
+  }
+});
+document.querySelector(".workspace").addEventListener("click", closeMenu);
+
 function selectView(view) {
+  closeMenu();
+  window.scrollTo(0, 0);
   for (const button of document.querySelectorAll("[data-view]")) {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -332,6 +352,7 @@ for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
     const view = button.dataset.view;
     selectView(view);
+    if (view === "metrics") metrics.load();
     if (view === "builder") busy(button, builder.open);
     if (view === "activity") busy(button, loadActivity);
     if (view === "admin") busy(button, loadAccounts);

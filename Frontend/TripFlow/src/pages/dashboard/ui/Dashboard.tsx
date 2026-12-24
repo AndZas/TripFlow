@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
-import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ApiError, errorMessage } from '../../../shared/api/client'
 import type { Account } from '../../../shared/api/account'
 import { Icon } from '../../../shared/ui/Icon'
 import { demoCards, demoDetails } from '../model/demo'
-import type { Card, DashboardDetails, Destination } from '../model/types'
-import { getDashboard, getDestinations, getCard, putVote, removeVote, publishCard } from '../api/dashboard'
-import { TripCard, rubles } from './TripCard'
+import { hasTripPlan, type Card, type DashboardDetails, type Destination, type PlannedCard } from '../model/types'
+import { deleteCard, deleteDashboard, getDashboard, getDestinations, getCard, putVote, removeVote, publishCard } from '../api/dashboard'
+import { TripCard, rubles, tripCity, tripDates } from './TripCard'
 import { VoteButton } from './VoteButton'
 import { CardEditor } from './CardEditor'
+import { CardPlanner } from './CardPlanner'
+import { DeleteConfirmation } from './DeleteConfirmation'
 import { InviteControls } from './InviteControls'
+import { SelectedHotel } from './PlanSummary'
+import { TripPlanning } from './TripPlanning'
 import './dashboard.css'
+import './planner.css'
 
 export function Dashboard() {
   const { id } = useParams()
@@ -33,25 +38,71 @@ function DashboardScreen({ id }: { id: string }) {
   const account = useOutletContext<Account | null>()
   const [dashboard, setDashboard] = useState<DashboardDetails | null>(null)
   const [editor, setEditor] = useState<{ card?: Card } | null>(null)
+  const [planner, setPlanner] = useState<{ card?: PlannedCard } | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const destinations = useDestinations()
+  const createButton = useRef<HTMLButtonElement>(null)
+  const deletedCardIds = useRef(new Set<string>())
 
   useEffect(() => {
     const controller = new AbortController()
     getDashboard(id, controller.signal)
-      .then(setDashboard)
+      .then(async summary => {
+        const details = await Promise.allSettled(summary.cards.map(card => hasTripPlan(card)
+          ? card : getCard(id, card.id, controller.signal)))
+        if (controller.signal.aborted) return
+        const cards = summary.cards.flatMap((card, index) => {
+          const detail = details[index]
+          if (detail.status === 'fulfilled') return [detail.value]
+          return detail.reason instanceof ApiError && detail.reason.status === 404 ? [] : [card]
+        })
+        setDashboard({ ...summary, cards })
+      })
       .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
     return () => controller.abort()
   }, [id, attempt])
 
-  function updateCard(updated: Card) {
-    setDashboard(current => current && {
-      ...current,
-      cards: current.cards.some(card => card.id === updated.id)
-        ? current.cards.map(card => card.id === updated.id ? updated : card)
-        : [...current.cards, updated],
+  const updateCard = useCallback((updated: Card) => {
+    if (deletedCardIds.current.has(updated.id)) return
+    setDashboard(current => {
+      if (!current) return current
+      const previous = current.cards.find(card => card.id === updated.id)
+      if (!previous) return { ...current, cards: [...current.cards, updated] }
+      if (previous.version > updated.version) return current
+
+      const next = previous.version === updated.version ? {
+        ...previous, ...updated,
+        recommendations: updated.recommendations ?? previous.recommendations,
+        selection: updated.selection ?? previous.selection,
+        budget: updated.budget ?? previous.budget,
+      } : updated
+      return { ...current, cards: current.cards.map(card => card.id === next.id ? next : card) }
     })
+  }, [])
+
+  function openEditor(card?: Card) {
+    if (card && hasTripPlan(card)) setPlanner({ card })
+    else if (!card) setPlanner({})
+    else setEditor({ card })
+  }
+
+  function removeCard(cardId: string) {
+    deletedCardIds.current.add(cardId)
+    setDashboard(current => current && { ...current, cards: current.cards.filter(card => card.id !== cardId) })
+    createButton.current?.focus()
+  }
+
+  if (dashboard && planner) {
+    return <CardPlanner dashboardId={id} boardName={dashboard.name} initialCard={planner.card}
+      destinations={destinations} onUpdate={updateCard} onClose={publishedId => {
+        setPlanner(null)
+        requestAnimationFrame(() => {
+          const published = publishedId && document.getElementById('trip-card-' + publishedId)
+          if (published) published.focus()
+          else createButton.current?.focus()
+        })
+      }} />
   }
 
   return <div className="trip-board">
@@ -61,10 +112,13 @@ function DashboardScreen({ id }: { id: string }) {
       setAttempt(value => value + 1)
     }}>Повторить</button></div> : !dashboard ? <p className="panel" role="status">Загружаем дашборд…</p> : <>
       <BoardHeading dashboard={dashboard} />
-      {account?.id === dashboard.ownerId && <InviteControls dashboardId={id} />}
+      {account?.id === dashboard.ownerId && <>
+        <InviteControls dashboardId={id} />
+        <DeleteDashboardButton dashboardId={id} name={dashboard.name} />
+      </>}
       <div className="trip-section-heading">
         <h2>Варианты поездки <span className="count-badge">{dashboard.cards.length}</span></h2>
-        <button type="button" onClick={() => setEditor({})}><Icon name="plus" /> Добавить вариант</button>
+        <button type="button" ref={createButton} onClick={() => openEditor()}><Icon name="plus" /> Создать вариант поездки</button>
       </div>
       {dashboard.cards.length === 0
         ? <div className="panel trip-empty">
@@ -75,12 +129,17 @@ function DashboardScreen({ id }: { id: string }) {
             Посмотреть пример <Icon name="arrowRight" />
           </Link>
         </div>
-        : <ul className="trip-grid">{dashboard.cards.map(card =>
-          <TripCard key={card.id} card={card} destinations={destinations}>
-            {account?.id === card.authorId && <CardActions card={card} dashboardId={id}
-              onEdit={card => setEditor({ card })} onUpdate={updateCard} />}
+        : <ul className="trip-grid">{dashboard.cards.map(card => {
+          const plan = hasTripPlan(card) ? card : null
+          return <TripCard key={card.id} card={card} destinations={destinations}
+            hotel={plan?.selection.hotelId ? <SelectedHotel card={plan} /> : undefined}
+            plan={<TripPlanning dashboardId={id} cardId={card.id} version={card.version}
+              canEdit={account?.id === card.authorId} onUpdate={updateCard} />}>
+            {account?.id === card.authorId && <CardActions card={card} dashboardId={id} destinations={destinations}
+              onEdit={openEditor} onUpdate={updateCard} onDelete={removeCard} />}
             {card.isPublished && <VoteControls card={card} dashboardId={id} onUpdate={updateCard} />}
-          </TripCard>)}</ul>}
+          </TripCard>
+        })}</ul>}
       {editor && <CardEditor dashboardId={id} card={editor.card} destinations={destinations}
         onClose={() => setEditor(null)} onSave={card => { updateCard(card); setEditor(null) }} />}
     </>}
@@ -140,11 +199,23 @@ function BoardHeading({ dashboard, demo = false }: {
   </section>
 }
 
-function CardActions({ card, dashboardId, onEdit, onUpdate }: {
+function DeleteDashboardButton({ dashboardId, name }: { dashboardId: string; name: string }) {
+  const navigate = useNavigate()
+
+  return <div className="trip-actions">
+    <DeleteConfirmation label="Удалить дашборд" title="Удалить дашборд?"
+      description={<>Дашборд <strong>«{name}»</strong> будет удалён вместе со всеми вариантами поездок.</>}
+      onDelete={() => deleteDashboard(dashboardId)} onDeleted={() => navigate('/dashboards', { replace: true })} />
+  </div>
+}
+
+function CardActions({ card, dashboardId, destinations, onEdit, onUpdate, onDelete }: {
   card: Card
   dashboardId: string
+  destinations: Destination[]
   onEdit: (card: Card) => void
   onUpdate: (card: Card) => void
+  onDelete: (cardId: string) => void
 }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -153,8 +224,13 @@ function CardActions({ card, dashboardId, onEdit, onUpdate }: {
     setPending(true)
     setError('')
     try {
-      if (action === 'edit') onEdit(await getCard(dashboardId, card.id))
-      else onUpdate(await publishCard(dashboardId, card.id))
+      if (action === 'publish') {
+        onUpdate(await publishCard(dashboardId, card.id))
+      } else {
+        const updated = await getCard(dashboardId, card.id)
+        onUpdate(updated)
+        onEdit(updated)
+      }
     } catch (error) {
       setError(errorMessage(error))
     } finally {
@@ -164,8 +240,15 @@ function CardActions({ card, dashboardId, onEdit, onUpdate }: {
 
   return <div>
     <div className="trip-actions">
-      <button type="button" className="secondary" disabled={pending} onClick={() => act('edit')}>Редактировать</button>
-      {!card.isPublished && <button type="button" disabled={pending} onClick={() => act('publish')}>Опубликовать</button>}
+      <button type="button" className="secondary" disabled={pending} onClick={() => act('edit')}>
+        {hasTripPlan(card) && !card.isPublished ? 'Продолжить черновик' : 'Редактировать'}
+      </button>
+      {!card.isPublished &&
+        <button type="button" disabled={pending} onClick={() => act('publish')}>Опубликовать</button>}
+      <DeleteConfirmation label="Удалить вариант" title="Удалить вариант поездки?"
+        description={<><strong>{tripCity(card.trip.destinationId, destinations, card.destination)}</strong>
+          {' · '}{tripDates.formatRange(new Date(card.trip.startDate), new Date(card.trip.endDate))}</>}
+        disabled={pending} onDelete={() => deleteCard(dashboardId, card.id)} onDeleted={() => onDelete(card.id)} />
     </div>
     {error && <p role="alert">{error}</p>}
   </div>

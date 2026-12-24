@@ -22,7 +22,8 @@ internal static partial class DashboardEndpoints
     }
 
     private static async Task<IResult> StartGeneration(Guid dashboardId, Guid cardId, CardGenerationInput request,
-        ClaimsPrincipal user, PostgresStore store, PythonTaskWorker worker, TimeProvider clock, CancellationToken cancellationToken)
+        ClaimsPrincipal user, PostgresStore store, DestinationCatalog catalog, PythonTaskWorker worker,
+        TimeProvider clock, CancellationToken cancellationToken)
     {
         var accountId = user.AccountId();
         var prepared = ChangeOwnCard(dashboardId, cardId, user, store, (_, card) =>
@@ -39,6 +40,8 @@ internal static partial class DashboardEndpoints
             var input = request with { Refinement = CleanOptional(request.Refinement) };
             if (input.Refinement?.Length > 2000)
                 return PlanningValidation("refinement", "Use at most 2000 characters.");
+            if (input.TargetHotelTotalRub is long targetTotal && (targetTotal <= 0 || !keys.Contains("hotels")))
+                return PlanningValidation("targetHotelTotalRub", "Enter a positive target for hotel search.");
 
             var now = clock.GetUtcNow();
             PythonTaskState.Expire(card, now);
@@ -61,7 +64,15 @@ internal static partial class DashboardEndpoints
             foreach (var key in keys)
             {
                 var queue = plan.Queue(key);
-                var criteria = new SearchCriteria(RecommendationLimit(card, key, replacement), input.Refinement);
+                var previousRefinement = queue.Refinement ?? queue.LastCompletedSearch?.Refinement;
+                var refinement = (previousRefinement, input.Refinement) switch
+                {
+                    (null, _) => input.Refinement,
+                    (_, null) => previousRefinement,
+                    _ => previousRefinement + "\n" + input.Refinement
+                };
+                var criteria = new SearchCriteria(RecommendationLimit(card, key, replacement), refinement,
+                    key == "hotels" ? input.TargetHotelTotalRub : null);
                 if (queue.HasMore == false && queue.LastCompletedSearch == criteria)
                     return PlanningConflict("Search is exhausted for a requested target. Change its refinement or limit.");
                 var exclusions = queue.Items.Where(item => !item.NeedsReview).Select(item => item.Candidate.ObjectId)
@@ -71,17 +82,24 @@ internal static partial class DashboardEndpoints
             }
             if (!worker.IsConfigured)
                 return PythonApiClient.Unavailable();
+            var destination = card.Destination ?? catalog.FindBundled(card.Trip.DestinationId);
+            if (destination is null)
+                return PlanningConflict("Choose a current destination before searching for options.");
 
+            var trip = PythonTrip.From(card.Trip, destination);
             var generationBatchId = Guid.NewGuid();
             var tasks = new List<PythonTask>();
             foreach (var (key, target) in targets)
             {
                 var taskId = Guid.NewGuid();
-                var body = new PythonRecommendationRequest(taskId, card.Trip, key, target.Count,
-                    target.Criteria?.MaxTotalRub, target.Criteria?.Refinement, target.Exclusions ?? []);
+                var body = new PythonRecommendationRequest(taskId, trip, key, target.Count,
+                    target.Criteria?.MaxTotalRub, target.Criteria?.Refinement, target.Exclusions ?? [],
+                    target.Criteria?.TargetHotelTotalRub);
                 tasks.Add(CreateTask(card, taskId, PythonTask.Recommendations, now, worker.Deadline(now), body,
                     input, generationBatchId, new() { [key] = target }));
-                plan.Queue(key).Start(taskId);
+                var queue = plan.Queue(key);
+                queue.Refinement = target.Criteria?.Refinement;
+                queue.Start(taskId);
             }
             return Prepare(tasks);
         });
@@ -89,7 +107,7 @@ internal static partial class DashboardEndpoints
     }
 
     private static IResult SelectHotel(Guid dashboardId, Guid cardId, HotelSelectionInput request,
-        ClaimsPrincipal user, PostgresStore store) =>
+        ClaimsPrincipal user, PostgresStore store, DestinationCatalog catalog, PythonTaskWorker worker, TimeProvider clock) =>
         ChangeOwnCard(dashboardId, cardId, user, store, (_, card) =>
         {
             var plan = card.Planning;
@@ -100,12 +118,13 @@ internal static partial class DashboardEndpoints
                 plan.HotelId = request.HotelId;
                 CardInputsChanged(card);
                 plan.Hotels.Items.RemoveAll(item => item.NeedsReview);
+                PrepareBudget(card, catalog, worker, clock.GetUtcNow());
             }
             return Results.Ok(CardView(card, user.AccountId(), includePlanning: true));
         });
 
     private static IResult SelectAttractions(Guid dashboardId, Guid cardId, AttractionSelectionInput request,
-        ClaimsPrincipal user, PostgresStore store) =>
+        ClaimsPrincipal user, PostgresStore store, DestinationCatalog catalog, PythonTaskWorker worker, TimeProvider clock) =>
         ChangeOwnCard(dashboardId, cardId, user, store, (_, card) =>
         {
             if (request.AttractionIds is not { Length: <= 100 } ids || ids.Distinct().Count() != ids.Length)
@@ -119,40 +138,49 @@ internal static partial class DashboardEndpoints
                 plan.AttractionIds = [.. ids];
                 CardInputsChanged(card);
                 plan.Attractions.Items.RemoveAll(item => item.NeedsReview);
+                PrepareBudget(card, catalog, worker, clock.GetUtcNow());
             }
             return Results.Ok(CardView(card, user.AccountId(), includePlanning: true));
         });
 
     private static async Task<IResult> StartBudget(Guid dashboardId, Guid cardId, ClaimsPrincipal user,
-        PostgresStore store, PythonTaskWorker worker, TimeProvider clock, CancellationToken cancellationToken)
+        PostgresStore store, DestinationCatalog catalog, PythonTaskWorker worker, TimeProvider clock,
+        CancellationToken cancellationToken)
     {
         var accountId = user.AccountId();
         var prepared = ChangeOwnCard(dashboardId, cardId, user, store, (_, card) =>
-        {
-            var now = clock.GetUtcNow();
-            PythonTaskState.Expire(card, now);
-            var plan = card.Planning;
-            var hotel = plan.Hotels.Items.Find(item => item.Id == plan.HotelId);
-            var attractions = plan.AttractionIds.Select(id => plan.Attractions.Items.Find(item => item.Id == id)).ToArray();
-            if (hotel?.NeedsReview == true || attractions.Any(item => item is null or { NeedsReview: true })
-                || (plan.HotelId is not null && hotel is null))
-                return PlanningConflict("Update or remove the selections from the previous trip parameters.");
-            var existing = card.PythonTasks.Find(task => task.Id == plan.Budget.TaskId && !task.Finished);
-            if (existing is not null)
-                return Prepare([existing]);
-            if (!worker.IsConfigured)
-                return PythonApiClient.Unavailable();
-
-            var selectedHotel = hotel is null ? null : new PythonSelectedHotel(hotel.Candidate.ObjectId,
-                PlanningBudget.HotelPrice(hotel.Candidate.Price));
-            var taskId = Guid.NewGuid();
-            var request = new PythonBudgetRequest(taskId, card.Trip, selectedHotel, attractions.Select(item =>
-                new PythonSelectedAttraction(item!.Candidate.ObjectId, PlanningBudget.AdmissionPrice(item.Candidate.Price))).ToArray());
-            var task = CreateTask(card, taskId, PythonTask.Budget, now, worker.Deadline(now), request);
-            plan.Budget = new BudgetState { Status = PlanningStatus.Pending, TaskId = taskId };
-            return Prepare([task]);
-        });
+            PrepareBudget(card, catalog, worker, clock.GetUtcNow()));
         return await SubmitPrepared(prepared, dashboardId, cardId, accountId, store, worker, cancellationToken);
+    }
+
+    private static IResult PrepareBudget(TripCard card, DestinationCatalog catalog, PythonTaskWorker worker,
+        DateTimeOffset now)
+    {
+        PythonTaskState.Expire(card, now);
+        var plan = card.Planning;
+        var hotel = plan.Hotels.Items.Find(item => item.Id == plan.HotelId);
+        var attractions = plan.AttractionIds.Select(id => plan.Attractions.Items.Find(item => item.Id == id)).ToArray();
+        if (hotel?.NeedsReview == true || attractions.Any(item => item is null or { NeedsReview: true })
+            || (plan.HotelId is not null && hotel is null))
+            return PlanningConflict("Update or remove the selections from the previous trip parameters.");
+        var existing = card.PythonTasks.Find(task => task.Id == plan.Budget.TaskId && !task.Finished);
+        if (existing is not null)
+            return Prepare([existing]);
+        if (!worker.IsConfigured)
+            return PythonApiClient.Unavailable();
+        var destination = card.Destination ?? catalog.FindBundled(card.Trip.DestinationId);
+        if (destination is null)
+            return PlanningConflict("Choose a current destination before calculating the budget.");
+
+        var selectedHotel = hotel is not null && PlanningBudget.HotelPrice(hotel.Candidate.Price) is long price
+            ? new PythonSelectedHotel(hotel.Candidate.ObjectId, price) : null;
+        var taskId = Guid.NewGuid();
+        var request = new PythonBudgetRequest(taskId, PythonTrip.From(card.Trip, destination), selectedHotel,
+            attractions.Select(item => new PythonSelectedAttraction(item!.Candidate.ObjectId,
+                PlanningBudget.AdmissionPrice(item.Candidate.Price))).ToArray());
+        var task = CreateTask(card, taskId, PythonTask.Budget, now, worker.Deadline(now), request);
+        plan.Budget = new BudgetState { Status = PlanningStatus.Pending, TaskId = taskId };
+        return Prepare([task]);
     }
 
     private static PythonTask CreateTask(TripCard card, Guid id, string kind, DateTimeOffset now,

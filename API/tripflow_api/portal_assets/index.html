@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/portal/assets/brand.svg" type="image/svg+xml">
   <title>TripFlow API · Кабинет разработчика</title>
   <meta name="description" content="Доступ и история задач для интеграции с TripFlow API.">
   <link rel="stylesheet" href="/portal/assets/portal.css">
@@ -51,13 +52,18 @@
   <div class="app" id="app" hidden>
     <aside class="sidebar">
       <div class="brand"><span class="brand-mark">TF</span><span>TripFlow <small>API</small></span></div>
-      <nav aria-label="Разделы кабинета">
-        <button class="nav-item" type="button" data-view="keys" aria-current="page">Ключ доступа</button>
-        <button class="nav-item" type="button" data-view="builder">Конструктор карточки</button>
-        <button class="nav-item" type="button" data-view="activity">Журнал задач</button>
-        <button class="nav-item" id="admin-nav" type="button" data-view="admin" hidden>Заявки и пользователи</button>
+      <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="sections sidebar-links">Меню</button>
+      <nav aria-label="Разделы кабинета" id="sections">
+        <button class="nav-item" type="button" data-view="metrics" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>Метрики</button>
+        <button class="nav-item" type="button" data-view="builder"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 9v11"/></svg>Конструктор</button>
+        <button class="nav-item" type="button" data-view="activity"><svg viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>Журнал задач</button>
+        <button class="nav-item" type="button" data-view="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 8-8m-3 3 3 3m-6 0 2 2"/></svg>Ключ доступа</button>
+        <button class="nav-item" id="admin-nav" type="button" data-view="admin" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg>Пользователи</button>
       </nav>
-      <div class="sidebar-footer"><a href="/docs">Документация API</a><button class="text-button" id="logout" type="button">Выйти</button></div>
+      <div class="sidebar-footer" id="sidebar-links">
+        <a href="/docs"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H4v15h15v-6"/></svg>Документация API</a>
+        <button class="text-button" id="logout" type="button"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Выйти</button>
+      </div>
     </aside>
     <div class="workspace">
       <header class="header">
@@ -65,7 +71,53 @@
         <div class="account"><span class="avatar" id="initials"></span><div><strong id="account-email"></strong><span id="account-role"></span></div></div>
       </header>
       <main class="content" id="workspace-content">
-        <section data-section="keys">
+        <section data-section="metrics">
+          <div class="page-heading split">
+            <div><h1>Метрики</h1><p id="metric-caption" class="metadata" aria-live="polite"></p></div>
+            <div class="actions">
+              <select id="metric-scope" aria-label="Аккаунты" hidden><option value="all">Все аккаунты</option><option value="mine">Мой аккаунт</option></select>
+              <select id="metric-period" aria-label="Период"><option value="24">За 24 часа</option><option value="168">За 7 дней</option></select>
+              <button class="button secondary" id="refresh-metrics" type="button">Обновить</button>
+            </div>
+          </div>
+          <div id="metric-data" hidden>
+            <div id="metric-cards"></div>
+            <div class="metric-panels">
+              <article class="panel">
+                <div class="card-heading"><h2>Запросы к API</h2><span class="metadata" id="metric-interval"></span></div>
+                <div id="metric-legend"></div>
+                <div id="metric-chart"></div>
+              </article>
+              <article class="panel">
+                <div class="card-heading"><h2>Заполненность</h2><select id="metric-category" aria-label="Заполненность по категории"><option value="">Все карточки</option><option value="hotels">Отели</option><option value="attractions">Места</option></select></div>
+                <div id="metric-fields"></div>
+              </article>
+            </div>
+            <article class="panel">
+              <div class="card-heading"><h2>Обработка задач</h2><span class="metadata" id="metric-coverage"></span></div>
+              <div class="table-wrap">
+                <table id="metric-table"><thead><tr><th>Операция</th><th>Задач</th><th>Сбои</th><th>Без кэша</th><th>Из кэша</th><th>Вызовы</th><th>Токены</th><th>Выдано</th></tr></thead><tbody></tbody></table>
+              </div>
+              <details class="metric-note"><summary>Как читать показатели</summary>
+                <p>Запросы включают отправки и опросы статуса через API и конструктор. Период включает текущий неполный час. В таблице каждая завершённая задача учитывается один раз по времени создания, включая сбои.</p>
+                <p>Время измеряется с запуска обработчика. Кэш означает повторное использование готового результата. P95 — время, в которое укладываются 95% замеров. Вызовы — попытки запросов через HTTP-клиенты поставщиков, без прямого чтения HTML. Учитываются только токены, о которых сообщила модель.</p>
+                <p>Выдано — число вариантов относительно запрошенного. Заполненность показывает долю карточек с каждым полем. Бесплатный вход считается известной ценой. В журнал попадают сбои, частичные ответы, недобор, заполненность четырёх полей ниже 75% и задачи от 60 секунд.</p>
+              </details>
+            </article>
+            <article class="panel" id="metric-log">
+              <div class="card-heading"><h2>Отклонения <span class="pill" id="metric-count"></span></h2>
+                <div class="actions">
+                  <select id="metric-city" aria-label="Город и число отклонений"><option value="">Все города</option></select>
+                  <select id="metric-kind" aria-label="Операция"><option value="">Все операции</option><option value="hotels">Отели</option><option value="attractions">Места</option><option value="budget">Смета</option></select>
+                  <select id="metric-reason" aria-label="Причина"><option value="">Все причины</option><option value="few">Мало вариантов</option><option value="sparse">Мало данных</option><option value="failed">Сбой</option><option value="partial">Частичный ответ</option><option value="slow">От 60 секунд</option></select>
+                </div>
+              </div>
+              <div id="metric-events"></div>
+              <div class="actions" id="metric-pages"><button class="button secondary" id="metric-prev">Назад</button><span class="metadata" id="metric-range"></span><button class="button secondary" id="metric-next">Далее</button></div>
+            </article>
+          </div>
+        </section>
+        <section data-section="keys" hidden>
           <div class="page-heading"><h1>Ключ доступа</h1><p>Добавьте ключ в заголовок X-API-Key при создании задачи и чтении результата.</p></div>
           <div class="key-grid">
             <article class="panel key-card" data-key="api">
@@ -149,10 +201,10 @@
         <section data-section="activity" hidden>
           <div class="page-heading split"><div><h1>Журнал задач</h1><p>Последние 30 задач этого аккаунта.</p></div><button class="button secondary" id="refresh-tasks" type="button">Обновить</button></div>
           <p class="activity-summary" id="activity-summary"></p>
-          <section class="panel preference-stack" id="preference-summary-panel" hidden>
-            <h2>Разбор пожеланий</h2>
+          <details class="panel" id="preference-summary-panel" hidden>
+            <summary>Разбор пожеланий</summary>
             <div id="preference-summary" class="preference-stack"></div>
-          </section>
+          </details>
           <div class="panel table-wrap">
             <table id="task-table" hidden><thead><tr><th scope="col">Задача</th><th scope="col">Операция</th><th scope="col">Создана</th><th scope="col">Статус</th><th scope="col">Пожелания</th></tr></thead><tbody id="task-rows"></tbody></table>
             <p id="tasks-empty" class="empty">Задач пока нет.</p>
@@ -174,10 +226,9 @@
     <fieldset class="builder-target-settings">
       <legend data-builder-label></legend>
       <div class="builder-fields">
-        <label>До вариантов<input data-builder-count type="number" value="2" min="1" step="1" required></label>
-        <label><span data-builder-money-label>Лимит на вариант, ₽</span><input data-builder-limit type="number" min="0" step="1"></label>
-        <label class="builder-wide">Полный текст уточнений<textarea data-builder-refinement rows="2"></textarea>
-          <span class="metadata">Добавляйте новые уточнения в конец. Это поле целиком отправляется при подборе.</span>
+        <label>Вариантов<input data-builder-count type="number" value="2" min="1" step="1" required></label>
+        <label><span data-builder-money-label>Лимит, ₽</span><input data-builder-limit type="number" min="0" step="1" placeholder="Без лимита"></label>
+        <label class="builder-wide">Уточнения<textarea data-builder-refinement rows="2" placeholder="Добавляйте уточнения в конец"></textarea>
         </label>
       </div>
     </fieldset>

@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { returnPath } from '../../shared/api/account'
-import { api, errorMessage, getToken, setToken, subscribeToSession } from '../../shared/api/client'
+import { api, errorMessage, getToken, isMockApi, setToken, subscribeToSession } from '../../shared/api/client'
 import { AuthLayout } from '../../shared/ui/AuthLayout'
 
 export function SignUp() {
@@ -31,7 +31,9 @@ export function SignUp() {
 
   if (token) return <Navigate to={destination} replace />
 
-  return <AuthLayout title="Регистрация" description="Создайте аккаунт, чтобы планировать поездки с друзьями."
+  return <AuthLayout title="Регистрация" description={isMockApi
+    ? 'Для локального демо придумайте тестовый email и пароль.'
+    : 'Создайте аккаунт, чтобы планировать поездки с друзьями.'}
     alternate={<>Уже есть аккаунт? <Link to="/sign-in" state={state}>Войти</Link></>}>
     <form onSubmit={submit}>
       <label>Email<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>

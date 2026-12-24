@@ -728,7 +728,7 @@ class StageTwoTest(unittest.TestCase):
                     proof = self.diagnostics(body)["hotels"][0]["conditions"][0]
                     self.assertEqual((proof["verdict"], proof["evidence"][0]["quote"]), ("refuted", evidence))
 
-    def test_second_review_availability_rank_does_not_follow_price_dates(self):
+    def test_second_review_availability_is_diagnostic_and_does_not_rank_hotels(self):
         original = self.provider.pages
         dates = "2027-05-15 — 2027-05-17"
         phrases = [f"{dates}: 3 single rooms available", f"{dates}: not sold out", f"{dates}: no rooms available"]
@@ -749,9 +749,10 @@ class StageTwoTest(unittest.TestCase):
             return found
         self.provider.extraction = pick
         body = recommendation(count=3)
-        self.assertEqual([item["name"] for item in self.hotels(body)["items"]], list(NAMES))
-        self.assertEqual([hotel["availability"]["state"] for hotel in self.diagnostics(body)["hotels"]],
-                         ["available", "unknown", "unavailable"])
+        order = [item["name"] for item in self.hotels(body)["items"]]
+        self.assertCountEqual(order, NAMES)
+        self.assertEqual({hotel["item"]["name"]: hotel["availability"]["state"] for hotel in self.diagnostics(body)["hotels"]},
+                         dict(zip(NAMES, ("available", "unknown", "unavailable"))))
         later = recommendation(count=3, trip={**body["trip"], "startDate": "2027-05-16", "endDate": "2027-05-18"})
         self.assertEqual([item["price"] for item in self.hotels(later)["items"]], [48000] * 3)
         self.assertTrue(all(hotel["availability"]["state"] == "unknown" for hotel in self.diagnostics(later)["hotels"]))
@@ -822,7 +823,7 @@ class StageTwoTest(unittest.TestCase):
 
         self.client.portal.call(old_rate)
         self.provider.names = ()
-        second = recommendation(maxTotalRub=50)
+        second = recommendation(maxTotalRub=100)
         self.assertEqual(self.hotels(second)["items"], [])
         self.assertEqual(self.diagnostics(second)["priced"], 0)
         self.assertEqual(self.hotels(first), historical)
@@ -837,7 +838,7 @@ class StageTwoTest(unittest.TestCase):
         self.assertIsNone(hotel["imageUrl"])
         self.assertTrue(hotel["sourceUrl"].startswith("https://"))
         proof = self.diagnostics(body)
-        self.assertEqual(proof["calls"], {"search": 1, "fetch": 2, "flash": 2, "fx": 0})
+        self.assertEqual(proof["calls"], {"search": 1, "fetch": 0, "flash": 2, "fx": 0})
         self.assertEqual(proof["usage"]["totalTokens"], 400)
         self.assertEqual(proof["hotels"][0]["price"]["rate"]["amount"], "8000")
         self.assertIn("per night", proof["hotels"][0]["price"]["rate"]["quote"])
@@ -1078,7 +1079,7 @@ class StageTwoTest(unittest.TestCase):
         first = {**self.provider.pages()[0], "stored": False}
         one = sample.flash_data({1: sample.make_source(first, 420)})
         plan = {"destination": sample.destination.model_dump(), "conditions": [],
-                "startDate": sample.dates[0], "endDate": sample.dates[1], "rooms": 3}
+                "nights": 2, "rooms": 3, "maxRoomNightRub": 8000}
         plan_bytes = len(encode(HotelTools.flash_body(PLAN, plan, 650)).encode("utf-8"))
         one_bytes = len(encode(HotelTools.flash_body(EXTRACT, one, 650)).encode("utf-8"))
         with patch("tripflow_api.hotel_tools.MAX_FLASH_BYTES", plan_bytes + one_bytes + 140):
@@ -1086,7 +1087,7 @@ class StageTwoTest(unittest.TestCase):
         self.assertEqual((first_result["status"], first_result["hasMore"], len(first_result["items"])), ("partial", None, 1))
         stopped = self.diagnostics(body)
         self.assertEqual(stopped["stop"]["unit"], "input_bytes")
-        self.assertEqual(stopped["calls"], {"search": 1, "fetch": 2, "flash": 2, "fx": 0})
+        self.assertEqual(stopped["calls"], {"search": 1, "fetch": 0, "flash": 2, "fx": 0})
         retry = dict(body, taskId=uuid4().hex)
         full = self.hotels(retry)
         self.assertEqual(len(full["items"]), 2, self.diagnostics(retry).get("sourceIssues"))
@@ -1131,8 +1132,8 @@ class StageTwoTest(unittest.TestCase):
         body = recommendation()
         request = RecommendationsRequest.model_validate(body)
         trip = request.trip
-        plan = {"destination": trip.destination.model_dump(), "conditions": [], "startDate": trip.startDate.isoformat(),
-                "endDate": trip.endDate.isoformat(), "rooms": 3}
+        plan = {"destination": trip.destination.model_dump(), "conditions": [], "nights": 2, "rooms": 3,
+                "maxRoomNightRub": 8000}
         size = len(encode(HotelTools.flash_body(PLAN, plan, 650)).encode("utf-8"))
         with patch("tripflow_api.hotel_tools.MAX_FLASH_BYTES", size):
             batch = self.hotels(body)
@@ -1257,6 +1258,9 @@ class StageTwoTest(unittest.TestCase):
 
     def test_cold_recovery_reuses_the_saved_search_response(self):
         self.provider.names = NAMES[:1]
+        full_page = self.provider.pages()[0]
+        self.provider.fetch_content[full_page["url"]] = full_page["content"]
+        self.provider.pages = lambda: [{**full_page, "content": f"{NAMES[0]}\n1 Gion Street, Kyoto"}]
         body = recommendation()
         store = app.state.tasks
         self.client.portal.call(store.accept, self.owner_id, "recommendations", RecommendationsRequest.model_validate(body))

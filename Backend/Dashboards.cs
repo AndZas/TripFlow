@@ -146,13 +146,15 @@ internal static partial class DashboardEndpoints
             var dashboard = FindDashboard(data, dashboardId, accountId);
             if (dashboard is null)
                 return Results.NotFound();
-            var errors = ValidateTrip(request, catalog);
+            var destination = catalog.Find(data, request.DestinationId);
+            var errors = ValidateTrip(request, destination);
             if (errors.Count > 0)
                 return Results.ValidationProblem(errors);
 
             var card = new TripCard
             {
-                Id = Guid.NewGuid(), DashboardId = dashboardId, AuthorId = accountId, Trip = ToTripDetails(request)
+                Id = Guid.NewGuid(), DashboardId = dashboardId, AuthorId = accountId, Trip = ToTripDetails(request),
+                Destination = destination
             };
             dashboard.Cards.Add(card);
             return Results.Created($"/api/dashboards/{dashboardId}/cards/{card.Id}", CardView(card, accountId));
@@ -181,9 +183,11 @@ internal static partial class DashboardEndpoints
 
     private static IResult UpdateCard(Guid dashboardId, Guid cardId, TripRequest request, ClaimsPrincipal user,
         PostgresStore store, DestinationCatalog catalog) =>
-        ChangeOwnCard(dashboardId, cardId, user, store, (_, card) =>
+        ChangeOwnCard(dashboardId, cardId, user, store, (data, card) =>
         {
-            var errors = ValidateTrip(request, catalog);
+            var destination = card.Destination?.Id == request.DestinationId ? card.Destination
+                : catalog.Find(data, request.DestinationId);
+            var errors = ValidateTrip(request, destination);
             if (errors.Count > 0)
                 return Results.ValidationProblem(errors);
 
@@ -194,6 +198,7 @@ internal static partial class DashboardEndpoints
                 card.Planning.OnTripChanged(card.Trip, trip);
                 card.Trip = trip;
             }
+            card.Destination = destination;
             return Results.Ok(CardView(card, user.AccountId(), includePlanning: true));
         });
 
@@ -288,16 +293,17 @@ internal static partial class DashboardEndpoints
         var plan = card.Planning;
         return new TripCardView(card.Id, card.AuthorId, card.Trip, card.IsPublished, card.Version,
             card.Votes.Count, votedVersion, votedVersion is not null && votedVersion != card.Version,
+            card.Destination,
             includePlanning ? new(RecommendationListView.From(plan.Hotels), RecommendationListView.From(plan.Attractions)) : null,
             includePlanning ? new(plan.HotelId, plan.AttractionIds) : null,
             includePlanning ? BudgetView.From(plan.Budget) : null);
     }
 
-    private static Dictionary<string, string[]> ValidateTrip(TripRequest request, DestinationCatalog catalog)
+    private static Dictionary<string, string[]> ValidateTrip(TripRequest request, Destination? destination)
     {
         var errors = new Dictionary<string, string[]>();
-        if (!catalog.Destinations.Any(destination => destination.Id == request.DestinationId))
-            errors["destinationId"] = ["Choose a destination from the catalog."];
+        if (destination is null)
+            errors["destinationId"] = ["Choose a city from the suggestions."];
         if (request.StartDate is null)
             errors["startDate"] = ["Enter a start date."];
         if (request.EndDate is null || request.EndDate < request.StartDate)
@@ -328,6 +334,8 @@ internal static partial class DashboardEndpoints
         TripCardView[] Cards);
     internal sealed record TripCardView(Guid Id, Guid AuthorId, TripDetails Trip, bool IsPublished, long Version,
         int VoteCount, long? MyVoteVersion, bool MyVoteNeedsReview,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Destination? Destination,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         RecommendationsView? Recommendations,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

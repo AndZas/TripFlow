@@ -3,6 +3,8 @@ import json
 import math
 import re
 import time
+import unicodedata
+from functools import lru_cache
 from uuid import uuid4
 
 from .hotel_evidence import normalized, provider_identity
@@ -21,6 +23,9 @@ class HotelCatalog:
         """)
         db.execute("CREATE INDEX IF NOT EXISTS hotel_destinations_country ON hotel_destinations(country)")
         db.execute("""CREATE TABLE IF NOT EXISTS hotel_geography (
+            city_id TEXT PRIMARY KEY, saved_at BIGINT NOT NULL, data TEXT NOT NULL
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS hotel_city_market (
             city_id TEXT PRIMARY KEY, saved_at BIGINT NOT NULL, data TEXT NOT NULL
         )""")
         db.execute("""
@@ -98,6 +103,17 @@ class HotelCatalog:
             ON CONFLICT(city_id) DO UPDATE SET saved_at = excluded.saved_at, data = excluded.data
         """, (city_id, int(time.time()), encode(data)))
 
+    def city_market(self, city_id):
+        row = self.db.execute("SELECT data FROM hotel_city_market WHERE city_id = ? AND saved_at > ?",
+                              (city_id, int(time.time()) - 6 * 3600)).fetchone()
+        return json.loads(row[0]) if row else []
+
+    def save_city_market(self, city_id, rates):
+        if rates:
+            self.db.execute("""INSERT INTO hotel_city_market VALUES (?, ?, ?)
+                ON CONFLICT(city_id) DO UPDATE SET saved_at = excluded.saved_at, data = excluded.data
+            """, (city_id, int(time.time()), encode(rates)))
+
     def properties(self, city_id):
         rows = self.db.execute("SELECT object_id, data FROM hotel_catalog WHERE city_id = ? ORDER BY object_id",
                                (city_id,)).fetchall()
@@ -127,43 +143,58 @@ class HotelCatalog:
         """, (destination.countryCode, normalized(destination.city), city_id)).fetchone() is not None
 
     def store(self, country, city_id, candidate):
-        url = candidate["identity"]["sourceUrl"]
+        return self.store_many(country, city_id, [candidate])[0]
+
+    def store_many(self, country, city_id, candidates):
+        if not candidates:
+            return []
         with self.db.transaction():
             self.lock(country)
-            known = self.db.execute("SELECT object_id FROM hotel_aliases WHERE city_id = ? AND url = ?",
-                                    (city_id, url)).fetchone()
             raw, current, aliases = self.properties(city_id)
-            matched = [object_id for object_id, hotel in current.items() if same_hotel(candidate, hotel)]
-            if known:
-                object_id = aliases[known[0]]
-                hotel = raw[known[0]]
-                if (matched and object_id not in matched or
-                        (not same_name(candidate, hotel) and not same_address(candidate, hotel)) or
-                        (conflicting_location(candidate, hotel) and not same_hotel(candidate, hotel))):
-                    return None
-            elif len(matched) == 1:
-                object_id = matched[0]
-            elif matched or any(
-                same_name(candidate, hotel) and not conflicting_location(candidate, hotel)
-                for hotel in current.values()
-            ):
-                return None
-            else:
-                object_id = "hotel-" + uuid4().hex
+            results = []
+            for candidate in candidates:
+                result = self._store_candidate(city_id, candidate, raw, current, aliases)
+                results.append(result)
+            return results
 
-            hotel = current.get(object_id)
-            if hotel is None:
-                hotel = {**candidate, "names": sorted(set(candidate.get("names", ())) | {normalized(candidate["name"])})}
-            else:
-                merge_hotel(hotel, candidate)
-            self.db.execute("""
-                INSERT INTO hotel_catalog (city_id, object_id, data) VALUES (?, ?, ?)
-                ON CONFLICT(object_id) DO UPDATE SET data = excluded.data
-            """, (city_id, object_id, encode(hotel)))
-            for alias in set(candidate.get("sources", ())) | {url}:
-                self.db.execute("INSERT INTO hotel_aliases VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
-                                (city_id, alias, object_id))
-            return object_id, hotel
+    def _store_candidate(self, city_id, candidate, raw, current, aliases):
+        url = candidate["identity"]["sourceUrl"]
+        known = self.db.execute("SELECT object_id FROM hotel_aliases WHERE city_id = ? AND url = ?",
+                                (city_id, url)).fetchone()
+        matched = [object_id for object_id, hotel in current.items() if same_hotel(candidate, hotel)]
+        if known:
+            object_id = aliases[known[0]]
+            hotel = raw[known[0]]
+            if (matched and object_id not in matched or
+                    (not same_name(candidate, hotel) and not same_address(candidate, hotel)) or
+                    (conflicting_location(candidate, hotel) and not same_hotel(candidate, hotel))):
+                return None
+        elif len(matched) == 1:
+            object_id = matched[0]
+        elif matched or any(
+            same_name(candidate, hotel) and not conflicting_location(candidate, hotel)
+            for hotel in current.values()
+        ):
+            return None
+        else:
+            object_id = "hotel-" + uuid4().hex
+
+        hotel = current.get(object_id)
+        if hotel is None:
+            hotel = {**candidate, "names": sorted(set(candidate.get("names", ())) | {normalized(candidate["name"])})}
+        else:
+            merge_hotel(hotel, candidate)
+        current[object_id] = hotel
+        raw[object_id] = json.loads(encode(hotel))
+        aliases[object_id] = object_id
+        self.db.execute("""
+            INSERT INTO hotel_catalog (city_id, object_id, data) VALUES (?, ?, ?)
+            ON CONFLICT(object_id) DO UPDATE SET data = excluded.data
+        """, (city_id, object_id, encode(hotel)))
+        for alias in set(candidate.get("sources", ())) | {url}:
+            self.db.execute("INSERT INTO hotel_aliases VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                            (city_id, alias, object_id))
+        return object_id, hotel
 
     def save_enrichment(self, country, object_id, fields, *, attempted=False):
         with self.db.transaction():
@@ -259,7 +290,7 @@ class HotelCatalog:
                 "enrichmentCalls": {kind: sum(item["kind"] == "enrich_" + kind for item in attempts)
                                     for kind in ("search", "fetch")},
                 "sourceCalls": {kind: sum(item["kind"] == kind for item in attempts)
-                                for kind in ("geocode", "places", "russhotels")},
+                                    for kind in ("geocode", "property_geocode", "places", "russhotels")},
                 "usageIncomplete": any(item["kind"] == "flash" and not all(
                     name in (item["usage"] or {}) for name in usage) for item in attempts),
                 "retries": sum(item["retry"] for item in attempts)}
@@ -299,6 +330,7 @@ def same_address(first, second):
                 ((left_key := street_address_key(left)) is not None and left_key == street_address_key(right))))
 
 
+@lru_cache(maxsize=4096)
 def street_address_key(value):
     # Russian suppliers place the street type on either side of its name.
     if re.search(r"\d\s*[/–-]\s*\d", value):
@@ -316,6 +348,7 @@ def street_address_key(value):
     return None
 
 
+@lru_cache(maxsize=4096)
 def address_key(value):
     words = {"ул": "улица", "пр": "проезд", "корп": "корпус", "стр": "строение", "st": "street", "rd": "road"}
     address = normalized(value)
@@ -339,6 +372,39 @@ def same_name(first, second):
     return bool((left & right) - {frozenset()})
 
 
+def same_listing_name(first, second, city_names):
+    if same_name(first, second):
+        return True
+    # City labels appended by a listing provider do not identify a different branch.
+    cities = tuple(fold_listing_name(city) for city in city_names)
+    def tokens(hotel):
+        return {listing_tokens(name, cities) for name in (*hotel.get("names", ()), hotel["name"])}
+    return bool((tokens(first) & tokens(second)) - {frozenset()})
+
+
+@lru_cache(maxsize=4096)
+def fold_listing_name(name):
+    folded = []
+    latin = False
+    for char in unicodedata.normalize("NFD", name.casefold()):
+        if unicodedata.combining(char):
+            if not latin:
+                folded.append(char)
+        else:
+            latin = "LATIN" in unicodedata.name(char, "")
+            folded.append(char)
+    return normalized("".join(folded))
+
+
+@lru_cache(maxsize=8192)
+def listing_tokens(name, cities):
+    remaining = f" {fold_listing_name(name)} "
+    for city in cities:
+        remaining = remaining.replace(f" {city} ", " ")
+    return name_tokens(remaining)
+
+
+@lru_cache(maxsize=4096)
 def name_tokens(name):
     return frozenset(re.sub(r"\b(?:hotel|hôtel|отель|гостиница|хостел|hostel|гостевой дом|guest house)\b", "", name).split())
 

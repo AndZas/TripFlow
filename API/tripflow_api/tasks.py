@@ -3,24 +3,24 @@ import json
 import logging
 import os
 import time
-from functools import partial
 from uuid import uuid4
 
 import httpx
 
-from . import mock_results
+from . import mock_results, portal_metrics
 from .attraction_cache import AttractionCache, attraction_fingerprint
 from .attraction_web import discover_web, place_key
-from .attractions import discover, rank_places
+from .attractions import discover, excluded_place_categories, page_images, rank_places
 from .budget import BudgetError, estimate, failed_budget
 from .budget_cache import BudgetCache, budget_fingerprint
 from .database import Database
-from .hotel_catalog import HotelCatalog
+from .hotel_catalog import HotelCatalog, proximity
 from .hotel_enrichment import HotelEnrichment
 from .hotel_evidence import Exchange
-from .hotel_tools import BudgetStop, HotelTools, JOB_SECONDS, SLOTS, SearchInterrupted, fetch_fx, initialize_attempts, search_profile
-from .hotels import HotelSearch, result_for
-from .preference_model import AnalysisError
+from .hotel_tools import (FX_URL, GLOBAL_FX_URL, BudgetStop, HotelTools, JOB_SECONDS, SLOTS, SearchInterrupted,
+                          fetch_fx, fetch_global_fx, initialize_attempts, search_profile)
+from .hotels import MIN_ROOM_NIGHT_RUB, HotelSearch, result_for
+from .preference_model import INPUT_LIMIT, AnalysisError
 from .preferences import PreferenceAnalysis
 from .schemas import BudgetRequest, Destination, LocatedTrip, RecommendationsRequest, TaskRequest
 
@@ -62,6 +62,7 @@ class TaskStore:
         self.hotel_enrichment = os.getenv("HOTEL_ENRICHMENT", "on").strip().lower() != "off"
         self.geoapify_key = os.getenv("GEOAPIFY_API_KEY", "").strip()
         self.budget_slots = asyncio.Semaphore(SLOTS)
+        self.fx_lock = asyncio.Lock()
         with connection.transaction():
             columns = connection.columns("tasks")
             if columns and "client_id" not in columns:
@@ -96,6 +97,7 @@ class TaskStore:
             for slot in range(SLOTS):
                 connection.execute("INSERT INTO hotel_worker_slots (slot) VALUES (?) ON CONFLICT DO NOTHING", (slot,))
             initialize_attempts(connection)
+            portal_metrics.initialize(connection)
             self.hotels = HotelCatalog(connection)
             self.attraction_cache = AttractionCache(connection)
             self.budget_cache = BudgetCache(connection)
@@ -141,6 +143,7 @@ class TaskStore:
         self.connection.execute("DELETE FROM api_usage_hours WHERE hour < ?", (hour - USAGE_DAYS * 24,))
         self.attraction_cache.prune()
         self.budget_cache.prune()
+        self.connection.execute("DELETE FROM portal_task_metrics WHERE recorded_at < ?", ((hour - USAGE_DAYS * 24) * 3600,))
 
     def accept(self, client_id: str, operation: str, request: TaskRequest) -> bool:
         body = request.model_dump(mode="json")
@@ -204,15 +207,16 @@ class TaskStore:
         if result is None:
             body = json.loads(payload)
             body.pop("callbackUrl", None)
-            if version >= 2 and operation == "recommendations" and body["targets"] == "hotels":
-                await self.run_hotels(identity, body)
-                return
-            if version >= 3 and operation == "recommendations" and body["targets"] == "attractions":
-                await self.run_attractions(identity, body)
-                return
-            if version >= BUDGET_HANDLER_VERSION and operation == "budget":
-                await self.run_budget(identity, body)
-                return
+            with portal_metrics.observe(self.connection, identity, body):
+                if version >= 2 and operation == "recommendations" and body["targets"] == "hotels":
+                    await self.run_hotels(identity, body)
+                    return
+                if version >= 3 and operation == "recommendations" and body["targets"] == "attractions":
+                    await self.run_attractions(identity, body)
+                    return
+                if version >= BUDGET_HANDLER_VERSION and operation == "budget":
+                    await self.run_budget(identity, body)
+                    return
             if operation == "recommendations":
                 await self.analyze_preferences(identity, body)
             self.save_result(identity, build_result(task_id, operation, body, historical=version < 2))
@@ -244,6 +248,32 @@ class TaskStore:
     def destination_for(self, request: TaskRequest) -> Destination | None:
         return (request.trip.destination if isinstance(request.trip, LocatedTrip)
                 else self.destinations.get(request.trip.destinationId))
+
+    async def exchange_rates(self):
+        return await self.cached_exchange_rates(FX_URL, fetch_fx)
+
+    async def global_exchange_rates(self):
+        return await self.cached_exchange_rates(GLOBAL_FX_URL, fetch_global_fx)
+
+    async def cached_exchange_rates(self, source, loader):
+        async with self.fx_lock:
+            now = int(time.time())
+            cached = self.connection.execute("SELECT document, received_at FROM hotel_fx_cache WHERE source = ?",
+                                             (source,)).fetchone()
+            if cached and cached[1] >= now - 6 * 3600:
+                return json.loads(cached[0])
+            try:
+                document = await loader(self.external)
+            except SearchInterrupted:
+                if cached and cached[1] >= now - 3 * 86400:
+                    return json.loads(cached[0])
+                raise
+            self.connection.execute("""
+                INSERT INTO hotel_fx_cache (source, received_at, document) VALUES (?, ?, ?)
+                ON CONFLICT(source) DO UPDATE SET received_at = excluded.received_at, document = excluded.document
+                WHERE hotel_fx_cache.received_at <= excluded.received_at
+            """, (source, now, json.dumps(document)))
+            return document
 
     def confirmed_breakfast(self, client_id, request, destination):
         selected = request.selectedHotel
@@ -290,6 +320,8 @@ class TaskStore:
         diagnostics = {}
         try:
             request = BudgetRequest.model_validate(body)
+            if len(request.trip.preferences or "") > INPUT_LIMIT:
+                raise BudgetError("preferences_too_long")
             destination = self.destination_for(request)
             if destination is None:
                 raise BudgetError("destination")
@@ -310,7 +342,7 @@ class TaskStore:
                     raise BudgetError("not_configured")
                 async with self.budget_slots, asyncio.timeout(70):
                     expenses, diagnostics = await estimate(
-                        request, destination, region, self.provider, Exchange(partial(fetch_fx, self.external)),
+                        request, destination, region, self.provider, Exchange(self.exchange_rates, self.global_exchange_rates),
                         breakfast, self.budget_cache,
                     )
                 result = {"taskId": task_id, "event": "budget.finished", "status": "succeeded", "expenses": expenses}
@@ -331,6 +363,7 @@ class TaskStore:
                 "missing_rates": "Не удалось получить местные ставки питания и транспорта.",
                 "invalid_rates": "Не удалось проверить найденные местные ставки.",
                 "invalid_plan": "DeepSeek не вернул пригодный план расходов.",
+                "preferences_too_long": "Текст пожеланий слишком длинный для расчёта сметы.",
             }
             diagnostics["error"] = reason
             result = failed_budget(task_id, "BUDGET_ESTIMATE_FAILED",
@@ -344,6 +377,8 @@ class TaskStore:
                 UPDATE tasks SET result = ?, finished = 1, budget_diagnostics = ?
                 WHERE client_id = ? AND task_id = ? AND result IS NULL
             """, (json.dumps(result, ensure_ascii=False), json.dumps(diagnostics, ensure_ascii=False), *identity))
+            if saved.rowcount:
+                portal_metrics.completed(result, "reusedFromTaskId" in diagnostics)
             if saved.rowcount and cache_key is not None:
                 self.budget_cache.remember_result(identity[0], cache_key, identity[1])
 
@@ -368,12 +403,14 @@ class TaskStore:
         request = RecommendationsRequest.model_validate(body)
         destination = self.destination_for(request)
         excluded, shown_names = set(request.excludedObjectIds or ()), []
-        if self.configured and destination:
+        if destination:
             excluded, shown_names = self.attraction_exclusions(identity[0], destination, excluded)
         fingerprint = attraction_fingerprint(request, destination, excluded, shown_names,
                                              deepseek=self.configured, geoapify=bool(self.geoapify_key))
         client_id, task_id = identity
         async with self.attraction_cache.lock(client_id, fingerprint):
+            if self.load(*identity)[2] is not None:
+                return
             cached = self.attraction_cache.get(client_id, fingerprint)
             if cached:
                 source_task_id, result = cached
@@ -381,6 +418,7 @@ class TaskStore:
                 with self.connection.transaction():
                     saved = self.save_result(identity, result)
                     if saved:
+                        portal_metrics.completed(result, True)
                         self.preferences.reuse(client_id, source_task_id, task_id)
                 if saved:
                     logger.info("Attraction cache hit task_id=%r source_task_id=%r", task_id, source_task_id)
@@ -388,14 +426,28 @@ class TaskStore:
 
             result, cacheable = await self.search_attractions(identity, body, request, destination, excluded, shown_names)
             with self.connection.transaction():
-                stored = (self.save_result(identity, result) and cacheable
-                          and self.attraction_cache.remember(client_id, fingerprint, task_id))
+                saved = self.save_result(identity, result)
+                if saved:
+                    portal_metrics.completed(result)
+                stored = (saved and cacheable
+                          and self.attraction_cache.remember(client_id, fingerprint, task_id,
+                                                             empty=not result["results"]["attractions"]["items"]))
             if stored:
                 logger.info("Attraction cache stored task_id=%r", task_id)
 
     async def search_attractions(self, identity, body, request, destination, excluded, shown_names):
         cacheable = False
         try:
+            if destination is None:
+                self.preferences.finish_task(*identity, "failed", 0, "destination")
+                batch = {"status": "failed", "items": [], "hasMore": None,
+                         "error": {"code": "ATTRACTION_DESTINATION", "message": "Координаты направления не найдены."}}
+                return {"taskId": identity[1], "event": "recommendations.finished", "results": {"attractions": batch}}, False
+            if any(len(text or "") > INPUT_LIMIT for text in (request.trip.preferences, request.refinement)):
+                self.preferences.finish_task(*identity, "failed", 0, "input_too_long")
+                batch = {"status": "failed", "items": [], "hasMore": None,
+                         "error": {"code": "ATTRACTION_PREFERENCES", "message": "Текст пожеланий или уточнений слишком длинный."}}
+                return {"taskId": identity[1], "event": "recommendations.finished", "results": {"attractions": batch}}, False
             await self.analyze_preferences(identity, body, timeout=10)
             refined = request.refinement is not None
             conditions = self.preferences.conditions(*identity, category="attractions", refined=refined)
@@ -404,22 +456,77 @@ class TaskStore:
                 conditions = self.preferences.conditions(*identity, category="attractions", refined=False)
             conditions = [condition for condition in conditions or ()
                           if condition["role"] != "note" and not condition["ambiguous"]]
+            banned_categories = excluded_place_categories(conditions)
             items, exhausted, error = [], False, None
             web_failed = False
-            if self.configured and destination:
-                items, web_failed = await discover_web(self.provider, destination, request, conditions, excluded, shown_names)
-            if len(items) < request.count and (self.geoapify_key or not self.configured or not destination):
-                fallback, exhausted, error = await discover(self.external, self.geoapify_key, destination, request)
-                if destination:
-                    seen = {place_key(destination, item["name"]) for item in items} | set(request.excludedObjectIds or ())
-                    fallback = [item for item in fallback if place_key(destination, item["name"]) not in seen]
+            blocked = set()
+            if self.configured:
+                fallback_task = None
+
+                def fallback_ready(blocked):
+                    if conditions or fallback_task is None or not fallback_task.done() or fallback_task.cancelled() or fallback_task.exception() is not None:
+                        return False
+                    return sum(place_key(destination, item["name"]) not in blocked
+                               and (request.maxTotalRub is None or item["price"] is not None)
+                               for item in fallback_task.result()[0]) >= request.count
+
+                web = discover_web(self.provider, destination, request, conditions, excluded, shown_names,
+                                   Exchange(self.exchange_rates, self.global_exchange_rates), fallback_ready)
+                if self.geoapify_key:
+                    web_task = asyncio.create_task(web)
+                    try:
+                        # Start the cheap map fallback while a slower web search is still in flight.
+                        done, _ = await asyncio.wait((web_task,), timeout=0.25)
+                        if done and sum(item["category"] not in banned_categories and (
+                            bool(conditions) or request.maxTotalRub is None or item["price"] is not None
+                        ) for item in web_task.result()[0]) >= request.count:
+                            items, web_failed, blocked = web_task.result()
+                            fallback, fallback_error = [], None
+                        else:
+                            fallback_task = asyncio.create_task(discover(self.external, self.geoapify_key, destination, request, excluded, banned_categories))
+                            (items, web_failed, blocked), (fallback, exhausted, fallback_error) = await asyncio.gather(web_task, fallback_task)
+                    finally:
+                        active = [task for task in (web_task, fallback_task) if task is not None]
+                        for task in active:
+                            if not task.done():
+                                task.cancel()
+                        await asyncio.gather(*active, return_exceptions=True)
+                else:
+                    items, web_failed, blocked = await web
+                    fallback, fallback_error = [], None
+            else:
+                fallback, exhausted, fallback_error = await discover(self.external, self.geoapify_key, destination, request, excluded, banned_categories)
+            items = [item for item in items if item["category"] not in banned_categories]
+            web_items = {place_key(destination, item["name"]): item for item in items}
+            for item in fallback:
+                existing = web_items.get(place_key(destination, item["name"]))
+                if existing:
+                    a, b = existing.get("coordinates"), item.get("coordinates")
+                    if a and b and proximity(a["latitude"], a["longitude"], b["latitude"], b["longitude"]) > 0.3:
+                        continue
+                    for field in ("address", "coordinates", "imageUrl", "price"):
+                        if existing.get(field) is None and item.get(field) is not None:
+                            existing[field] = item[field]
+            seen = set(web_items) | excluded | blocked
+            fallback = [item for item in fallback if place_key(destination, item["name"]) not in seen]
+            if not conditions and request.maxTotalRub is not None:
+                # With a stated ceiling, confirmed affordable places take precedence. Keep unpriced
+                # places as a fallback whenever the verified priced pool cannot fill the package.
+                items = sorted([*items, *fallback], key=lambda item: item["price"] is None)
+                if len(items) < request.count:
+                    error = fallback_error
+            elif len(items) < request.count:
                 items.extend(await rank_places(self.provider, fallback, conditions))
+                error = fallback_error
             if self.configured:
                 # The web has no enumerable last page, even when the map fallback is exhausted.
                 exhausted = False
             if web_failed and not items and error is None:
                 error = {"code": "ATTRACTION_WEB_UNAVAILABLE", "message": "DeepSeek не завершил поиск мест. Попробуйте ещё раз."}
-            cacheable = bool(items and error is None and not web_failed and preferences_ready)
+            if items:
+                items = await page_images(self.external, items, destination, request.count)
+            cacheable = error is None and not web_failed and preferences_ready and (
+                bool(items) or exhausted or (self.configured and fallback_error is None and request.maxTotalRub == 0))
         except Exception:
             logger.exception("Attraction search failed internally")
             items, exhausted = [], False
@@ -492,53 +599,74 @@ class TaskStore:
         destination = self.destination_for(request)
         try:
             try:
-                async with asyncio.timeout(started + JOB_SECONDS - time.time()) as deadline:
-                    conditions = []
-                    if request.trip.startDate != request.trip.endDate:
+                remaining = started + JOB_SECONDS - time.time()
+                finish = time.monotonic() + remaining
+                async with asyncio.timeout(remaining - (7 if self.hotel_enrichment else 0)):
+                    trip = request.trip
+                    nights = (trip.endDate - trip.startDate).days
+                    ceiling = min(trip.budgetRub, request.maxTotalRub) if request.maxTotalRub is not None else trip.budgetRub
+                    if destination is None:
+                        raise SearchInterrupted("destination")
+                    if not nights or request.maxTotalRub == 0:
+                        exhausted = True
+                        self.preferences.finish_task(*identity, "empty", 0, None)
+                    elif ceiling < MIN_ROOM_NIGHT_RUB * trip.travelers * nights:
+                        raise SearchInterrupted("budget_too_low")
+                    elif any(len(text or "") > INPUT_LIMIT for text in (trip.preferences, request.refinement)):
+                        raise SearchInterrupted("preferences")
+                    else:
                         await self.preferences.run(*identity, body)
                         conditions = self.preferences.conditions(*identity, category="hotels",
                                                                  refined=request.refinement is not None)
                         if conditions is None:
                             raise SearchInterrupted("preferences")
-                    else:
-                        self.preferences.finish_task(*identity, "empty", 0, None)
-                    if destination is None:
-                        raise SearchInterrupted("destination")
-                    tools = HotelTools(self.connection, self.provider, self.external, identity, lease, deadline.when(), self.hotel_profile)
-                    search = HotelSearch(self.hotels, tools, self.configured, destination, request, conditions, self.geoapify_key)
-                    error, exhausted = await search.run()
+                        tools = HotelTools(self.connection, self.provider, self.external, identity, lease, finish, self.hotel_profile)
+                        search = HotelSearch(self.hotels, tools, self.configured, destination, request, conditions, self.geoapify_key)
+                        search.enrichment = self.hotel_enrichment
+                        error, exhausted = await search.run()
             except TimeoutError:
                 error = "timeout"
                 if search:
-                    search.record_stop(BudgetStop(search.tools.stage, "time", JOB_SECONDS * 1000, JOB_SECONDS * 1000, 0))
-                self.preferences.finish_task(*identity, "failed", 0, error)
+                    search_limit = (JOB_SECONDS - (7 if self.hotel_enrichment else 0)) * 1000
+                    search.record_stop(BudgetStop(search.tools.stage, "time", search_limit, search_limit, 0))
+                else:
+                    self.preferences.finish_task(*identity, "failed", 0, error)
             except SearchInterrupted as failure:
                 error = failure.code
                 if search:
                     search.record_stop(failure)
+                else:
+                    self.preferences.finish_task(*identity, "failed", 0, error)
             except Exception:
                 logger.exception("Hotel search failed internally")
                 error = "internal"
                 self.preferences.finish_task(*identity, "failed", 0, error)
-            if search and search.matches and self.hotel_enrichment:
-                remaining = min(18, search.tools.deadline - time.monotonic())
+            if search and search.matches and self.hotel_enrichment and not search.reused_task:
+                remaining = min(7, search.tools.deadline - time.monotonic())
                 if remaining > 0:
                     try:
                         async with asyncio.timeout(remaining):
                             await HotelEnrichment(search).run()
                     except (TimeoutError, SearchInterrupted):
                         pass
+                    except Exception:
+                        logger.exception("Optional hotel enrichment failed for %r", identity[1])
             result = result_for(identity[1], request.count, search.matches if search else [], error, exhausted,
                                 search.stop_message(error) if search else None)
             diagnostics = search.diagnostics(error) if search else {"error": error, "hotels": [], "catalogLookups": 0,
-                                                                     "catalogMatches": 0}
+                                                                     "catalogMatches": 0, "priced": 0}
             diagnostics["elapsedMs"] = max(0, round((time.time() - started) * 1000))
+            if search and search.reused_task:
+                diagnostics["reusedFromTaskId"] = search.reused_task
             with self.connection.transaction():
                 saved = self.connection.execute("""
                     UPDATE tasks SET result = ?, finished = 1, hotel_lease = NULL, hotel_expires_at = NULL
                     WHERE client_id = ? AND task_id = ? AND hotel_lease = ? AND hotel_expires_at > ? AND result IS NULL
                 """, (json.dumps(result, ensure_ascii=False), *identity, lease, int(time.time())))
                 if saved.rowcount:
+                    portal_metrics.completed(result, "reusedFromTaskId" in diagnostics)
+                    if search:
+                        search.remember_batch(error, exhausted)
                     self.connection.execute("""
                         INSERT INTO hotel_diagnostics (client_id, task_id, initial_catalog, outcome) VALUES (?, ?, '{}', ?)
                         ON CONFLICT(client_id, task_id) DO UPDATE SET outcome = excluded.outcome
