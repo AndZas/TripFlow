@@ -14,18 +14,16 @@ export function tripCity(destinationId: string, destinations: Destination[], sav
     (destinationId === 'ru-moscow' ? 'Москва' : destinationId)
 }
 
-export function TripCard({ card, destinations, title, label, alternateArt = false, hotel, plan, children }: {
+export function TripCard({ card, destinations, title, label, hotel, plan, children }: {
   card: Card
   destinations: Destination[]
   title?: string
   label?: string
-  alternateArt?: boolean
   hotel?: ReactNode
   plan?: ReactNode
   children?: ReactNode
 }) {
   const { trip } = card
-  const isMoscow = trip.destinationId === 'ru-moscow'
   const tripName = title ?? tripCity(trip.destinationId, destinations, card.destination)
   const heading = <h3>{tripName}</h3>
   const start = new Date(trip.startDate)
@@ -34,8 +32,7 @@ export function TripCard({ card, destinations, title, label, alternateArt = fals
   const nightUnit = nightUnits[nightPlural.select(nights)] ?? 'ночей'
 
   return <li className="panel trip-card" id={'trip-card-' + card.id} tabIndex={-1}>
-    <div className={`trip-card-art${isMoscow ? ' trip-card-art-moscow' : ''}${alternateArt ? ' trip-card-art-alternate' : ''}`}
-      aria-hidden="true" />
+    <div className="trip-card-art" aria-hidden="true" />
     <div className={label ? 'trip-card-heading has-label' : 'trip-card-heading'}>
       {label ? <p className="trip-label">{label}</p> : heading}
       <span className="trip-card-status" aria-live="polite">

@@ -1,11 +1,13 @@
 import type { FormEvent } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
 import type { Attraction, CandidateView, Hotel, RecommendationQueue } from '../model/types'
-import { HotelDetails, HotelPrice, MapLink } from './PlanSummary'
+import { HotelDetails, HotelPrice, HotelSourceLink, MapLink } from './PlanSummary'
 import { rubles } from './TripCard'
 
-function QueueStatus<T>({ queue, emptyText }: { queue: RecommendationQueue<T>; emptyText: string }) {
-  if (queue.status === 'pending') return <p className="planner-callout" role="status">Ищем варианты…</p>
+function QueueStatus<T>({ queue, starting, pendingText, emptyText }: {
+  queue: RecommendationQueue<T>; starting: boolean; pendingText: string; emptyText: string
+}) {
+  if (starting || queue.status === 'pending') return <p className="planner-callout" role="status">{pendingText}</p>
   if (queue.error) return <p role="alert">{queue.error.message}</p>
   if (queue.status === 'partial') return <p className="planner-callout">Поиск завершился частично. Найденные варианты сохранены.</p>
   if (queue.status === 'failed') return <p role="alert">Не удалось подобрать варианты.</p>
@@ -15,6 +17,10 @@ function QueueStatus<T>({ queue, emptyText }: { queue: RecommendationQueue<T>; e
 
 function canSearchAgain<T>(queue: RecommendationQueue<T>) {
   return queue.status !== 'pending' && queue.hasMore !== false
+}
+
+export function canRefineSearch<T>({ status }: RecommendationQueue<T>) {
+  return status === 'succeeded' || status === 'partial' || status === 'failed'
 }
 
 function searchLabel(status: RecommendationQueue<unknown>['status'], next: string) {
@@ -67,6 +73,7 @@ export function HotelChoices({ queue, selectedId, position, busy, selectionBlock
   const index = Math.max(0, Math.min(position, queue.items.length - 1))
   const item = queue.items[index]
   const hasNext = index < queue.items.length - 1
+  const canRequestMore = !busy && canSearchAgain(queue)
 
   return <>
     {item && <article className="planner-hotel" key={item.id}>
@@ -78,6 +85,7 @@ export function HotelChoices({ queue, selectedId, position, busy, selectionBlock
         </div>
         {item.candidate.recommendationReason && <p>{item.candidate.recommendationReason}</p>}
         <HotelPrice price={item.candidate.price} />
+        <HotelSourceLink hotel={item.candidate} />
         <div className="planner-hotel-actions">
           <button type="button" disabled={busy || selectionBlocked || selectedId === item.id} onClick={() => onSelect(item.id)}>
             {selectedId === item.id ? 'Отель выбран' : 'Выбрать отель'}
@@ -86,18 +94,19 @@ export function HotelChoices({ queue, selectedId, position, busy, selectionBlock
         </div>
       </div>
     </article>}
-    <QueueStatus queue={queue} emptyText="Подходящих отелей пока нет. Попробуйте уточнить поиск." />
-    <div className="planner-queue">
+    <QueueStatus queue={queue} starting={busy && queue.status === 'not_started'}
+      pendingText="Ищем отели…" emptyText="Подходящих отелей пока нет. Попробуйте уточнить поиск." />
+    {(item || canRequestMore) && <div className="planner-queue">
       {item && <p className="planner-muted" aria-live="polite">Вариант {index + 1} из {queue.items.length}</p>}
       <div className="trip-actions">
         {item && <button type="button" className="secondary" disabled={busy || index === 0} onClick={() => onMove(index - 1)}>Предыдущий</button>}
         {hasNext && <button type="button" className="secondary" disabled={busy} onClick={() => onMove(index + 1)}>Следующий</button>}
-        {canSearchAgain(queue) && <button type="button" className="secondary" disabled={busy}
+        {canRequestMore && <button type="button" className="secondary"
           onClick={() => { onMove(queue.items.length); onMore() }}>
           {searchLabel(queue.status, 'Показать ещё отель')}
         </button>}
       </div>
-    </div>
+    </div>}
   </>
 }
 
@@ -136,9 +145,10 @@ export function PlaceChoices({ queue, selectedIds, busy, selectionBlocked, onTog
         </li>
       })}
     </ul>}
-    <QueueStatus queue={queue} emptyText="Подходящих мест пока нет. Можно продолжить без посещений." />
-    {canSearchAgain(queue) &&
-      <button type="button" className="secondary planner-more-places" disabled={busy} onClick={onMore}>
+    <QueueStatus queue={queue} starting={busy && queue.status === 'not_started'}
+      pendingText="Ищем места…" emptyText="Подходящих мест пока нет. Можно продолжить без посещений." />
+    {!busy && canSearchAgain(queue) &&
+      <button type="button" className="secondary planner-more-places" onClick={onMore}>
         {searchLabel(queue.status, 'Показать ещё места')}
       </button>}
   </>

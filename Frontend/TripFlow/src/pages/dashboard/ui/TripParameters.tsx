@@ -74,16 +74,18 @@ export function TripParameters({ fields, destinations, savedDestination, onChang
         aria-describedby="trip-budget-hint" />
       <small id="trip-budget-hint">На всю поездку, без дороги до города.</small>
     </label>
-    <label className="trip-editor-checkbox trip-editor-wide">
-      <input type="checkbox" checked={fields.withChildren}
-        onChange={event => onChange({ ...fields, withChildren: event.currentTarget.checked })} />
-      С нами дети
-    </label>
-    {fields.withChildren && <label>Количество детей
-      <input type="number" {...bind('childrenCount')} min={1} max={Number(fields.travelers) || 1}
-        aria-describedby="trip-children-hint" required />
-      <small id="trip-children-hint">Дети входят в общее число путешественников.</small>
-    </label>}
+    <div className="trip-editor-children trip-editor-wide">
+      <label className="trip-editor-checkbox">
+        <input type="checkbox" checked={fields.withChildren}
+          onChange={event => onChange({ ...fields, withChildren: event.currentTarget.checked })} />
+        С нами дети
+      </label>
+      {fields.withChildren && <label>Количество детей
+        <input type="number" {...bind('childrenCount')} min={1} max={Number(fields.travelers) || 1}
+          aria-describedby="trip-children-hint" required />
+        <small id="trip-children-hint">Дети входят в общее число путешественников.</small>
+      </label>}
+    </div>
     <label className="trip-editor-wide"><span>Пожелания <small>(необязательно)</small></span>
       <textarea {...bind('preferences')} rows={3} maxLength={preferencesLimit}
         ref={element => { element?.setCustomValidity(preferencesError) }}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError, errorMessage, isMockApi } from '../../../shared/api/client'
 import { generateRecommendations, getCard, requestBudget, selectAttractions, selectHotel } from '../api/dashboard'
 import type { Budget, Candidate, Card, GenerationInput, RecommendationList, RecommendationTarget } from '../model/types'
+import { canRefineSearch } from './PlannerChoices'
 import { rubles } from './TripCard'
 
 type PlanningProps = {
@@ -100,7 +101,7 @@ export function TripPlanning(props: PlanningProps) {
     </div>
     {needsReview && <p className="notice">Параметры поездки изменились. Обновите или уберите отмеченные варианты.</p>}
     {canEdit && <>
-      {initialSearch && <button type="button" disabled={busy} onClick={() => search({ target: 'all' })}>
+      {initialSearch && !busy && <button type="button" onClick={() => search({ target: 'all' })}>
         Подобрать отели и места
       </button>}
       {(overnight || hotel) && <RecommendationGroup target="hotels" list={recommendations.hotels} busy={busy}
@@ -168,10 +169,8 @@ function RecommendationGroup({ target, list, busy, children, selectedPlaces = []
     if (started) setRefinement('')
   }
 
-  const button = list.status === 'not_started' ? (hotels ? 'Найти отели' : 'Найти места')
-    : list.status === 'pending' ? 'Ищем…'
-      : list.status === 'partial' || list.status === 'failed' ? 'Повторить поиск'
-        : list.hasMore === false ? 'Поиск с уточнением' : 'Найти ещё'
+  const button = list.status === 'partial' || list.status === 'failed' ? 'Повторить поиск'
+    : list.hasMore === false ? 'Поиск с уточнением' : 'Найти ещё'
 
   return <section className="recommendation-group" aria-label={hotels ? 'Поиск отелей' : 'Поиск мест'}>
     <h4>{hotels ? 'Варианты проживания' : 'Варианты посещения'}</h4>
@@ -183,7 +182,10 @@ function RecommendationGroup({ target, list, busy, children, selectedPlaces = []
       {list.items.length > 0 ? 'Больше вариантов по этим условиям нет.' : 'Подходящих вариантов нет.'}
     </p>}
     <ul className="trip-candidates">{children}</ul>
-    <form className="recommendation-form" onSubmit={submit}>
+    {list.status === 'not_started' && !busy && <button type="button" className="secondary" onClick={() => onSearch({ target })}>
+      {hotels ? 'Найти отели' : 'Найти места'}
+    </button>}
+    {canRefineSearch(list) && <form className="recommendation-form" onSubmit={submit}>
       <label>Уточнение
         <input maxLength={2000} value={refinement} onChange={event => setRefinement(event.target.value)} />
       </label>
@@ -196,8 +198,8 @@ function RecommendationGroup({ target, list, busy, children, selectedPlaces = []
           {selectedPlaces.map(item => <option key={item.id} value={item.id}>{item.candidate.name}</option>)}
         </select>
       </label>}
-      <button type="submit" className="secondary" disabled={busy || list.status === 'pending'}>{button}</button>
-    </form>
+      <button type="submit" className="secondary" disabled={busy}>{button}</button>
+    </form>}
   </section>
 }
 

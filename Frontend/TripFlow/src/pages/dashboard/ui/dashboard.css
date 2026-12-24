@@ -66,13 +66,9 @@
   border-radius: 1.1rem 1.1rem 0 0;
   background: #315541 url("../../../shared/assets/atlas.svg") right center / cover no-repeat;
 }
-.trip-card-art-moscow { background: #dbe3c8 url("../../../shared/assets/moscow.svg") center 55% / cover no-repeat; }
-.trip-card-art-alternate {
-  background-color: #e7dfc3;
-  background-blend-mode: multiply;
-  background-position: 70% 58%;
-  filter: sepia(.24);
-}
+.trip-card:nth-child(4n + 2) .trip-card-art { background-color: #536868; background-position: center 26%; }
+.trip-card:nth-child(4n + 3) .trip-card-art { background-color: #746545; background-position: center 72%; }
+.trip-card:nth-child(4n + 4) .trip-card-art { background-color: #526351; background-position: center 85%; }
 .trip-card-heading, .trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .trip-card-heading { justify-content: space-between; margin-top: .18rem; }
 .trip-card-heading.has-label h3 { flex-basis: 100%; }
@@ -196,8 +192,9 @@ button.delete-confirmation-submit:not(:disabled):hover { background: #832b22; }
 .city-picker-popup li:hover, .city-picker-popup li[aria-selected="true"] { background: var(--atlas-sage); }
 .city-picker-popup small, .city-search-status { color: var(--atlas-muted); font-size: .86rem; }
 .city-search-status { padding: .6rem .8rem; }
+.trip-editor-children { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .9rem; }
 .trip-editor-checkbox { display: flex; align-items: center; gap: .6rem; }
-.trip-editor-checkbox input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.trip-editor-checkbox input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
 @media (max-width: 43rem) {
   .trip-invite { grid-template-columns: auto minmax(0, 1fr); }
   .trip-invite > button, .invite-feedback:not([hidden]) { grid-column: 1 / -1; }

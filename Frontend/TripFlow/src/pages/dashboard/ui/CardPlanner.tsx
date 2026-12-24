@@ -6,7 +6,7 @@ import {
 } from '../api/dashboard'
 import { hasTripPlan, type Card, type Destination, type GenerationInput, type GenerationTarget, type PlannedCard } from '../model/types'
 import { BudgetStatus, PlanSummary, SelectedHotel } from './PlanSummary'
-import { HotelChoices, PlaceChoices, SearchRefinement } from './PlannerChoices'
+import { canRefineSearch, HotelChoices, PlaceChoices, SearchRefinement } from './PlannerChoices'
 import { rubles } from './TripCard'
 import { TripParameters, tripFields, tripInput } from './TripParameters'
 
@@ -289,8 +289,8 @@ export function CardPlanner({ dashboardId, boardName, initialCard, destinations,
               position={hotelPosition} onMove={setHotelPosition} busy={busy} selectionBlocked={recommendationsPending}
               onSelect={hotelId => change(id => selectHotel(dashboardId, id, hotelId))}
               onMore={() => plan({ target: 'hotels' })} />
-            <SearchRefinement forHotels busy={busy || planned.recommendations.hotels.status === 'pending'}
-              onSearch={(refinement, _, targetHotelTotalRub) => plan({ target: 'hotels', refinement, targetHotelTotalRub })} />
+            {canRefineSearch(planned.recommendations.hotels) && <SearchRefinement forHotels busy={busy}
+              onSearch={(refinement, _, targetHotelTotalRub) => plan({ target: 'hotels', refinement, targetHotelTotalRub })} />}
             {!selectedHotel && <p className="planner-muted">Без выбранного отеля смета будет неполной.</p>}
           </> : <p>Для поездки без ночёвки отель не нужен.</p>}
           {planned.selection.hotelId && <div>
@@ -319,9 +319,9 @@ export function CardPlanner({ dashboardId, boardName, initialCard, destinations,
             <PlaceChoices queue={planned.recommendations.attractions} selectedIds={planned.selection.attractionIds}
               busy={busy} selectionBlocked={hasOutdatedPlaces || recommendationsPending} onToggle={togglePlace}
               onMore={() => plan({ target: 'attractions' })} />
-            <SearchRefinement busy={busy || planned.recommendations.attractions.status === 'pending'}
+            {canRefineSearch(planned.recommendations.attractions) && <SearchRefinement busy={busy}
               selectedPlaces={selectedPlaces.filter(item => !item.needsReview)}
-              onSearch={(refinement, replaceAttractionId) => plan({ target: 'attractions', refinement, replaceAttractionId })} />
+              onSearch={(refinement, replaceAttractionId) => plan({ target: 'attractions', refinement, replaceAttractionId })} />}
           </>}
           <div className="planner-stage-actions">
             <button type="button" className="secondary" disabled={busy} onClick={() => goToStep(1)}>Назад к отелям</button>

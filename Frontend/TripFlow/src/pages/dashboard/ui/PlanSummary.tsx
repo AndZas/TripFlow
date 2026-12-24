@@ -53,6 +53,13 @@ export function MapLink({ coordinates }: { coordinates: Hotel['coordinates'] }) 
     target="_blank" rel="noreferrer">Открыть на карте</a>
 }
 
+export function HotelSourceLink({ hotel }: { hotel: Hotel }) {
+  if (!/^https:\/\//i.test(hotel.sourceUrl ?? '')) return null
+  return <a className="hotel-source-link" href={hotel.sourceUrl} target="_blank" rel="noreferrer">
+    Открыть страницу отеля
+  </a>
+}
+
 export function HotelDetails({ hotel, compact = false }: { hotel: Hotel; compact?: boolean }) {
   return <details className="hotel-details">
     <summary>{compact ? 'Подробнее об отеле' : 'Подробнее'}</summary>
@@ -82,6 +89,7 @@ export function SelectedHotel({ card }: { card: PlannedCard }) {
         <HotelPrice price={hotel.price} />
       </div>
       {needsReview && <p className="planner-callout">Проверьте отель для новых параметров поездки.</p>}
+      <HotelSourceLink hotel={hotel} />
       <HotelDetails hotel={hotel} compact />
     </div>
   </div>

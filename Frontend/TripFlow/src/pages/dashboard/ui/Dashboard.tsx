@@ -160,7 +160,7 @@ export function DemoDashboard() {
       const voted = Boolean(votes[card.id])
       return <TripCard key={card.id} card={{ ...card, voteCount: card.voteCount + Number(voted) }}
         destinations={destinations} title={details.title} label={`Вариант ${String(index + 1).padStart(2, '0')}`}
-        alternateArt={card.id === 'demo-weekend'} plan={<>
+        plan={<>
           <p><strong>Проживание:</strong> {details.hotel}</p>
           <p><strong>Места:</strong> {details.places.join(' · ')}</p>
           <dl className="trip-costs">{details.expenses.map(({ label, amount }) =>

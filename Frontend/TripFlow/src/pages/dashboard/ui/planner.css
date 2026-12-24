@@ -135,6 +135,7 @@ button.planner-step:not(:disabled):hover { background: var(--atlas-sage); color:
 }
 .planner-hotel-body h3 small { font: 650 .83rem "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
 .planner-hotel-actions { display: flex; align-items: start; gap: .55rem .75rem; flex-wrap: wrap; }
+.hotel-source-link { justify-self: start; font-size: .875rem; font-weight: 650; text-decoration: underline; }
 .hotel-details { min-width: 0; }
 .hotel-details summary {
   display: list-item;
@@ -151,7 +152,6 @@ button.planner-step:not(:disabled):hover { background: var(--atlas-sage); color:
 .hotel-price strong { color: var(--atlas-forest); font-size: 1.15rem; line-height: 1.22; }
 .hotel-price small { font-size: .75rem; }
 .planner-queue { display: flex; align-items: center; justify-content: space-between; gap: .55rem; flex-wrap: wrap; }
-.planner-queue:empty { display: none; }
 .planner-places { display: grid; gap: .55rem; list-style: none; padding: 0; margin: 0; }
 .planner-place { grid-template-columns: 3.65rem minmax(0, 1fr) auto; align-items: center; }
 .planner-place h3 { font-size: 1rem; }
