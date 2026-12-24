@@ -60,18 +60,6 @@ export function HotelSourceLink({ hotel }: { hotel: Hotel }) {
   </a>
 }
 
-export function HotelDetails({ hotel, compact = false }: { hotel: Hotel; compact?: boolean }) {
-  return <details className="hotel-details">
-    <summary>{compact ? 'Подробнее об отеле' : 'Подробнее'}</summary>
-    <div>
-      {hotel.description && <p>{hotel.description}</p>}
-      {hotel.tariff?.name && <p>Тариф · {hotel.tariff.name}</p>}
-      <MapLink coordinates={hotel.coordinates} />
-      {!hotel.description && !hotel.tariff?.name && !hotel.coordinates && <p>Дополнительные сведения пока недоступны.</p>}
-    </div>
-  </details>
-}
-
 export function SelectedHotel({ card }: { card: PlannedCard }) {
   const item = card.recommendations.hotels.items.find(item => item.id === card.selection.hotelId)
   if (!item) return null
@@ -90,7 +78,6 @@ export function SelectedHotel({ card }: { card: PlannedCard }) {
       </div>
       {needsReview && <p className="planner-callout">Проверьте отель для новых параметров поездки.</p>}
       <HotelSourceLink hotel={hotel} />
-      <HotelDetails hotel={hotel} compact />
     </div>
   </div>
 }

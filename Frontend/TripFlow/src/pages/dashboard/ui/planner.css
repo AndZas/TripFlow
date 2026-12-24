@@ -86,7 +86,18 @@ button.planner-step:not(:disabled):hover { background: var(--atlas-sage); color:
   border-radius: .65rem;
   background: #f0f2e8;
 }
-.planner-refinement summary { cursor: pointer; font-weight: 650; }
+.planner-refinement summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+}
+.planner-refinement summary::-webkit-details-marker { display: none; }
+.planner-refinement summary svg { flex: none; }
+.planner-refinement[open] summary svg { transform: rotate(180deg); }
 .planner-refinement form { padding-top: .65rem; }
 .planner-refinement button { justify-self: start; }
 .planner-budget { padding: 0; overflow: hidden; }
@@ -134,20 +145,7 @@ button.planner-step:not(:disabled):hover { background: var(--atlas-sage); color:
   letter-spacing: -.02em;
 }
 .planner-hotel-body h3 small { font: 650 .83rem "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
-.planner-hotel-actions { display: flex; align-items: start; gap: .55rem .75rem; flex-wrap: wrap; }
 .hotel-source-link { justify-self: start; font-size: .875rem; font-weight: 650; text-decoration: underline; }
-.hotel-details { min-width: 0; }
-.hotel-details summary {
-  display: list-item;
-  cursor: pointer;
-  color: var(--atlas-forest);
-  font-size: .875rem;
-  text-decoration: underline;
-  text-underline-offset: .18em;
-  width: fit-content;
-}
-.planner-hotel-actions .hotel-details summary { padding-top: .65rem; }
-.hotel-details div { display: grid; gap: .3rem; margin-top: .35rem; font-size: .875rem; }
 .hotel-price { display: grid; align-content: start; gap: .12rem; }
 .hotel-price strong { color: var(--atlas-forest); font-size: 1.15rem; line-height: 1.22; }
 .hotel-price small { font-size: .75rem; }

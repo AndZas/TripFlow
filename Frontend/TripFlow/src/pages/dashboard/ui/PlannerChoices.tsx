@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
 import type { Attraction, CandidateView, Hotel, RecommendationQueue } from '../model/types'
-import { HotelDetails, HotelPrice, HotelSourceLink, MapLink } from './PlanSummary'
+import { HotelPrice, HotelSourceLink, MapLink } from './PlanSummary'
 import { rubles } from './TripCard'
 
 function QueueStatus<T>({ queue, starting, pendingText, emptyText }: {
@@ -43,7 +43,7 @@ export function SearchRefinement({ busy, forHotels = false, selectedPlaces = [],
   }
 
   return <details className="planner-refinement">
-    <summary>Уточнить поиск</summary>
+    <summary><span>Уточнить поиск</span><Icon name="chevron" /></summary>
     <form onSubmit={submit}>
       <label>Уточнение<input name="refinement" maxLength={2000} disabled={busy} /></label>
       {forHotels && <label>Желаемая сумма за отель, ₽
@@ -86,12 +86,9 @@ export function HotelChoices({ queue, selectedId, position, busy, selectionBlock
         {item.candidate.recommendationReason && <p>{item.candidate.recommendationReason}</p>}
         <HotelPrice price={item.candidate.price} />
         <HotelSourceLink hotel={item.candidate} />
-        <div className="planner-hotel-actions">
-          <button type="button" disabled={busy || selectionBlocked || selectedId === item.id} onClick={() => onSelect(item.id)}>
-            {selectedId === item.id ? 'Отель выбран' : 'Выбрать отель'}
-          </button>
-          <HotelDetails hotel={item.candidate} />
-        </div>
+        <button type="button" disabled={busy || selectionBlocked || selectedId === item.id} onClick={() => onSelect(item.id)}>
+          {selectedId === item.id ? 'Отель выбран' : 'Выбрать отель'}
+        </button>
       </div>
     </article>}
     <QueueStatus queue={queue} starting={busy && queue.status === 'not_started'}

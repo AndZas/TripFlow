@@ -174,8 +174,15 @@ button.delete-confirmation-submit:not(:disabled):hover { background: #832b22; }
 .invite-feedback:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; grid-column: 2 / -1; }
 .invite-feedback label { flex: 1 1 14rem; }
 .invite-feedback p { flex-basis: 100%; }
-.trip-editor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .9rem; }
-.trip-editor-wide { grid-column: 1 / -1; }
+.trip-editor-fields { display: grid; gap: .9rem; container-type: inline-size; }
+.trip-editor-basics { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: .9rem; }
+@container (min-width: 21rem) {
+  .trip-editor-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trip-editor-checkbox { margin-top: 1.55rem; min-height: 2.65rem; }
+}
+@container (min-width: 28rem) {
+  .trip-editor-basics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .city-picker { position: relative; min-width: 0; }
 .city-picker-popup {
   position: absolute;
@@ -192,9 +199,9 @@ button.delete-confirmation-submit:not(:disabled):hover { background: #832b22; }
 .city-picker-popup li:hover, .city-picker-popup li[aria-selected="true"] { background: var(--atlas-sage); }
 .city-picker-popup small, .city-search-status { color: var(--atlas-muted); font-size: .86rem; }
 .city-search-status { padding: .6rem .8rem; }
-.trip-editor-children { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .9rem; }
 .trip-editor-checkbox { display: flex; align-items: center; gap: .6rem; }
 .trip-editor-checkbox input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
+.trip-editor-children-count input:disabled { background: #edf0e7; color: var(--atlas-muted); cursor: default; }
 @media (max-width: 43rem) {
   .trip-invite { grid-template-columns: auto minmax(0, 1fr); }
   .trip-invite > button, .invite-feedback:not([hidden]) { grid-column: 1 / -1; }

@@ -60,33 +60,33 @@ export function TripParameters({ fields, destinations, savedDestination, onChang
   return <div className="trip-editor-fields">
     <CityPicker destinationId={fields.destinationId} destinations={destinations} savedDestination={savedDestination}
       onChange={destinationId => onChange({ ...fields, destinationId })} />
-    <label>Начало поездки
-      <input type="date" {...bind('startDate')} min="0001-01-01" max="9999-12-31" required />
-    </label>
-    <label>Окончание поездки
-      <input type="date" {...bind('endDate')} min={fields.startDate || '0001-01-01'} max="9999-12-31" required />
-    </label>
-    <label>Путешественники
-      <input type="number" {...bind('travelers')} min={1} max={2147483647} required />
-    </label>
-    <label>Бюджет группы, ₽
-      <input type="number" {...bind('budgetRub')} min={1} max={Number.MAX_SAFE_INTEGER} required
-        aria-describedby="trip-budget-hint" />
-      <small id="trip-budget-hint">На всю поездку, без дороги до города.</small>
-    </label>
-    <div className="trip-editor-children trip-editor-wide">
+    <div className="trip-editor-basics">
+      <label>Начало поездки
+        <input type="date" {...bind('startDate')} min="0001-01-01" max="9999-12-31" required />
+      </label>
+      <label>Окончание поездки
+        <input type="date" {...bind('endDate')} min={fields.startDate || '0001-01-01'} max="9999-12-31" required />
+      </label>
+      <label>Путешественники
+        <input type="number" {...bind('travelers')} min={1} max={2147483647} required />
+      </label>
+      <label>Бюджет группы, ₽
+        <input type="number" {...bind('budgetRub')} min={1} max={Number.MAX_SAFE_INTEGER} required
+          aria-describedby="trip-budget-hint" />
+        <small id="trip-budget-hint">На всю поездку, без дороги до города.</small>
+      </label>
       <label className="trip-editor-checkbox">
         <input type="checkbox" checked={fields.withChildren}
           onChange={event => onChange({ ...fields, withChildren: event.currentTarget.checked })} />
         С нами дети
       </label>
-      {fields.withChildren && <label>Количество детей
+      <label className="trip-editor-children-count">Количество детей
         <input type="number" {...bind('childrenCount')} min={1} max={Number(fields.travelers) || 1}
-          aria-describedby="trip-children-hint" required />
+          aria-describedby="trip-children-hint" disabled={!fields.withChildren} required={fields.withChildren} />
         <small id="trip-children-hint">Дети входят в общее число путешественников.</small>
-      </label>}
+      </label>
     </div>
-    <label className="trip-editor-wide"><span>Пожелания <small>(необязательно)</small></span>
+    <label><span>Пожелания <small>(необязательно)</small></span>
       <textarea {...bind('preferences')} rows={3} maxLength={preferencesLimit}
         ref={element => { element?.setCustomValidity(preferencesError) }}
         placeholder="Например, отдельные номера и прогулки по городу" />
@@ -177,7 +177,7 @@ function CityPicker({ destinationId, destinations, savedDestination, onChange }:
     }
   }
 
-  return <div className="city-picker trip-editor-wide">
+  return <div className="city-picker">
     <label htmlFor={fieldId}>Город
       <input id={fieldId} type="text" role="combobox" autoComplete="off" required maxLength={120}
         aria-autocomplete="list" aria-expanded={expanded} aria-controls={expanded ? listId : undefined}
