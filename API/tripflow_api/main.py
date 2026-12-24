@@ -17,6 +17,8 @@ from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 
 from .database import Database
+from .portal_metrics import count_request
+from .hotel_evidence import country_names
 from .portal import (
     ASSETS, ASSET_ROOT, PORTAL_ASSETS_URL, Account, configure_portal, data as portal_data, router as portal_router, signed_in,
 )
@@ -66,6 +68,8 @@ async def lifespan(app: FastAPI):
         database = resources.enter_context(closing(Database(state_path)))
         provider = await resources.enter_async_context(httpx.AsyncClient(base_url="https://api.deepseek.com", headers=headers))
         external = await resources.enter_async_context(httpx.AsyncClient())
+        for client in (provider, external):
+            client.event_hooks["request"].append(count_request)
         app.state.external = external
         app.state.geoapify_key = os.environ.get("GEOAPIFY_API_KEY", "").strip()
         app.state.portal = configure_portal(database)
@@ -86,7 +90,7 @@ async def lifespan(app: FastAPI):
             await asyncio.gather(*recovery, return_exceptions=True)
 
 
-app = FastAPI(title="TripFlow API", version="1.2.0", lifespan=lifespan, description=(
+app = FastAPI(title="TripFlow API", version="1.3.0", lifespan=lifespan, description=(
     "Stage 2: hotel recommendations use verified web sources and return a group price in RUB "
     "for one separate room per traveler and all nights. Attractions use DeepSeek Search with a Geoapify fallback. "
     "Budget uses local reference rates and DeepSeek to estimate additional expenses. "
@@ -179,6 +183,15 @@ def accept_task(
     request: Request, response: Response, background: BackgroundTasks, operation: str, body: TaskRequest, client: str,
     *, prefix: str = "/v1",
 ) -> TaskAccepted:
+    destination = getattr(body.trip, "destination", None)
+    if destination is not None:
+        invalid = {}
+        if destination.countryCode not in country_names()[1]:
+            invalid["trip.destination.countryCode"] = ["Unknown country or territory"]
+        if len(destination.city) > 160:
+            invalid["trip.destination.city"] = ["City name is too long"]
+        if invalid:
+            raise ApiError(422, body.taskId, ErrorDetail(code="VALIDATION_ERROR", message="Invalid request", fields=invalid))
     if isinstance(body.trip, LegacyTrip) and body.trip.destinationId not in request.app.state.destination_ids:
         detail = ErrorDetail(
             code="VALIDATION_ERROR",

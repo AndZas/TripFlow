@@ -7,11 +7,12 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from anyio import to_thread
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from .database import Database
+from .portal_metrics import dashboard
 from .portal_store import (
     SESSION_SECONDS,
     PortalStore,
@@ -25,7 +26,7 @@ ASSETS = Path(__file__).with_name("portal_assets")
 ASSET_ROOT = "/portal/assets"
 asset_digest = hashlib.sha256()
 for asset in sorted(ASSETS.iterdir()):
-    if asset.suffix in (".css", ".js"):
+    if asset.suffix in (".css", ".js", ".svg"):
         asset_digest.update(asset.name.encode("utf-8") + b"\0" + asset.read_bytes())
 PORTAL_ASSETS_URL = f"{ASSET_ROOT}/{asset_digest.hexdigest()[:16]}"
 PORTAL_HTML = (ASSETS / "index.html").read_text(encoding="utf-8").replace(
@@ -223,6 +224,21 @@ async def revoke_key(
 ) -> dict:
     store.revoke_key(account["id"])
     return {"ok": True}
+
+
+@data.get("/metrics")
+async def metrics(request: Request, account: Annotated[Account, Depends(signed_in)],
+                  hours: int = 24, scope: Literal["mine", "all"] = "mine",
+                  kind: Literal["hotels", "attractions", "budget"] | None = None,
+                  reason: Literal["failed", "partial", "few", "sparse", "slow"] | None = None,
+                  city: Annotated[str | None, Query(max_length=256)] = None,
+                  offset: Annotated[int, Query(ge=0)] = 0) -> dict:
+    if hours not in (24, 168):
+        raise HTTPException(422, "Выберите 24 часа или 7 дней.")
+    if scope == "all" and account["role"] not in ("admin", "owner"):
+        raise HTTPException(403, "Общая статистика доступна администраторам.")
+    return dashboard(request.app.state.tasks.connection, account["id"] if scope == "mine" else None,
+                     hours, kind, reason, offset, city)
 
 
 @data.get("/activity")

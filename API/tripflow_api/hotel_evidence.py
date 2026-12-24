@@ -11,7 +11,7 @@ from babel import Locale
 from babel.numbers import get_currency_precision, list_currencies
 from pydantic import Field, StringConstraints, TypeAdapter, ValidationError
 
-from .hotel_tools import FX_URL, SearchInterrupted
+from .hotel_tools import FX_URL, GLOBAL_FX_URL, SearchInterrupted
 from .preference_model import StrictModel
 from .preferences import encode
 from .schemas import HttpsUrl
@@ -79,7 +79,11 @@ CURRENCY_SIGNS = {
     "BYN": r"\bбел(?:\.|\b)\s*руб(?:\.|л\w*)?|\bбелорусск\w*\s+рубл\w*",
     "RUB": r"₽|(?<!бел\. )(?<!бел )\bруб(?:\.|л\w*)?",
     "EUR": "€", "GBP": "£", "JPY": "円", "CNY": "元", "UAH": r"₴|грн\.?", "AED": r"د\.إ",
-    "USD": r"\bUS\s*\$", "CAD": r"\bCA\s*\$", "AUD": r"\bAU\s*\$",
+    "USD": r"\bUS\s*\$", "CAD": r"\b(?:CA|C)\s*\$", "AUD": r"\b(?:AU|A)\s*\$",
+    "SGD": r"\bS\s*\$", "HKD": r"\bHK\s*\$", "NZD": r"\bNZ\s*\$",
+    "TRY": "₺", "INR": "₹", "KRW": "₩", "THB": "฿", "VND": "₫", "PHP": "₱", "ILS": "₪",
+    "BRL": r"\bR\s*\$", "IDR": r"\bRp\.?(?=\s*\d)", "PLN": r"\bzł\b", "CZK": r"\bKč\b",
+    "MXN": r"\bMX\s*\$", "ARS": r"\b(?:AR|Arg)\s*\$", "CLP": r"\bCL\s*\$", "COP": r"\bCOL\s*\$",
 }
 CURRENCY_MARK = (r"(?<![A-Za-z])(?-i:" + "|".join(sorted(CURRENCY_CODES)) + r")(?![A-Za-z])|"
                  + "|".join(CURRENCY_SIGNS.values()) + r"|[$¥￥]|dirhams?")
@@ -180,6 +184,21 @@ def name_matches(name, text):
 
 PROPERTY_WORDS = re.compile(r"\b(?:отел(?:ь|я|ю|ем|е)|гостиниц[аыиеу]|hotel|hôtel)\b")
 CITY_VARIANTS = ({"казань", "казани", "kazan"}, {"київ", "киев", "києві", "киеве", "kyiv", "kiev"})
+CITY_TRANSLATIONS = {
+    "RU": (("Москва", "Moscow", "Москве", "Москвы"),
+           ("Санкт-Петербург", "Saint Petersburg", "St Petersburg", "СПб", "Санкт-Петербурге")),
+    "JP": (("Киото", "Kyoto", "京都", "京都市"), ("Токио", "Tokyo", "東京", "東京都")),
+    "FR": (("Париж", "Paris", "Париже"),),
+    "GB": (("Лондон", "London", "Лондоне"),),
+    "IT": (("Рим", "Rome", "Roma", "Риме"),),
+    "TR": (("Стамбул", "Istanbul", "İstanbul", "Стамбуле"),),
+    "AE": (("Дубай", "Dubai", "دبي"), ("Абу-Даби", "Abu Dhabi", "أبو ظبي")),
+    "US": (("Нью-Йорк", "New York", "New York City", "NYC"),),
+    "AR": (("Буэнос-Айрес", "Buenos Aires"),),
+    "MX": (("Мехико", "Mexico City", "Ciudad de México"),),
+    "BR": (("Сан-Паулу", "São Paulo", "Sao Paulo"),),
+    "TH": (("Бангкок", "Bangkok", "กรุงเทพมหานคร"),),
+}
 
 
 def hotel_name_matches(name, text):
@@ -191,7 +210,10 @@ def hotel_name_matches(name, text):
 
 def city_aliases(destination, aliases=()):
     selected = normalized(destination.city)
-    return (destination.city, *aliases, *(name for group in CITY_VARIANTS if selected in group for name in sorted(group)))
+    translated = [name for group in CITY_TRANSLATIONS.get(destination.countryCode, ())
+                  if selected in {normalized(name) for name in group} for name in group]
+    return tuple(dict.fromkeys((destination.city, *aliases, *translated,
+                                *(name for group in CITY_VARIANTS if selected in group for name in sorted(group)))))
 
 
 def source_url(raw):
@@ -307,7 +329,11 @@ def currency_pattern(currency, country):
         symbols["AED"] += r"|\bdirhams?\b"
     if country in ("JP", "CN"):
         symbols["JPY" if country == "JP" else "CNY"] += "|[¥￥]"
-    dollar = {"US": "USD", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "SG": "SGD"}.get(country)
+    krone = {"DK": "DKK", "NO": "NOK", "SE": "SEK", "IS": "ISK"}.get(country)
+    if krone:
+        symbols[krone] = r"\bkr\.?\b"
+    dollar = {"US": "USD", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "SG": "SGD", "HK": "HKD",
+              "MX": "MXN", "AR": "ARS", "CL": "CLP", "CO": "COP", "UY": "UYU", "EC": "USD", "PA": "USD"}.get(country)
     if dollar:
         symbols[dollar] = "|".join(filter(None, (symbols.get(dollar), r"(?<![\w$])\$")))
     code = rf"(?<![A-Za-z])(?-i:{currency})(?![A-Za-z])"
@@ -338,7 +364,7 @@ def source_decimal(literal, currency):
 
 def written_currencies(text, country):
     tokens = set(re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", text)) & CURRENCY_CODES
-    for currency in {*CURRENCY_SIGNS, "NZD", "SGD"}:
+    for currency in {*CURRENCY_SIGNS, "NZD", "SGD", "DKK", "NOK", "SEK", "ISK"}:
         if re.search(currency_pattern(currency, country), text, re.I):
             tokens.add(currency)
     if "BYN" in tokens and not re.search(r"₽|\bRUB\b", text):
@@ -395,6 +421,8 @@ def country_names():
                 codes.add(code)
                 if len(normalized(label)) > 2:
                     names.setdefault(normalized(label), code)
+    names.update({"turkey": "TR", "turkiye": "TR", "united states of america": "US",
+                  "czech republic": "CZ", "south korea": "KR"})
     return names, codes
 
 
@@ -409,7 +437,8 @@ US_REGIONS = frozenset(("texas", "florida", "illinois", "missouri", "massachuset
                         "техас", "флорида", "иллинойс", "миссури", "массачусетс"))
 
 
-def location_issue(city_evidence, address, coordinates, destination, aliases=(), *, same_country_ambiguity=False):
+def location_issue(city_evidence, address, coordinates, destination, aliases=(), *, same_country_ambiguity=False,
+                   require_branch_address=True):
     city_names = city_aliases(destination, aliases)
     if not any(name_matches(name, city_evidence) for name in city_names):
         return "city_mismatch"
@@ -447,7 +476,7 @@ def location_issue(city_evidence, address, coordinates, destination, aliases=(),
             return "location_mismatch"
         return None
     # For two known locations with the same name inside a country, country alone is insufficient.
-    if same_country_ambiguity or (normalized(destination.city) in AMBIGUOUS and not (found and branch_address)):
+    if same_country_ambiguity or (normalized(destination.city) in AMBIGUOUS and not (found and (branch_address or not require_branch_address))):
         return "location_unconfirmed"
     return None
 
@@ -606,6 +635,8 @@ ROOM_COUNT = re.compile(
     r"(?<!\d)(\d+|two|three|два|две|двух|три|тр[её]х)\s*(?:(?:отдельн\w+|одноместн\w+|separate|single(?:[- ]occupancy)?)\s+){0,2}(?:номер\w*|rooms?\b|室)", re.I)
 PRIVATE_GROUP = re.compile(r"single(?:[- ]occupancy)? rooms|одноместн\w+\s+номер|отдельн\w+\s+номер", re.I)
 INSTALLMENT = re.compile(r"installments?|payments? of|per payment|рассроч|плат[её]ж\w*|опла\w+ частями", re.I)
+DISCOUNT_VALUE = re.compile(r"\b(?:up to|save|saving|discount|coupon|cashback|off)\b|скидк|экономи[яьи]|"
+                            r"купон|кешб[эе]к|réduction|rabatt|descuento|割引|クーポン|優惠|优惠", re.I)
 
 
 def room_counts(quote):
@@ -614,7 +645,10 @@ def room_counts(quote):
 
 
 def unit_problem(basis, rooms, quote, price_line, *, private=False, overnight=False):
-    if PACKAGE.search(quote) or INSTALLMENT.search(quote) or SHARED_BED.search(quote):
+    discount_line = DISCOUNT_VALUE.search(price_line) or any(
+        DISCOUNT_VALUE.search(line) and contains(price_line, line) for line in quote.splitlines()
+    )
+    if PACKAGE.search(quote) or INSTALLMENT.search(quote) or SHARED_BED.search(quote) or discount_line:
         return "unverified_unit"
     counts = room_counts(quote)
     group = basis in ("group_night", "group_stay")
@@ -893,6 +927,14 @@ def candidate_fields(row, sources, rejected):
     def field(model, item, name):
         if item is None:
             return None
+        if model is Rate and isinstance(item, dict) and isinstance(item.get("currency"), str) and item["currency"] in CURRENCY_CODES:
+            # Normalize only the written amount. The full source quote and unit are checked below.
+            item = dict(item)
+            for key in ("amount", "upper"):
+                value = item.get(key)
+                if isinstance(value, str) and not re.fullmatch(r"\d{1,12}(\.\d{1,4})?", value):
+                    if (amount := source_decimal(value.strip(), item["currency"])) is not None:
+                        item[key] = format(amount, "f")
         try:
             return model.model_validate(item)
         except ValidationError:
@@ -943,6 +985,15 @@ def explicit_nightly_rates(source, page, country):
             yield rate, offer, context
 
 
+def heading_stars(name, heading):
+    # Only a classification directly after this hotel's full name. Exclude
+    # decimal review scores, markdown emphasis and citywide star filters.
+    pattern = (r"(?<!\w)" + re.escape(name) + r"[\s,«»\-]+([1-5])\s*"
+               r"(?:\*(?![\w*])|★(?!★)|-?stars?\b|-?зв[её]зд(?:ы|а)?\b)")
+    ratings = set(re.findall(pattern, heading, re.I))
+    return int(ratings.pop()) if len(ratings) == 1 else None
+
+
 def checked_candidate(row, sources, destination, conditions, *, aliases=(), rejected=None, same_country_ambiguity=False,
                       region_matches=None, region_rejected=None, known_property=None, same_address=None):
     data = candidate_fields(row, sources, rejected)
@@ -965,7 +1016,8 @@ def checked_candidate(row, sources, destination, conditions, *, aliases=(), reje
     address = verified(data.address, sources, data.name)
     own_city = {"sourceUrl": identity["sourceUrl"], "quote": heading}
     raw_city = verified(data.city, sources, data.name)
-    known = known_property(data.name, identity["sourceUrl"]) if known_property else None
+    primary_address = address["quote"] if address and data.address.source == data.identity.source else None
+    known = known_property(data.name, identity["sourceUrl"], primary_address) if known_property else None
 
     def in_city(text):
         return any(name_matches(name, text) for name in cities)
@@ -1039,6 +1091,8 @@ def checked_candidate(row, sources, destination, conditions, *, aliases=(), reje
             star_rating = int(star_match[1])
         elif re.search(r"без зв[её]зд|unrated|no star rating", stars["quote"], re.I):
             star_rating = 0
+    if star_rating is None:
+        star_rating = heading_stars(data.name, heading)
     coordinate_proof = property_evidence(data.coordinates)
     coordinates = None
     if coordinate_proof:
@@ -1222,9 +1276,13 @@ def condition_key(condition):
 
 
 class Exchange:
-    def __init__(self, fetch_rates):
+    def __init__(self, fetch_rates, fetch_global_rates=None):
         self.fetch_rates = fetch_rates
+        self.fetch_global_rates = fetch_global_rates
         self.document = None
+        self.global_document = None
+        self.attempted = False
+        self.global_attempted = False
         self.error = None
 
     def reason(self, currency):
@@ -1232,7 +1290,8 @@ class Exchange:
             return "unknown_currency"
         if self.error:
             return "fx_unavailable"
-        if self.document and currency not in self.document.get("rates", {}):
+        if ((self.document and currency not in (self.document.get("rates") or {}))
+                or (self.global_document and currency not in (self.global_document.get("rates") or {}))):
             return "fx_currency_missing"
         return "fx_invalid_rate"
 
@@ -1241,11 +1300,35 @@ class Exchange:
             return None
         if currency == "RUB":
             return {"currency": currency, "nominal": 1, "valueRub": "1", "date": None, "sourceUrl": None}
-        if self.document is None and self.error is None and refresh:
+        if not self.attempted and refresh:
+            self.attempted = True
             try:
                 self.document = await self.fetch_rates()
             except SearchInterrupted as error:
                 self.error = error
+        if primary := self.primary_quote(currency):
+            return primary
+        if self.fetch_global_rates is not None and not self.global_attempted and refresh:
+            self.global_attempted = True
+            try:
+                self.global_document = await self.fetch_global_rates()
+            except SearchInterrupted:
+                pass
+        if self.global_document:
+            rate = self.global_document.get("rates", {}).get(currency)
+            if isinstance(rate, dict):
+                try:
+                    value = Decimal(rate["valueRub"])
+                    observed = date.fromisoformat(rate["date"]).isoformat()
+                    if value.is_finite() and value > 0:
+                        self.error = None
+                        return {"currency": currency, "nominal": 1, "valueRub": str(value), "date": observed,
+                                "sourceUrl": f"{GLOBAL_FX_URL}?base=RUB&quotes={currency}&date={observed}"}
+                except (KeyError, TypeError, ValueError, InvalidOperation):
+                    pass
+        return None
+
+    def primary_quote(self, currency):
         if not self.document:
             return None
         try:

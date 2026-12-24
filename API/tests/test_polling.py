@@ -62,8 +62,70 @@ class PollingTest(unittest.TestCase):
         prefix = script[1]
         self.assertIn(f'href="{prefix}/portal.css"', page.text)
         self.assertIn('<a href="/portal">Обновить страницу</a>', page.text)
-        for asset in ("portal.css", "portal-boot.js", "portal.js", "card-builder.js", "preference-view.js"):
+        for asset in ("portal.css", "portal-boot.js", "portal.js", "brand.svg", "metrics.js", "card-builder.js", "preference-view.js"):
             self.assertEqual(self.client.get(f"{prefix}/{asset}").status_code, 200)
+
+    def test_metrics_scopes_and_usage(self):
+        url = "/portal/data/metrics"
+        self.assertEqual(self.client.get(url).status_code, 401)
+        user, route = self.make_user()
+        self.assertEqual(self.post(route, {"action": "approve"}).status_code, 200)
+        body = budget_examples["budget"]["value"]
+        for task_id in ("owner1", "owner2", "owner2"):
+            response = self.post("builder/budget", dict(body, taskId=task_id))
+            self.assertEqual(response.status_code, 202)
+        stats = self.client.get(url).json()
+        self.assertEqual(stats["summary"]["tasks"], 2)
+        self.assertEqual(stats["summary"]["cached"], 1)
+        self.assertEqual(stats["summary"]["measured"], 2)
+        self.assertGreater(stats["summary"]["model"], 0)
+        self.assertEqual(stats["summary"]["tokens"], 200 * stats["summary"]["model"])
+        self.assertEqual(sum(row[1] for row in stats["history"]), 3)
+        self.assertEqual(self.login(user).status_code, 200)
+        self.assertEqual(self.client.get(url + "?scope=all").status_code, 403)
+        self.assertEqual(self.client.get(url + "?hours=1000").status_code, 422)
+        self.assertEqual(self.client.get(url + "?client_id=owner").json()["summary"]["tasks"], 0)
+        hotel = dict(recommendation_examples["hotels"]["value"], maxTotalRub=1, refinement="private text")
+        response = self.post("builder/recommendations", hotel)
+        self.assertEqual(response.status_code, 202)
+        personal = self.client.get(url + "?reason=few&kind=hotels").json()
+        self.assertEqual(personal["summary"]["tasks"], 1)
+        self.assertEqual(personal["total"], 1)
+        self.assertEqual(personal["events"][0]["filters"]["limit"], 1)
+        self.assertEqual(personal["events"][0]["found"], 0)
+        location, count = personal["cities"][0]
+        self.assertEqual(count, 1)
+        self.assertEqual(self.client.get(url, params={"city": location}).json()["total"], 1)
+        self.assertEqual(self.client.get(url, params={"city": "Different"}).json()["total"], 0)
+        self.assertEqual(self.client.get(url + "?offset=10").json()["events"], [])
+        self.assertEqual(self.client.get(url + "?kind=budget").json()["total"], 0)
+        self.login(self.admin)
+        combined = self.client.get(url + "?scope=all&hours=168")
+        self.assertEqual(combined.json()["summary"]["tasks"], 3)
+        self.assertNotIn("private text", combined.text)
+        self.assertNotIn(user["email"], combined.text)
+        self.assertEqual(len(combined.json()["history"]), 168)
+        self.assertEqual(self.client.get(url).json()["total"], 0)
+        self.post(route, {"action": "promote"})
+        self.login(user)
+        self.assertEqual(self.client.get(url + "?scope=all").json()["summary"]["tasks"], 3)
+        self.assertFalse(any("portal" in p for p in self.client.get("/openapi.json").json()["paths"]))
+
+    def test_metrics_quality_zero_and_missing(self):
+        from tripflow_api.portal_metrics import aggregate, describe, issues
+        body = recommendation_examples["attractions"]["value"]
+        batch = {"status": "succeeded", "items": [
+            {"price": 0, "address": "Park", "coordinates": {"latitude": 10, "longitude": 20}},
+            {"price": None, "imageUrl": "https://example.test/a.jpg"},
+        ]}
+        sample = describe(body, {"results": {"attractions": batch}})
+        self.assertEqual(issues(sample), ["sparse"])
+        self.assertEqual(sample["fields"]["price"], 1)
+        summary = aggregate([sample, dict(sample, ms=0, cached=True), dict(sample, ms=60000, cached=False)])
+        self.assertEqual(summary["meanMs"], 30000)
+        self.assertEqual(summary["p95Ms"], 60000)
+        self.assertEqual(summary["measured"], 2)
+        self.assertEqual(summary["tasks"], 3)
 
     def test_lifecycle_and_ownership(self):
         user, route = self.make_user()
@@ -348,8 +410,10 @@ class PollingTest(unittest.TestCase):
         key = {"X-API-Key": self.post("keys/api/issue").json()["key"]}
         example = budget_examples["budget"]["value"]
         self.hotel_provider.budget_bad_quote = True
-        accepted = self.client.post("/v1/budget", json=dict(example, taskId=uuid4().hex), headers=key)
-        result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
+        # A bad quote cannot be used when the country has no statistical fallback.
+        with patch("tripflow_api.budget.national_estimates", return_value=[]):
+            accepted = self.client.post("/v1/budget", json=dict(example, taskId=uuid4().hex), headers=key)
+            result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
         self.assertEqual(result["status"], "failed")
         self.assertIsNone(result["expenses"])
         self.assertEqual(result["error"]["code"], "BUDGET_ESTIMATE_FAILED")

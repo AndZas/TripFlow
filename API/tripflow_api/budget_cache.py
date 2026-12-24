@@ -13,7 +13,7 @@ from .preferences import encode
 RESULT_SECONDS = 30 * 60
 # Web rates include the exchange rate used for conversion.
 RATE_SECONDS = 6 * 3600
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 
 
 def fingerprint(*data):
@@ -21,10 +21,11 @@ def fingerprint(*data):
 
 
 def budget_fingerprint(request, destination, region, breakfast):
-    inputs = request.model_dump(mode="json", exclude={"taskId"})
+    # Selection costs are added outside Python. Only the confirmed breakfast
+    # inclusion can change the expense plan for an otherwise identical trip.
+    inputs = request.model_dump(mode="json", exclude={"taskId", "selectedAttractions", "selectedHotel"})
     inputs["trip"].pop("destinationId", None)
     inputs["trip"]["destination"] = destination.model_dump(mode="json")
-    inputs["selectedAttractions"].sort(key=encode)
     return fingerprint(PROMPT, RATE_PROMPT, inputs, region, breakfast)
 
 

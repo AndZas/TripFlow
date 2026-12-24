@@ -4,13 +4,15 @@ import re
 from typing import Annotated, Literal
 
 import httpx
+
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
+from .portal_metrics import count_tokens
 from .preference_numbers import Quantity, clock_constraint, quantities
 
 
 MODEL = "deepseek-flash"
-PROMPT_VERSION = "stage1-v7"
+PROMPT_VERSION = "stage1-v9"
 INPUT_LIMIT = 6000  # Per input field, in characters.
 CONTENT_LIMIT = 40_000
 ATTEMPT_SECONDS = 20
@@ -76,8 +78,13 @@ meaning напиши кратко по-русски. Сохрани субъек
 quote — точная выдержка для одного условия, достаточная для проверки смысла, области и строгости.
 Не захватывай соседние условия и их величины. Новые условия не выдумывай.
 Парковка у аэропорта не является парковкой отеля. Запрет одного музея не запрещает остальные.
+Запрет вида мест посещения относится к attractions. Например, «без ночных клубов» означает
+исключение ночных клубов из мест посещения. Для hotels сохраняй ограничение о клубе, если в тексте
+явно указано, что он запрещён в гостинице или рядом с ней.
 «Завтрак до 7:00» сохраняет время, но не означает, что завтрак включён в цену.
 «На такси не ездим» относится к повседневным расходам и не обнуляет городской транспорт.
+Явное сообщение, что поездка с детьми, сохраняй как контекст предпочтений для отелей и мест посещения
+(preferred) и для расходов (note). Не выдумывай возраст, скидки или требования к размещению детей.
 Учитывай редкие условия. Одна фраза может иметь разные применения в разных областях.
 При отсутствии условий верни пустые списки."""
 
@@ -177,6 +184,14 @@ def parse_conditions(content: str, data: dict) -> dict:
                           for item in answer.conditions]
     except ValidationError:
         raise AnalysisError("invalid_response", retryable=True) from None
+    if "refinement" not in data:
+        excluded_venues = {item["quote"] for item in conditions if item["scope"] == "attractions" and item["role"] == "excluded"}
+        conditions = [item for item in conditions if not (
+            item["scope"] == "hotels" and item["role"] == "excluded" and item["quote"] in excluded_venues
+            and re.fullmatch(r"(?:не предлагать|исключить)\s+(?:ночн\w* клуб\w*|музе\w*|галере\w*|парки|парк\w*|бары)\.?",
+                             item["meaning"].casefold().strip())
+            and not re.search(r"отел|гостиниц|проживан|номер|рядом|поблизост|окрестност", item["quote"], re.I)
+        )]
     unique = {tuple(sorted(item.items())): item for item in conditions}
     return {"conditions": list(unique.values()), "changes": changes}
 
@@ -225,6 +240,8 @@ async def provider_reply(client: httpx.AsyncClient, body: dict) -> tuple[int, di
                 reply = json.loads(data)
             except (ValueError, RecursionError):
                 reply = None
+            if isinstance(reply, dict):
+                count_tokens(provider_usage(reply))
             return response.status_code, reply if isinstance(reply, dict) else {}
     except (TimeoutError, httpx.TimeoutException):
         raise AnalysisError("timeout", retryable=True) from None

@@ -11,11 +11,13 @@ from .preferences import encode
 
 ATTRACTION_CACHE_SECONDS = 30 * 60
 # Increment when the search changes and previous batches should expire immediately.
-CACHE_VERSION = 1
+CACHE_VERSION = 4
 
 
 def attraction_fingerprint(request, destination, excluded, shown_names, *, deepseek: bool, geoapify: bool) -> str:
     inputs = request.model_dump(mode="json", exclude={"taskId", "targetHotelTotalRub"})
+    for field in ("startDate", "endDate", "budgetRub"):
+        inputs["trip"].pop(field, None)
     if destination:
         inputs["trip"].pop("destinationId", None)
         inputs["trip"]["destination"] = destination.model_dump(mode="json")
@@ -54,13 +56,13 @@ class AttractionCache:
             return row[0], json.loads(row[1])
         return None
 
-    def remember(self, client_id: str, fingerprint: str, task_id: str) -> bool:
+    def remember(self, client_id: str, fingerprint: str, task_id: str, *, empty=False) -> bool:
         now = int(time.time())
         saved = self.db.execute("""
             INSERT INTO attraction_result_cache (client_id, fingerprint, task_id, expires_at) VALUES (?, ?, ?, ?)
             ON CONFLICT (client_id, fingerprint) DO UPDATE SET task_id = excluded.task_id, expires_at = excluded.expires_at
             WHERE attraction_result_cache.expires_at <= ?
-        """, (client_id, fingerprint, task_id, now + ATTRACTION_CACHE_SECONDS, now))
+        """, (client_id, fingerprint, task_id, now + (120 if empty else ATTRACTION_CACHE_SECONDS), now))
         return bool(saved.rowcount)
 
     def prune(self) -> None:

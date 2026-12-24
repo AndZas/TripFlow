@@ -72,6 +72,8 @@ class HotelProvider:
 
     def __call__(self, request):
         self.calls.append(request.url.path)
+        if request.url.host.endswith(".wikipedia.org"):
+            return httpx.Response(200, json={"query": {"pages": {}}})
         if request.url.host == "russhotels.ru":
             return httpx.Response(503) if self.russ is None else httpx.Response(200, json=self.russ)
         if request.url.host == "api.geoapify.com":
@@ -112,6 +114,8 @@ class HotelProvider:
                                  '<Valute><CharCode>BYN</CharCode><Nominal>1</Nominal><Value>30</Value></Valute>'
                                  '<Valute><CharCode>EUR</CharCode><Nominal>1</Nominal><Value>100</Value></Valute>'
                                  '<Valute><CharCode>GBP</CharCode><Nominal>1</Nominal><Value>120</Value></Valute></ValCurs>')
+        if request.url.host == "api.frankfurter.dev":
+            return httpx.Response(503)
         if request.url.path in self.outages:
             return httpx.Response(503)
         body = json.loads(request.content)
