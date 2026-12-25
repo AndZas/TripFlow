@@ -4,7 +4,8 @@ TripFlow — веб-приложение для совместного план�
 
 | Что открыть | Для чего |
 |---|---|
-| [Приложение на Amvera](https://tripflow-web-vitaly113.waw0.amvera.tech/) | Создать дашборд и пригласить участников |
+| [Приложение на Amvera](https://tripflow-web-vitaly113.waw0.amvera.dev/) | Создать дашборд и пригласить участников |
+| [TripFlow MCP · Code Mode](MCP/TEACHER.md) | Подключить агента к рабочему сайту, создать карточку и проверить подбор и смету. [Локальное демо](MCP/README.md) |
 | [Локальное демо](#запуск-фронтенда-без-backend) | Попробовать интерфейс с готовыми карточками без регистрации |
 | [Кабинет Python API на Render](https://tripflow-api-x1p5.onrender.com/portal) | Проверить подбор и смету отдельно от приложения |
 
@@ -79,7 +80,7 @@ React обращается к C# по `/api`. C# хранит аккаунты, 
 
 | Компонент | Где настроен запуск и размещение |
 |---|---|
-| React и C# | [Amvera](Backend/README.md#деплой-tripflow-на-amvera) собирает оба компонента через [Dockerfile](Backend/Dockerfile). [Состояние backend на Amvera](https://tripflow-web-vitaly113.waw0.amvera.tech/api/health) |
+| React и C# | [Amvera](Backend/README.md#деплой-tripflow-на-amvera) собирает оба компонента через [Dockerfile](Backend/Dockerfile). [Состояние backend на Amvera](https://tripflow-web-vitaly113.waw0.amvera.dev/api/health) |
 | React отдельно | [Конфигурация Vercel](Frontend/TripFlow/vercel.json) перенаправляет `/api` на backend в Amvera и обслуживает маршруты React |
 | Python API | [Render](API/README.md#размещение-на-render) собирает сервис из ветки [`deploy/api`](https://github.com/AndZas/TripFlow/tree/deploy/api). [Выпуск новой версии](API/README.md#выпуск-новой-версии) |
 
