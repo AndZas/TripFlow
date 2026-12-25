@@ -7,3 +7,5 @@ build:
   dockerfile: Backend/Dockerfile
 run:
   containerPort: 8080
+  singleton: false
+  zeroDowntime: true
