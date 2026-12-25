@@ -114,3 +114,43 @@ test('Совместное планирование через C# API и Postgre
   await api(board, 204, { method: 'DELETE', token })
   await api(card, 404, { token })
 })
+
+test('Фоновый подбор продолжается после временного сбоя PostgreSQL', { timeout: 45000 }, async t => {
+  const { api, start, sql, fixture } = await setup(t)
+  await start()
+  const { accessToken: token } = await api('/auth/register', 201, { method: 'POST',
+    body: { email: 'recovery@example.test', password: 'tripflow-local-password' } })
+  const board = await api('/dashboards', 201, { method: 'POST', token, body: { name: 'Проверка восстановления' } })
+  const cards = '/dashboards/' + board.id + '/cards'
+  const draft = await api(cards, 201, { method: 'POST', token,
+    body: { ...tripDates, destinationId: 'ru-moscow' } })
+  const card = cards + '/' + draft.id
+
+  fixture.controls.hold = true
+  await api(card + '/generation', 202, { method: 'POST', token, body: { target: 'hotels' } })
+
+  // PostgreSQL sequences keep their values even when the failing query rolls back.
+  sql(`
+    CREATE SEQUENCE failed_task_reads;
+    CREATE FUNCTION fail_task_read() RETURNS boolean LANGUAGE plpgsql AS $$
+    BEGIN
+      PERFORM nextval('failed_task_reads');
+      RAISE EXCEPTION 'Simulated PostgreSQL shutdown' USING ERRCODE = '57P01';
+    END;
+    $$;
+    ALTER TABLE python_tasks RENAME TO stored_python_tasks;
+    CREATE VIEW python_tasks AS SELECT * FROM stored_python_tasks WHERE fail_task_read();
+  `)
+  await until(async () => sql('SELECT is_called FROM failed_task_reads').split(/\r?\n/)
+    .some(line => line.trim() === 't'), 'The worker should encounter the transient database error')
+  sql('DROP VIEW python_tasks; ALTER TABLE stored_python_tasks RENAME TO python_tasks;')
+  fixture.controls.hold = false
+
+  const result = await until(async () => {
+    const view = await api(card, 200, { token })
+    return view.recommendations.hotels.status === 'partial' && view.recommendations.hotels
+  }, 'The saved task should finish after PostgreSQL recovers')
+  assert.equal(result.items.length, 1)
+  assert.equal(fixture.submissions.length, 1)
+  await api('/health', 200)
+})

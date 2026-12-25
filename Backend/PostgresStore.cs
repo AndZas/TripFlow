@@ -118,9 +118,14 @@ internal sealed class PostgresStore(IDbContextFactory<TripFlowDbContext> factory
         return result;
     }
 
-    public static bool IsUnavailable(Exception error) =>
-        error is NpgsqlException { IsTransient: true }
-            or DbUpdateException { InnerException: NpgsqlException { IsTransient: true } };
+    // The Npgsql EF execution strategy wraps transient errors in InvalidOperationException.
+    public static bool IsUnavailable(Exception error) => error switch
+    {
+        NpgsqlException { IsTransient: true } => true,
+        DbUpdateException { InnerException: { } cause } => IsUnavailable(cause),
+        InvalidOperationException { InnerException: { } cause } => IsUnavailable(cause),
+        _ => false
+    };
 }
 
 internal static class PostgresConfiguration
