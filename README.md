@@ -141,4 +141,4 @@ TripFlow — курсовой проект команды из трёх студ
 
 Код опубликован под [MIT](LICENSE). Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](API/docs/EXTERNAL_APIS.md).
 
-[Участие в проекте](CONTRIBUTING.md) · [Правила общения](CODE_OF_CONDUCT.md) · [Безопасность](SECURITY.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
+[Участие в проекте](CONTRIBUTING.md) · [Правила общения](CODE_OF_CONDUCT.md) · [Доступность](ACCESSIBILITY.md) · [Безопасность](SECURITY.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
