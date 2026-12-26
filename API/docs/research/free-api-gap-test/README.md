@@ -1,4 +1,6 @@
-# Free API Gap Test
+# TripFlow · Пробелы в данных
+
+[Обзор исследований](../../RESEARCH.md) · [Текущий API](../../../README.md) · [Источники версии 1.3.0](../../EXTERNAL_APIS.md)
 
 Рабочая папка для команд и файлов стенда — `API/experiments/free-api-gap-test`.
 

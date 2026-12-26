@@ -20,8 +20,8 @@ h1,h2{font:normal clamp(44px,6.6vw,86px)/1.04 Georgia,serif;letter-spacing:-.05e
 h2{font-size:clamp(34px,4vw,54px)}
 p{max-width:660px}
 .hero{padding:clamp(26px,5vw,68px);border-radius:28px;background:#1f4937;color:#fffdf5;position:relative;overflow:hidden;isolation:isolate}
-.hero:after{content:"";position:absolute;inset:-200px -320px -280px 51%;background:repeating-radial-gradient(ellipse at center,transparent 0 24px,#e6ffad35 25px 26px);transform:rotate(-30deg);z-index:-1}
-.hero p{max-width:540px}
+.hero:after{content:"";position:absolute;inset:-200px -320px -280px 51%;background:repeating-radial-gradient(ellipse at center,transparent 0 24px,#e6ffad35 25px 26px);transform:rotate(-30deg);mask-image:linear-gradient(115deg,transparent 25%,black 58%);z-index:-1}
+.hero p{max-width:540px}.hero b{white-space:nowrap}
 .actions{margin-top:30px}
 .cta{display:inline-block;background:#e4efae;color:#173b2b;border-radius:12px;padding:13px 22px;text-decoration:none;font-weight:650}
 .cta:hover{background:#fff}

@@ -1,3 +1,7 @@
-# TripFlow · Карточка поездки на DeepSeek Flash
+# TripFlow · DeepSeek Flash и внешние каталоги
 
-[Документ перенесён в docs/research/deepseek-flash/README.md](../../docs/research/deepseek-flash/README.md).
+Стенд связывает пожелания с объектами Russhotels и Geoapify. Расходы рассчитываются отдельно после выбора.
+
+[Инструкция и результаты](../../docs/research/deepseek-flash/README.md) · [Код эксперимента](stand.py) · [Обзор исследований](../../docs/RESEARCH.md)
+
+Это исторический эксперимент. Для запуска текущего сервиса откройте [TripFlow API](../../README.md#локальный-запуск).

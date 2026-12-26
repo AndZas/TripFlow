@@ -1,3 +1,7 @@
-# Эксперимент с источниками данных TripFlow
+# TripFlow · Сравнение поставщиков
 
-[Документ перенесён в docs/research/data-source-survey/README.md](../../docs/research/data-source-survey/README.md).
+Какие каталоги возвращают адреса, координаты, фотографии и цены? Сопоставьте ответы на одинаковых направлениях.
+
+[Инструкция и результаты](../../docs/research/data-source-survey/README.md) · [Код эксперимента](run_survey.py) · [Обзор исследований](../../docs/RESEARCH.md)
+
+Это исторический эксперимент. Для запуска текущего сервиса откройте [TripFlow API](../../README.md#локальный-запуск).

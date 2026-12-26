@@ -1,4 +1,6 @@
-# TripFlow · Карточка поездки на DeepSeek Flash
+# TripFlow · DeepSeek Flash и внешние каталоги
+
+[Обзор исследований](../../RESEARCH.md) · [Текущий API](../../../README.md) · [Источники версии 1.3.0](../../EXTERNAL_APIS.md)
 
 Рабочая папка для команд и файлов стенда — `API/experiments/deepseek-flash`.
 

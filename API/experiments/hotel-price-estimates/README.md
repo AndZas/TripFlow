@@ -1,3 +1,7 @@
-# Hotel price estimates
+# TripFlow · Оценка стоимости проживания
 
-[Документ перенесён в docs/research/hotel-price-estimates/README.md](../../docs/research/hotel-price-estimates/README.md).
+Сравнение источников гостиничных цен и границ применимости ориентировочных тарифов.
+
+[Инструкция и результаты](../../docs/research/hotel-price-estimates/README.md) · [Код эксперимента](hotel_price_test.py) · [Обзор исследований](../../docs/RESEARCH.md)
+
+Это исторический эксперимент. Для запуска текущего сервиса откройте [TripFlow API](../../README.md#локальный-запуск).

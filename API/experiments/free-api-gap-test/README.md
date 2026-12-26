@@ -1,3 +1,7 @@
-# Free API Gap Test
+# TripFlow · Пробелы в данных
 
-[Документ перенесён в docs/research/free-api-gap-test/README.md](../../docs/research/free-api-gap-test/README.md).
+Проверка доступности недостающих сведений об объектах через бесплатные API.
+
+[Инструкция и результаты](../../docs/research/free-api-gap-test/README.md) · [Код эксперимента](gap_test.py) · [Обзор исследований](../../docs/RESEARCH.md)
+
+Это исторический эксперимент. Для запуска текущего сервиса откройте [TripFlow API](../../README.md#локальный-запуск).

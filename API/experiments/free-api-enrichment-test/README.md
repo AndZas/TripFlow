@@ -1,3 +1,7 @@
-# Free API Enrichment Test
+# TripFlow · Дополнение карточек
 
-[Документ перенесён в docs/research/free-api-enrichment-test/README.md](../../docs/research/free-api-enrichment-test/README.md).
+Проверка того, какие пропущенные поля объектов можно заполнить с помощью дополнительных открытых источников.
+
+[Инструкция и результаты](../../docs/research/free-api-enrichment-test/README.md) · [Код эксперимента](enrichment_test.py) · [Обзор исследований](../../docs/RESEARCH.md)
+
+Это исторический эксперимент. Для запуска текущего сервиса откройте [TripFlow API](../../README.md#локальный-запуск).

@@ -1,3 +1,7 @@
-# TripFlow · Эксперимент с карточкой поездки
+# TripFlow · Разбор пожеланий
 
-[Документ перенесён в docs/research/card-preferences/README.md](../../docs/research/card-preferences/README.md).
+Как превратить свободный текст в проверяемые условия поиска и сохранить связь с исходной фразой?
+
+[Инструкция и результаты](../../docs/research/card-preferences/README.md) · [Код эксперимента](analyze.py) · [Обзор исследований](../../docs/RESEARCH.md)
+
+Это исторический эксперимент. Для запуска текущего сервиса откройте [TripFlow API](../../README.md#локальный-запуск).
