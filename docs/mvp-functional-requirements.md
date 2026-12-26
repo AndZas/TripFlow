@@ -1,9 +1,10 @@
 # MVP Functional Requirements
 
-**Статус:** Draft v0.3  
-**Назначение:** краткий список функциональности, которую необходимо реализовать в MVP.
+**Архив** · Draft v0.3
 
-**Статус реализации Python API 1.3.0.** Подбор использует внешние источники, а модель помогает учитывать пожелания и оценивать расходы. Проверить можно в [кабинете](https://tripflow-api-x1p5.onrender.com/portal) и [Swagger](https://tripflow-api-x1p5.onrender.com/docs). [Руководство](API/README.md) · [Контракт](API/docs/CONTRACT.md). Ниже сохранён черновик требований MVP.
+Изначальный план команды. [Возможности готового приложения](../README.md).
+
+**Статус реализации Python API 1.3.0.** Подбор использует внешние источники, а модель помогает учитывать пожелания и оценивать расходы. Проверить можно в [кабинете](https://tripflow-api-x1p5.onrender.com/portal) и [Swagger](https://tripflow-api-x1p5.onrender.com/docs). [Руководство](../API/README.md) · [Контракт](../API/docs/CONTRACT.md). Ниже сохранён черновик требований MVP.
 
 # MVP
 

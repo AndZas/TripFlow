@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripFlow · Вместе выбираем поездку</title>
+<meta name="description" content="Сравните планы поездки, отели и расходы на общей доске. Посмотрите, как работает TripFlow, или скачайте автономную демоверсию.">
+<meta property="og:image" content="https://andzas.github.io/TripFlow/images/votes.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#16382d;background:#f6f3e8;font:17px/1.55 system-ui,sans-serif}
+main,header,footer{max-width:1180px;margin:auto;padding:20px 5%}
+header,footer,nav,.actions{display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header b{font-size:23px;letter-spacing:-.05em}
+a{color:inherit;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+section{margin:40px 0 90px}
+h1,h2{font:normal clamp(44px,6.6vw,86px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:15px 0}
+h2{font-size:clamp(34px,4vw,54px)}
+p{max-width:660px}
+.hero{padding:clamp(26px,5vw,68px);border-radius:28px;background:#1f4937;color:#fffdf5;position:relative;overflow:hidden;isolation:isolate}
+.hero:after{content:"";position:absolute;inset:-200px -320px -280px 51%;background:repeating-radial-gradient(ellipse at center,transparent 0 24px,#e6ffad35 25px 26px);transform:rotate(-30deg);z-index:-1}
+.hero p{max-width:540px}
+.actions{margin-top:30px}
+.cta{display:inline-block;background:#e4efae;color:#173b2b;border-radius:12px;padding:13px 22px;text-decoration:none;font-weight:650}
+.cta:hover{background:#fff}
+small{font-size:13px;font-weight:650;letter-spacing:.11em;text-transform:uppercase}
+nav{font-size:15px}
+button{color:#193d2d;border:1px solid #bec9bb;background:transparent;font:inherit;border-radius:24px;padding:8px 18px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#214936;color:white}
+figure{margin:22px 0}
+img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #15362622}
+figcaption{margin-top:13px}
+aside{background:#e8edff;padding:clamp(22px,4vw,52px);border-radius:24px;color:#192e55}
+footer{padding-bottom:45px;font-size:15px}
+@media(max-width:620px){section{margin:22px 0 52px}header{gap:6px}nav{gap:8px 16px}button{padding:6px 12px}.hero:after{opacity:.5}}
+</style>
+</head>
+<body>
+<header><b>TripFlow</b><nav><a href="#tour">Экраны</a><a href="#api">Python API</a><a href="https://github.com/AndZas/TripFlow">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<small>Планирование в компании</small>
+<h1>Куда поедем<br>вместе?</h1>
+<p>Предложите друзьям несколько планов поездки. Сравните жильё, билеты и расходы на каждого. Проголосуйте за лучший вариант на общей доске.</p>
+<div class="actions"><a class="cta" href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip">Скачать для Windows x64 ↓</a><a href="https://github.com/AndZas/TripFlow/releases/latest">Другие сборки</a></div>
+<p>Распакуйте ZIP и откройте <b>Start-TripFlow.cmd</b>. Демо работает без сети и ключей до закрытия окна сервера.</p>
+</section>
+<section id="tour">
+<small>Пример · Москва на двоих</small>
+<h2>От идеи до голосования</h2>
+<p>Выберите шаг, чтобы посмотреть экран локального приложения. Цены и варианты в примере учебные.</p>
+<nav aria-label="Экраны TripFlow" id="steps"></nav>
+<figure><a id="zoom" href="images/votes.png"><img src="images/votes.png" id="screen" alt="Два варианта поездки в Москву"></a>
+<figcaption aria-live="polite">Пять ночей или выходные? Сравните два плана и отдайте голос.</figcaption></figure>
+</section>
+<aside id="api">
+<small>FastAPI · Задачи и метрики</small>
+<h2>Откуда берутся цены</h2>
+<p>Python проверяет найденные предложения, пересчитывает цену отеля на все ночи и оценивает ежедневные расходы. В кабинете можно проследить запрос от пожеланий до ответа в JSON.</p>
+<a href="https://github.com/AndZas/TripFlow/tree/main/API"><img loading="lazy" src="https://raw.githubusercontent.com/AndZas/TripFlow/main/API/docs/images/results.png" alt="Конструктор API с сохранёнными результатами подбора"></a>
+<div class="actions"><a href="https://github.com/AndZas/TripFlow/tree/main/API">Разобрать пример в API →</a><a href="https://github.com/AndZas/TripFlow/blob/main/API/docs/CONTRACT.md">HTTP-контракт</a></div>
+</aside>
+</main>
+<footer><span>TripFlow · Командный курсовой проект</span><a href="https://github.com/AndZas/TripFlow#readme">Исходный код и запуск ↗</a></footer>
+<script>
+const steps = [
+  ['votes','Голоса','Пять ночей или выходные? Сравните два плана и отдайте голос.'],
+  ['dashboard','Доска','Владелец приглашает друзей по ссылке. Черновики видны только их авторам.'],
+  ['parameters','Параметры','Двое путешественников, пять ночей и 75 000 ₽ на всю поездку.'],
+  ['hotel','Отели','27 000 ₽ за проживание двоих с 10 по 15 июня.'],
+  ['places','Места','Музей стоит 650 ₽ за человека. Вход в парк бесплатный.'],
+  ['budget','Смета','На двоих получилось 54 400 ₽ с резервом. До лимита остаётся 20 600 ₽.']
+]
+const nav = document.querySelector('#steps')
+for (const [id,label,description] of steps) {
+  const button = document.createElement('button')
+  button.textContent = label
+  button.setAttribute('aria-pressed',String(id === 'votes'))
+  button.onclick = () => {
+    for (const item of nav.children) item.setAttribute('aria-pressed',String(item === button))
+    const image = document.querySelector('#screen')
+    image.alt = description
+    image.src = document.querySelector('#zoom').href = 'images/' + id + '.png'
+    document.querySelector('figcaption').textContent = description
+  }
+  nav.append(button)
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,25 @@
-# TripFlow Backend
+# TripFlow · Backend
 
-Backend на ASP.NET Core Minimal API, .NET 10 и PostgreSQL. Схемой базы управляют миграции EF Core.
+[Главная](../README.md) · [Docker](#запуск-для-показа-через-docker) · [Swagger](#проверка-через-swagger) · [Подбор](#связь-с-python) · [Проверка](#интеграционная-проверка)
+
+ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, приглашения, карточки и голоса. EF Core хранит состояние в PostgreSQL. После перезапуска фоновая служба продолжает опрос принятых задач Python.
+
+![Две карточки с разными бюджетами и состояниями голосования в клиенте TripFlow](../docs/images/votes.png)
+
+*Экран демонстрационного клиента. Для проверки серверных прав используйте два аккаунта и отдельную базу.*
+
+## Жизненный цикл карточки
+
+| Действие | Где искать реализацию |
+|---|---|
+| Вход, выдача и завершение сессии | [Accounts.cs](Accounts.cs) |
+| Проверка членства, приглашение, публикация и голосование | [Dashboards.cs](Dashboards.cs) |
+| Подсказки городов и координаты | [DestinationSearch.cs](DestinationSearch.cs) |
+| Сохранение выбора и итоговая стоимость | [CardPlanning.cs](CardPlanning.cs) |
+| Отправка запроса и проверка результата | [PythonIntegration.cs](PythonIntegration.cs) · [PythonTaskWorker.cs](PythonTaskWorker.cs) |
+| Доступ к PostgreSQL и изменения схемы | [PostgresStore.cs](PostgresStore.cs) · [Миграции](Migrations/) |
+
+Автор может опубликовать вариант до расчёта. Если участник проголосовал за версию 3, а автор изменил выбор и сохранил версию 4, голос остаётся в счётчике. Клиент видит `myVoteNeedsReview` и предлагает подтвердить или снять голос. Результат сметы для версии 3 не применяется к версии 4.
 
 ## Запуск для показа через Docker
 
@@ -47,7 +66,7 @@ docker compose exec postgres psql -U tripflow -d tripflow -c "SELECT 1;"
 3. В поле `PythonApi__ApiKey` укажите ключ TripFlow Python API, а в `GEOAPIFY_API_KEY` — ключ для поиска городов. Оба ключа остаются в C# Backend.
 4. Убедитесь, что Web Service и PostgreSQL выбраны на плане **Free**, затем запустите деплой. По завершении откройте выданный Render адрес и проверьте `/api/health`.
 
-Бесплатная Render PostgreSQL действует 30 дней. В одном workspace может быть одна активная бесплатная база. [Настройка Blueprint](https://render.com/docs/infrastructure-as-code) · [Условия бесплатного тарифа](https://render.com/docs/free)
+Перед созданием базы проверьте срок хранения данных и условия тарифа. [Настройка Blueprint](https://render.com/docs/infrastructure-as-code) · [Условия бесплатного тарифа](https://render.com/docs/free)
 
 ## Деплой TripFlow на Amvera
 
@@ -170,7 +189,7 @@ Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 
 Укажите выпущенный в кабинете ключ в `Backend/.env` как `API_TRIPFLOW=<ключ>`. При запуске из каталога `Backend/` его подхватывают `dotnet run` и Docker Compose. При необходимости ключ можно передать через переменную окружения `PythonApi__ApiKey`, которая имеет приоритет. [Инструкция по кабинету](../API/docs/PORTAL.md)
 
-Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Stage 2](../API/docs/BACKEND-HANDOFF.md)
+Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Python](../API/docs/BACKEND-HANDOFF.md)
 
 Backend создаёт отдельный `taskId` для каждой категории подбора и сметы. После `202 Accepted` фоновая служба читает `Location` с тем же `X-API-Key`, учитывает `Retry-After` и применяет `result` к актуальной версии карточки. Статусы читаются через `GET {card}`. При запуске обеих категорий ответ C# возвращает `202`, если Python принял хотя бы одну. Состояние каждой видно в её списке.
 
