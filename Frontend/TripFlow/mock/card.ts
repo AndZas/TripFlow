@@ -79,7 +79,7 @@ function nights(trip: TripInput) {
 function candidateInfo(objectId: string, name: string) {
   return {
     objectId, name, address: null, coordinates: null, imageUrl: null,
-    sourceUrl: 'https://example.org/tripflow/' + objectId,
+    sourceUrl: '',
   }
 }
 

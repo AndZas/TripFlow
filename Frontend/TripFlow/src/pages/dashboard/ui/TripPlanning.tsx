@@ -139,7 +139,7 @@ function CandidateDescription({ item }: { item: Candidate }) {
       + (price.basis === 'person_admission' ? ' с человека' : ' за группу')
   }
   return <div className="candidate-description">
-    <a href={sourceUrl} target="_blank" rel="noreferrer">{name}</a>
+    {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noreferrer">{name}</a> : <strong>{name}</strong>}
     <span>{[stars && stars + '★', address, cost].filter(Boolean).join(' · ')}</span>
     {item.needsReview && <span>Требуется обновить выбор</span>}
   </div>

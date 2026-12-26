@@ -9,5 +9,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", "mock", "vite.config.ts"]
+  "include": ["src", "mock", "portable/server.ts", "vite.config.ts"]
 }

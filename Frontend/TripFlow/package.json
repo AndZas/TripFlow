@@ -6,6 +6,7 @@
     "dev": "vite --mode mock",
     "dev:backend": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && node portable/build.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

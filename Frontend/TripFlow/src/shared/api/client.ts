@@ -1,4 +1,4 @@
-export const isMockApi = import.meta.env.DEV && import.meta.env.MODE === 'mock'
+export const isMockApi = import.meta.env.MODE === 'mock'
 const sessionKey = isMockApi ? 'tripflow.mockAccessToken' : 'tripflow.accessToken'
 let accessToken = sessionStorage.getItem(sessionKey)
 const sessionEvents = new EventTarget()

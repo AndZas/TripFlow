@@ -98,7 +98,7 @@ function passwordHash(password: string, salt: string) {
   return scryptSync(password, salt, 32).toString('hex')
 }
 
-export function mockApi(): Plugin {
+export function createDemoHandler() {
   const accounts = new Map<string, StoredAccount>()
   const sessions = new Map<string, { account: StoredAccount; expiresAt: Date }>()
   const boards = new Map<string, Board>()
@@ -322,17 +322,21 @@ export function mockApi(): Plugin {
     throw new Problem(404)
   }
 
+  return (req: IncomingMessage, res: ServerResponse) => {
+    const path = (req.url ?? '').split('?')[0]
+    void handle(req, res, path).catch(error => {
+      if (error instanceof Problem) return reply(res, error.status, { status: error.status, ...error.body })
+      console.error('TripFlow mock API:', error)
+      return reply(res, 500, { status: 500 })
+    })
+  }
+}
+
+export function mockApi(): Plugin {
   return {
     name: 'tripflow-mock-api',
     configureServer(server) {
-      server.middlewares.use('/api', (req, res) => {
-        const path = (req.url ?? '').split('?')[0]
-        void handle(req, res, path).catch(error => {
-          if (error instanceof Problem) return reply(res, error.status, { status: error.status, ...error.body })
-          console.error('TripFlow mock API:', error)
-          return reply(res, 500, { status: 500 })
-        })
-      })
+      server.middlewares.use('/api', createDemoHandler())
     },
   }
 }
