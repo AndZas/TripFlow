@@ -2,7 +2,7 @@
 
 Python API 1.3.0 подбирает отели и места по источникам и оценивает дополнительные расходы по местным ставкам. В запросе подбора одна категория передаётся строкой `targets`. [Swagger на Render](https://tripflow-api-x1p5.onrender.com/docs) · [Локальный Swagger](http://127.0.0.1:8000/docs) · [Гайд по порталу на Render](PORTAL.md) · [Контракт](CONTRACT.md)
 
-Диаграмма описывает работу клиента C# через polling Python. Base URL и ключ настраиваются в C# backend. [Настройка интеграции C#](../../Backend/README.md#связь-с-python)
+Диаграмма описывает работу клиента C# через polling Python. Base URL и ключ настраиваются в C# backend. [Настройка интеграции C#](../../Backend/README.ru.md#связь-с-python)
 
 ## Сценарий от черновика до сметы
 
@@ -381,7 +381,7 @@ Python возвращает `budget.finished` с дополнительными 
 
 ## Контракты React → C#
 
-`{dashboard}` означает `/api/dashboards/{dashboardId}`, `{card}` — `{dashboard}/cards/{cardId}`. Оба параметра пути — строки в формате UUID. React вызывает маршруты C#, а C# ведёт polling Python. [Маршруты карточек](../../Backend/README.md#подбор-и-смета) · [Проверка C#](../../Backend/README.md#проверка-через-swagger)
+`{dashboard}` означает `/api/dashboards/{dashboardId}`, `{card}` — `{dashboard}/cards/{cardId}`. Оба параметра пути — строки в формате UUID. React вызывает маршруты C#, а C# ведёт polling Python. [Маршруты карточек](../../Backend/README.ru.md#подбор-и-смета) · [Проверка C#](../../Backend/README.ru.md#проверка-через-swagger)
 
 | Маршрут | Тело запроса | Успешный ответ | Состояние |
 |---|---|---|---|

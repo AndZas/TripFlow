@@ -1,40 +1,42 @@
-# TripFlow MCP · Code Mode
+<div align="center">
 
-[Главная](../README.md) · [Демо](#показ-за-минуту) · [Команды агента](#подключение-агента) · [Локальный backend](#подключение-c-вместо-демо)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Demo](#demo) · [Agent](#agent-setup) · [C#](#connect-to-c)
 
-MCP-сервер позволяет агенту собрать черновик поездки, подобрать варианты и проверить расходы. Агент получает каталог методов через `search` и вызывает их через `execute`. Результат можно открыть в обычном дашборде.
+<a href="../README.md"><img width="100%" src="../docs/art/mcp.svg" alt="TripFlow MCP"></a>
 
-**Стенд на Amvera, если доступен** — [подключение и задание для агента](TEACHER.md). В режиме `--live` сервер обращается к опубликованному C# и использует сессию из домашнего каталога. Ключ Python остаётся на backend.
+**Give an agent the tools to build a draft and check the cost.**
 
-## Показ за минуту
+</div>
 
-Демо использует фиксированный адрес Vite на порту 5173. Для этого сценария запускайте клиент из исходников. Переносная ZIP-сборка для просмотра сайта выбирает свободный порт автоматически.
+The agent discovers methods with `search` and calls them with `execute`. Open the resulting trip on the regular dashboard. When the [Amvera instance](TEACHER.md) is available, `--live` uses the published backend and a session stored in the home directory. The Python key stays on the server.
 
-На подготовленном компьютере откройте [Show-TripFlow.cmd](Show-TripFlow.cmd) двойным щелчком или выполните `node MCP/demo.mjs` из корня проекта. Оставьте окно открытым. На новой машине сначала поставьте Node.js 24 и зависимости из корня проекта.
+## Demo
+
+Use Node.js 24. From the project root install both sets of dependencies. The source demo needs Vite on port 5173. The portable ZIP chooses a free port, so use the source checkout for this example.
 
 ```powershell
 npm ci --prefix MCP
 npm ci --prefix Frontend/TripFlow
 ```
 
-1. [Демонстрационный клиент](demo.mjs) запускает демо сайта, если порт 5173 свободен, и подключается к MCP по stdio. Если порт занят, там должно работать демо TripFlow.
-2. Клиент запрашивает каталог методов, создаёт черновик на 10–15 июля 2027 года, меняет пожелания, получает рекомендации, выбирает самый дешёвый отель с известной ценой и два места. Каждый запуск добавляет новый черновик.
-3. Откройте [дашборд демо](http://127.0.0.1:5173/dashboards/demo) под демо-аккаунтом или обновите страницу. В карточке с бюджетом 120 000 ₽ нажмите **План и расходы**. Ожидается 77 100 ₽ за троих. Данные и цены демонстрационные, после остановки Vite карточки пропадут.
+1. Double-click [Show-TripFlow.cmd](Show-TripFlow.cmd) or run `node MCP/demo.mjs` from the repository root. Leave the window open. The [client](demo.mjs) starts Vite if port 5173 is free and connects over stdio. An occupied port should already serve TripFlow.
+2. Each run creates a July 10–15, 2027 draft for three, updates preferences, selects the cheapest hotel with a known price and picks two places.
+3. Open or refresh the [demo board](http://127.0.0.1:5173/dashboards/demo). In the 120,000 ₽ card, select **План и расходы**. Expect 77,100 ₽. Stopping Vite clears local drafts.
 
-## Подключение агента
+## Agent setup
 
-Для Codex на новой машине выполните из корня проекта при доступном в PATH Node.js. Если сервер уже подключён, достаточно запустить демо и открыть новый чат.
+From the repository root in PowerShell, with Node.js on PATH, register the server and open a fresh chat.
 
 ```powershell
 codex mcp add tripflow-demo --env TRIPFLOW_DEMO=1 -- node (Resolve-Path MCP/src/server.ts).Path
 codex mcp get tripflow-demo
 ```
 
-Пример запроса для показа
+Try this prompt.
 
-> Используй tripflow-demo. В дашборде «Поездка в Москву» создай черновик на 20–23 августа 2027 года для двоих с бюджетом 80 000 ₽. Найди отели и места. Выбери самый дешёвый отель с известной ценой и парк «Музеон». Рассчитай смету, покажи остаток и оставь карточку черновиком.
+> Use tripflow-demo to create a draft on the “Поездка в Москву” board. Two travelers, August 20–23, 2027, budget 80,000 ₽. Choose the cheapest hotel with a known price and Muzeon Park. Show the remaining budget and keep the card private.
 
-**Code Mode.** Инструмент `search` с аргументом `{}` возвращает все сигнатуры, с `{"query":"hotel"}` фильтрует их по подстроке. Инструмент `execute` принимает поле `code` со строкой JavaScript. Пример для получения списка карточек в первом дашборде
+Call `search` with `{}` for all signatures or `{"query":"hotel"}` to filter. Pass JavaScript in the `code` field of `execute`. This example lists cards on the first board.
 
 ```js
 async () => {
@@ -45,20 +47,18 @@ async () => {
 }
 ```
 
-Каждый вызов запускает отдельный QuickJS в рабочем потоке. Код получает методы TripFlow через JSON. Доступа к Node.js, файлам, токену и произвольным URL в гостевом API нет. Лимиты на вызов составляют 24 операции, 45 секунд и 32 МиБ для кучи QuickJS. Возвращайте нужные поля через `return`. Изменения применяются сразу, при ошибке проверьте состояние перед повтором. При одновременной правке одной карточки в браузере и через MCP возможна потеря изменений, поскольку частичное обновление выполняется через чтение и полную замену параметров.
+Each invocation runs QuickJS in a worker with 24 operations, 45 seconds and a 32 MiB heap. The guest receives TripFlow methods over JSON without direct access to Node.js, files, tokens or arbitrary URLs. Return only the fields you need. Changes apply immediately. Check state before retrying. Concurrent edits can overwrite one another because a partial edit reads and replaces the whole parameter set.
 
-## Подключение C# вместо демо
+## Connect to C#
 
-Запустите [backend](../Backend/README.md) с PostgreSQL. Для настоящего подбора и сметы настройте интеграцию C# с Python. В настройках процесса MCP-клиента укажите команду `node`, абсолютный путь к [src/server.ts](src/server.ts) в аргументах и передайте переменные среды.
+[Start the backend](../Backend/README.md) with PostgreSQL and configure [Python integration](../Backend/README.md#python-integration) for live search. Configure your MCP client to run `node` with the absolute path to [src/server.ts](src/server.ts).
 
-| Переменная | Значение |
+| Variable | Value |
 |---|---|
-| `TRIPFLOW_DEMO` | Уберите или задайте `0`. Значение `1` всегда выбирает локальное демо и игнорирует токен C# |
-| `TRIPFLOW_BACKEND_URL` | Адрес C# без /api, по умолчанию http://127.0.0.1:5080. Для удалённого сервера используйте HTTPS |
-| `TRIPFLOW_ACCESS_TOKEN` | Только значение accessToken из POST /api/auth/login тестового пользователя. При истечении сессии обновите переменную и перезапустите MCP |
+| `TRIPFLOW_DEMO` | Remove or set to `0`. A value of `1` forces the demo and ignores the C# token. |
+| `TRIPFLOW_BACKEND_URL` | C# origin without `/api`, default `http://127.0.0.1:5080`. Use HTTPS remotely. |
+| `TRIPFLOW_ACCESS_TOKEN` | Raw `accessToken` from `POST /api/auth/login` for one test account. Renew and restart MCP on expiry. |
 
-Не добавляйте токен в репозиторий или текст запроса агенту. Каждый процесс работает от имени одного аккаунта. Для просмотра в React используйте тот же аккаунт и подключение к тому же C#.
+Keep tokens out of prompts and Git. Open React with the same account and backend. Follow `generate` with `waitForResults`. Repeat for the same IDs while pending. Hotels and places finish independently. For partial results select available `items[].id` without `needsReview`. Run `recalculateBudget` for `not_started` or `stale`. Treat `isLowerBound` as a minimum.
 
-После `generate` вызывайте `waitForResults`. Если статус остался `pending`, повторите ожидание по тем же ID. У отелей и мест независимые статусы, при `partial` доступны найденные варианты. Выбирайте `items[].id` без флага `needsReview`. После выбора проверьте смету. При `not_started` или `stale` её запускает `recalculateBudget`. При `isLowerBound` итог является нижней границей.
-
-Проверки из каталога MCP — `npm run check` и `npm test`. Тесты используют локальный HTTP-сервер с тестовыми ответами. Для сквозного прогона через сайт выполните `npm run demo`.
+From `MCP/` run `npm run check` and `npm test` with mocked HTTP responses. Use `npm run demo` for the end-to-end example.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
+<title>Price evidence</title>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="#e7ebff" />
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff" />
+<text x="50" y="60" font-size="16" fill="#284dc8" font-weight="700" letter-spacing="1.5">ROOM RATE</text>
+<rect x="48" y="79" width="344" height="52" rx="10" fill="#f0f3ff" />
+<text x="62" y="113" font-size="21" fill="#284dc8" font-weight="700" >4 220 ₽  ×  2 rooms  ×  3 nights</text>
+<text x="50" y="171" font-size="20" fill="#52677c" font-weight="500" >Target</text>
+<text x="385" y="171" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">24 000 ₽</text>
+<text x="50" y="206" font-size="20" fill="#52677c" font-weight="500" >Offer</text>
+<text x="385" y="206" font-size="22" fill="#284dc8" font-weight="700" text-anchor="end">25 320 ₽</text>
+<text x="50" y="239" font-size="20" fill="#52677c" font-weight="500" >Hard limit</text>
+<text x="385" y="239" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">32 000 ₽</text>
+</svg>

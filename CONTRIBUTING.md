@@ -15,7 +15,7 @@
 | [React](Frontend/TripFlow/README.md) | `npm ci --prefix Frontend/TripFlow`, затем `npm run build --prefix Frontend/TripFlow`. Проверьте сценарий на широком и узком экране. |
 | Переносная сборка | `npm run build:demo --prefix Frontend/TripFlow`, затем `node Frontend/TripFlow/portable-dist/server.mjs`. Проверьте вход и расчёт без сети. |
 | [Backend](Backend/README.md) | `dotnet build Backend/TripFlow.Backend.csproj`, затем `node --test Backend/tests/planning.test.mjs`. Нужен Docker. |
-| [Python](API/README.md#тесты) | В `API/` выполните `python -m pip install -r requirements.txt` и `python -m unittest discover -s tests -v`. |
+| [Python](API/README.ru.md#тесты) | В `API/` выполните `python -m pip install -r requirements.txt` и `python -m unittest discover -s tests -v`. |
 | [MCP](MCP/README.md) | В `MCP/` выполните `npm ci`, `npm run check` и `npm test`. |
 
 ## Pull request

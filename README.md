@@ -1,122 +1,90 @@
 <div align="center">
 
-<img src="Frontend/TripFlow/public/favicon.svg" width="64" alt="">
+**English** · [Русский](README.ru.md) · [Overview](https://andzas.github.io/TripFlow/) · [API guide](API/README.md) · [Report an issue](https://github.com/AndZas/TripFlow/issues/new/choose)
 
-# TripFlow
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/tripflow.svg" alt="TripFlow"></a>
 
-**Куда поедем вместе?**
+**Plan a trip together. Compare the cost for everyone and vote on the plan you like.**
 
-Соберите несколько планов поездки на одной доске, сравните расходы всей группы и проголосуйте за вариант, который подходит всем.
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="186" src="docs/art/demo.svg" alt="Try the planner"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="docs/art/portal.svg" alt="Explore the API"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="docs/art/zip.svg" alt="Download ZIP"></a>
 
-[**Демо сайта**](https://andzas.github.io/TripFlow/demo/) · [**Демо API**](https://andzas.github.io/TripFlow/api/) · [Скачать для Windows x64](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip) · [Обзор проекта](https://andzas.github.io/TripFlow/) · [Python API](API/README.md) · [Все сборки](https://github.com/AndZas/TripFlow/releases/latest)
-
-[![Проверки](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml)
-[![Версия](https://img.shields.io/github/v/release/AndZas/TripFlow?color=24523e)](https://github.com/AndZas/TripFlow/releases/latest)
-[![Лицензия MIT](https://img.shields.io/badge/license-MIT-24523e)](LICENSE)
+[![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![Release](https://img.shields.io/github/v/release/AndZas/TripFlow?color=226554&label=release)](https://github.com/AndZas/TripFlow/releases/latest) [![Contributors](https://img.shields.io/github/contributors/AndZas/TripFlow?color=7553bb)](https://github.com/AndZas/TripFlow/graphs/contributors) [![Issues](https://img.shields.io/github/issues/AndZas/TripFlow?color=ad521e)](https://github.com/AndZas/TripFlow/issues) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](LICENSE)
 
 </div>
 
-![Две поездки в Москву на одной доске. Слева пять ночей и голос участника, справа выходные у набережной](docs/images/votes.png)
+<div align="center">
 
-*Один город, два разных плана. В карточке видны даты, бюджет, стоимость проживания на двоих и голоса. Скриншоты приложения сделаны в локальной сборке на учебных данных.*
+[The trip](#one-trip-two-plans) · [Python API](#inside-the-api) · [Downloads](#take-it-offline) · [Local setup](#run-locally) · [Code map](#code-map) · [Contributors](#contributors)
 
-## Попробовать без ключей
+</div>
 
-[**Запустить TripFlow на GitHub Pages →**](https://andzas.github.io/TripFlow/demo/)
+## One trip, two plans
 
-Сразу откроется доска с готовыми примерами. Нажмите **Создать вариант поездки** и выберите Москву, Казань, Санкт-Петербург или Нижний Новгород. Укажите даты и бюджет, выберите отель и места, проверьте смету и опубликуйте карточку.
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/vote.svg" width="365" alt="Two Moscow plans with group budgets and votes"></a>
 
-Чтобы посмотреть на доску глазами друга, нажмите **Войти как Максим → Вступить**. Проголосуйте и выберите Анну в меню сверху. Для своей доски откройте **Мои дашборды → Новый дашборд**.
+**Five nights or a weekend?** Anna has 75,000 ₽ for two people. Max would rather spend a weekend by the river. They can put both ideas on the same board and see who prefers which.
 
-Регистрация и установка не нужны. Варианты и цены учебные. Оба участника работают в одном браузере. Изменения сохраняются на этом устройстве до очистки данных сайта или нажатия **Сбросить демо**. Для совместной работы с разных устройств запустите [версию с backend](#локальный-запуск-с-backend).
+[Open the board](https://andzas.github.io/TripFlow/demo/) and choose **Создать вариант поездки** to add your own. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
 
-### Автономные сборки
+[Board screenshot](docs/images/votes.png) · [Trip settings](docs/images/parameters.png)
 
-| Система | Как запустить |
-|---|---|
-| **Windows x64** | [Скачайте ZIP](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip), распакуйте целиком и откройте **Start-TripFlow.cmd**. Node.js уже внутри. |
-| **macOS, Linux, Windows с Node.js 24** | [Скачайте компактный ZIP](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip), распакуйте и выполните `node server.mjs` в папке `TripFlow`. |
+<br clear="both">
 
-Откройте ссылку из окна сервера, если браузер не запустился автоматически. В **«Поездке в Москву»** уже есть два плана и черновик. Для полного подбора выберите Москву. Можно зарегистрировать второго участника в приватном окне на том же компьютере и проверить приглашение.
+### Keep the hotel, explore more places
+
+<a href="docs/images/hotel.png"><img align="left" src="docs/art/stay.svg" width="365" alt="Two rooms at 2,700 ₽ for five nights"></a>
+
+Pick **Бульварный дом**. Two rooms for five nights cost **27,000 ₽**. Ask for more options whenever you like. Your selection stays in place.
+
+Add the city museum at 650 ₽ per person and a free walk through Muzeon Park. A gallery with no ticket price would turn the estimate into a lower bound.
+
+[Hotel selection](docs/images/hotel.png) · [Places and tickets](docs/images/places.png)
+
+<br clear="both">
+
+### Check the total, then vote
+
+<a href="docs/images/budget.png"><img align="right" src="docs/art/sum.svg" width="365" alt="54,400 ₽ for two travelers"></a>
+
+Five nights mean six days of meals and local travel. With tickets and a 10% reserve, the total comes to **54,400 ₽**. That leaves **20,600 ₽**. Travel to the city is separate.
+
+Publish your plan. Use **Войти как Максим → Вступить** to join as Max and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
+
+[Cost breakdown](docs/images/budget.png) · [Full plan](docs/images/plan.png) · [Mobile](docs/images/mobile.png)
+
+<br clear="both">
 
 > [!NOTE]
-> Скачанные сборки работают без интернета. Сервер хранит данные в памяти до закрытия окна или `Ctrl+C`. Отели, места и ставки берутся из примеров. Для сохранения поездок между запусками используйте [версию с PostgreSQL](#локальный-запуск-с-backend).
+> Both [browser demos](https://andzas.github.io/TripFlow/) use sample data and a Russian interface. The planner supports Moscow, Kazan, Saint Petersburg and Nizhny Novgorod. Two profiles share one browser. Plans stay on this device until you reset the demo or clear site data. Use the [backend](#with-postgresql) to collaborate across devices.
 
-## От идеи до голосования
+## Inside the API
 
-### 1. Соберите компанию
+<a href="https://andzas.github.io/TripFlow/api/#console"><img align="left" src="docs/art/request.svg" width="365" alt="From POST to a completed task"></a>
 
-Создайте дашборд и отправьте ссылку друзьям. Каждый участник видит опубликованные варианты и собственные черновики. Владелец может заменить ссылку, если старая стала общедоступной.
+C# creates separate tasks for hotels and places. FastAPI checks sources and returns prices. After selection, a third task estimates everyday expenses. C# checks the card version and adds lodging and tickets once.
 
-![Дашборд поездки со ссылкой-приглашением и кнопкой создания варианта](docs/images/dashboard.png)
+[Open the API console](https://andzas.github.io/TripFlow/api/#console) to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
 
-### 2. Задайте условия
+[API walkthrough](API/README.md) · [HTTP contract](API/docs/CONTRACT.md) · [Research](API/docs/RESEARCH.md)
 
-Выберите город из подсказок, даты, число путешественников и бюджет **на всех**. Например, двое едут в Москву с 10 по 15 июня, хотят гулять по паркам и сходить в музей. Дорога до города в бюджет TripFlow не входит.
+<br clear="both">
 
-![Параметры поездки в Москву для двоих с бюджетом 75 тысяч рублей](docs/images/parameters.png)
+## Take it offline
 
-### 3. Выберите отель и места
+[All builds](https://github.com/AndZas/TripFlow/releases/latest) · [Checksums](https://github.com/AndZas/TripFlow/releases/latest/download/SHA256SUMS.txt)
 
-Цена отеля уже включает всю группу и все ночи. Запросите ещё варианты или уточните пожелания. Новые предложения дополнят список, а выбранный отель останется на месте. Для поездки без ночёвки можно сразу перейти к местам.
-
-![Выбор номера в «Бульварном доме» на пять ночей](docs/images/hotel.png)
-
-В список можно добавить несколько мест. Городской музей стоит 650 ₽ за человека, а вход в парк бесплатный. У галереи цена пока неизвестна. Если включить её в план, итог покажет нижнюю границу расходов.
-
-![Музей и парк выбраны, у галереи нет цены, экскурсия оплачивается за группу](docs/images/places.png)
-
-### 4. Сверьте смету
-
-В примере пять ночей и шесть дней. Проживание стоит 27 000 ₽, два билета в музей — 1 300 ₽. Вместе с питанием, транспортом и резервом получается **54 400 ₽ на двоих**. От целевых 75 000 ₽ остаётся **20 600 ₽**.
-
-![Смета с разбивкой по статьям и итогом на человека](docs/images/budget.png)
-
-### 5. Опубликуйте вариант
-
-<img align="right" src="docs/images/mobile.png" width="235" alt="Мобильная карточка с выбранным отелем и голосом">
-
-Чтобы обсудить идею сразу, опубликуйте черновик с городом, датами, числом участников и бюджетом. Отель и места можно выбрать позже.
-
-В **«Плане и расходах»** участники видят детали. Один участник может отдать один голос за каждую понравившуюся карточку. Если автор обновит план, голос сохранится, а интерфейс предложит подтвердить его или снять.
-
-[Посмотреть окно «План и расходы»](docs/images/plan.png) · [Как устроены версии карточек](Backend/README.md#подбор-и-смета)
-
-<br clear="right">
-
-## Как связаны сервисы
-
-```mermaid
-flowchart LR
-    R["React · TypeScript"] -->|"/api"| C["ASP.NET Core"]
-    M["MCP · Code Mode"] --> C
-    C --> DB[("PostgreSQL")]
-    C -->|"Задачи и опрос"| P["FastAPI"]
-    P --> S["DeepSeek · Geoapify · веб-источники"]
-    P --> D["Ставки расходов и кэш"]
-```
-
-| Компонент | Что внутри |
+| Platform | Start the portable demo |
 |---|---|
-| [Python API](API/README.md) | Разбор пожеланий, поиск с проверкой источников, оценка расходов, повторное использование результатов и кабинет разработчика |
-| [Backend](Backend/README.md) | Аккаунты, приглашения, права, голоса, версии карточки, фоновый опрос API и итоговая смета |
-| [Frontend](Frontend/TripFlow/README.md) | React 19, TypeScript, Vite, пошаговый редактор и автономная сборка |
-| [MCP](MCP/README.md) | Управление поездкой из агента, локальная демонстрация и подключение к C# |
-| [Общие данные](shared/README.md) | Стартовый справочник городов с координатами |
+| [Windows x64](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip) | Extract the whole ZIP and double-click **Start-TripFlow.cmd**. Node.js is bundled. |
+| [macOS, Linux or Windows](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip) | Install Node.js 24 and run `node server.mjs` inside the extracted `TripFlow` directory. |
 
-### Что делает Python API
+If the browser stays closed, open the URL printed in the terminal. The [v1.3.1 release](https://github.com/AndZas/TripFlow/releases/tag/v1.3.1) includes the full Moscow example. Use a private window to join with another test account on the same computer. Changes last until the server stops.
 
-Отели и места ищутся независимо. C# сохраняет версию карточки, отправляет две задачи и после `202 Accepted` опрашивает путь из `Location`. После выбора Python оценивает дополнительные расходы. C# добавляет отель и билеты один раз и применяет результат только к подходящей версии.
+## Run locally
 
-[**Попробуйте кабинет API**](https://andzas.github.io/TripFlow/api/). Выберите город, запросите ещё варианты и откройте «Запрос и результат JSON». В [консоли](https://andzas.github.io/TripFlow/api/#console) можно менять тело POST, опрашивать задачу и проверять ошибки. Демо имитирует ответы на учебных данных в браузере.
+### Frontend only
 
-[![Конструктор API с источниками стоимости отелей](API/docs/images/results.png)](https://andzas.github.io/TripFlow/api/)
-
-[**Разбор реализации и галерея API**](API/README.md) · [Контракт](API/docs/CONTRACT.md) · [Примеры JSON](API/docs/BACKEND-HANDOFF.md) · [Эксперименты с источниками](API/docs/RESEARCH.md)
-
-## Запуск фронтенда без backend
-
-Понадобится Node.js 24. Выполните из корня репозитория и нажмите **Открыть демо** по адресу Vite.
+Use Node.js 24. From the repository root, run these commands and select **Открыть демо** on the Vite page.
 
 ```sh
 cd Frontend/TripFlow
@@ -124,9 +92,9 @@ npm ci
 npm run dev
 ```
 
-## Локальный запуск с backend
+### With PostgreSQL
 
-Для аккаунтов и постоянной базы нужны Docker с Linux-контейнерами и Node.js 24. В `Backend/.env` задайте `TRIPFLOW_POSTGRES_PASSWORD` со своим локальным паролем. Из корня выполните команды ниже.
+Start Docker with Linux containers. Set `TRIPFLOW_POSTGRES_PASSWORD` in `Backend/.env` and run the following from the repository root.
 
 ```sh
 docker compose -f Backend/compose.yaml up --build -d
@@ -135,22 +103,50 @@ npm ci
 npm run dev:backend
 ```
 
-Проверьте [состояние C#](http://127.0.0.1:5080/api/health), откройте адрес Vite и зарегистрируйтесь. Для живого подбора укажите в `Backend/.env` ключ `API_TRIPFLOW` от [кабинета Python](API/docs/PORTAL.md#получение-api-ключа). Для расширенного поиска городов нужен `GEOAPIFY_API_KEY`. После изменения настроек пересоздайте контейнер backend. [Подробности интеграции](Backend/README.md#связь-с-python) · [Запуск FastAPI](API/README.md#локальный-запуск)
+Check [backend health](http://127.0.0.1:5080/api/health), open the Vite URL and register. For live recommendations, set `API_TRIPFLOW` in `Backend/.env` to a key from the [Python portal](API/README.md#developer-portal). Add `GEOAPIFY_API_KEY` for more cities. Recreate the backend container after editing its environment.
 
-<details>
-<summary>Внешние стенды и размещение</summary>
+[Run FastAPI](API/README.md#local-setup) · [Connect C#](Backend/README.md#python-integration) · [Deploy on Amvera](Backend/README.md#amvera) · [Render](API/README.md#render)
 
-Студенческие стенды могут быть остановлены. Демо на GitHub Pages, ZIP-сборки и скриншоты доступны независимо от них.
+## Code map
 
-- [Приложение на Amvera](https://tripflow-web-vitaly113.waw0.amvera.dev/) · [Размещение React и C#](Backend/README.md#деплой-tripflow-на-amvera)
-- [Кабинет Python](https://tripflow-api-x1p5.onrender.com/portal) · [Swagger](https://tripflow-api-x1p5.onrender.com/docs) · [Размещение на Render](API/README.md#размещение-на-render)
+| Component | Responsibility |
+|---|---|
+| <a href="Frontend/TripFlow/README.md"><img width="130" src="docs/art/tag-frontend.svg" alt="React client"></a> | Trip editor, board, comparisons and voting |
+| <a href="Backend/README.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="ASP.NET Core"></a> | Accounts, invitations, access rules, votes, task polling and final totals |
+| <a href="API/README.md"><img width="130" src="docs/art/tag-python.svg" alt="FastAPI"></a> | Preference parsing, search, price evidence, expense estimates and metrics |
+| <a href="MCP/README.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Create a draft and plan a trip from an agent |
+| <a href="shared/README.md"><img width="130" src="docs/art/tag-data.svg" alt="Shared data"></a> | Four starter cities and their coordinates |
+
+<details><summary>Service diagram</summary>
+
+```mermaid
+flowchart LR
+    R["React · TypeScript"] -->|"/api"| C["ASP.NET Core"]
+    M["MCP · Code Mode"] --> C
+    C --> DB[("PostgreSQL")]
+    C -->|"Tasks and polling"| P["FastAPI"]
+    P --> S["DeepSeek · Geoapify · web sources"]
+    P --> D["Rates and cache"]
+```
 
 </details>
 
-## О проекте
+## Contributors
 
-TripFlow — курсовой проект команды из трёх студентов. В [истории исследований](API/docs/RESEARCH.md) собраны эксперименты с моделями, источниками и оценкой цен. [Ранние требования](docs/mvp-functional-requirements.md) сохранены как история разработки.
+Three students built TripFlow as a university project. Explore each contributor’s GitHub profile.
 
-Код опубликован под [MIT](LICENSE). Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](API/docs/EXTERNAL_APIS.md).
+<div align="center">
 
-[Участие в проекте](CONTRIBUTING.md) · [Правила общения](CODE_OF_CONDUCT.md) · [Доступность](ACCESSIBILITY.md) · [Безопасность](SECURITY.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
+<a href="https://github.com/AndZas"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/151849236?s=160&amp;v=4" alt="@AndZas"></a> &nbsp; &nbsp; <a href="https://github.com/am1rch1k"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180551499?s=160&amp;v=4" alt="@am1rch1k"></a> &nbsp; &nbsp; <a href="https://github.com/VitalyLoktev"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180186280?s=160&amp;v=4" alt="@VitalyLoktev"></a>
+
+[@AndZas](https://github.com/AndZas) · [@am1rch1k](https://github.com/am1rch1k) · [@VitalyLoktev](https://github.com/VitalyLoktev)
+
+</div>
+
+[Commit history](https://github.com/AndZas/TripFlow/graphs/contributors) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Accessibility](ACCESSIBILITY.md) · [Security](SECURITY.md)
+
+[Early requirements](docs/mvp-functional-requirements.md) · [Research notes](API/docs/RESEARCH.md) · [MIT license](LICENSE)
+
+Room photos come from the teaching prototype. Muzeon Park photo by [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). See [third-party data terms](API/docs/EXTERNAL_APIS.md).
+
+[↑ Back to the tour](#one-trip-two-plans)

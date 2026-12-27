@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="180" viewBox="0 0 1080 180" font-family="Arial, Helvetica, sans-serif">
+<title>TripFlow · Backend</title>
+<defs>
+<clipPath id="crop">
+<rect width="1080" height="180" rx="26"/>
+</clipPath>
+</defs>
+<g clip-path="url(#crop)">
+<rect x="0" y="0" width="1080" height="180" rx="0" fill="#101e3f" />
+<circle cx="937" cy="221" r="32" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="56" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="80" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="104" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="128" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="152" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="176" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="200" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="224" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="248" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="272" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<circle cx="937" cy="221" r="296" fill="none" stroke="#ffc397" stroke-width="1.7" opacity=".23"/>
+<g transform="translate(75 90) scale(0.8)" >
+<circle cx="0" cy="0" r="50" fill="#ffc397" />
+<circle cx="0" cy="0" r="34" fill="none" stroke="#101e3f" stroke-width="2.8"/>
+<path d="M-25 25 -10 -10 25 -25 10 10Z" fill="#101e3f" />
+<path d="M-18 18 -7 -7 7 7Z" fill="#ffc397" />
+<circle cx="0" cy="0" r="4" fill="#ffc397" />
+<path d="M0 -40v10 M0 40v-10 M-40 0h10 M40 0h-10" fill="none" stroke="#101e3f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="145" y="90" font-size="48" fill="#ffffff" font-weight="700" letter-spacing="-2">TripFlow  /  Backend</text>
+<text x="148" y="130" font-size="22" fill="#ffc397" font-weight="600" >ASP.NET Core   /   PostgreSQL</text>
+<g transform="translate(900 90) rotate(-12)" >
+<rect x="-111" y="-50" width="222" height="100" rx="18" fill="#ffc397" stroke="#ffffff" stroke-width="6"/>
+<path d="M-42 -46V46" fill="none" stroke="#101e3f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<text x="-76" y="9" font-size="25" fill="#101e3f" font-weight="700" text-anchor="middle">02</text>
+<text x="35" y="19" font-size="53" fill="#101e3f" font-weight="800" text-anchor="middle">C#</text>
+</g>
+<g transform="translate(729 46) scale(0.8)" >
+<path d="M0 -20 5 -6 19 -6 8 3 12 17 0 9 -12 17 -8 3 -19 -6 -5 -6Z" fill="#ffc397" />
+</g>
+<g transform="translate(1030 124) scale(0.5)" >
+<path d="M0 -20 5 -6 19 -6 8 3 12 17 0 9 -12 17 -8 3 -19 -6 -5 -6Z" fill="#ffc397" />
+</g>
+</g>
+</svg>

@@ -1,0 +1,161 @@
+<div align="center">
+
+[English](README.md) · **Русский** · [Обзор](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
+
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/tripflow.svg" alt="TripFlow"></a>
+
+**Предложите поездку, сравните расходы всей группы и проголосуйте за лучший план.**
+
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="186" src="docs/art/demo-ru.svg" alt="Демо сайта"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="docs/art/portal-ru.svg" alt="Демо API"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="docs/art/zip-ru.svg" alt="Скачать ZIP"></a>
+
+[![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![Release](https://img.shields.io/github/v/release/AndZas/TripFlow?color=226554&label=release)](https://github.com/AndZas/TripFlow/releases/latest) [![Contributors](https://img.shields.io/github/contributors/AndZas/TripFlow?color=7553bb)](https://github.com/AndZas/TripFlow/graphs/contributors) [![Issues](https://img.shields.io/github/issues/AndZas/TripFlow?color=ad521e)](https://github.com/AndZas/TripFlow/issues) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](LICENSE)
+
+</div>
+
+<div align="center">
+
+[Поездка](#одна-поездка-два-плана) · [Python API](#как-работает-api) · [Скачать](#автономные-сборки) · [Запуск](#запуск-фронтенда-без-backend) · [Код](#как-связаны-сервисы) · [Команда](#команда)
+
+</div>
+
+## Одна поездка, два плана
+
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/vote-ru.svg" width="365" alt="Два плана поездки в Москву с бюджетами и голосами"></a>
+
+**Пять ночей или выходные?** Анна планирует поездку в Москву с бюджетом 75 000 ₽ на двоих. Максиму больше нравятся выходные у набережной. На общей доске видно, какой вариант поддерживают друзья.
+
+[Откройте доску](https://andzas.github.io/TripFlow/demo/) и нажмите **Создать вариант поездки**. Черновик видит только автор. Для публикации достаточно города, дат, числа путешественников и бюджета.
+
+[Доска с голосами](docs/images/votes.png) · [Выбор города](docs/images/parameters.png)
+
+<br clear="both">
+
+### Отель оставим, а куда сходим?
+
+<a href="docs/images/hotel.png"><img align="left" src="docs/art/stay-ru.svg" width="365" alt="Два номера по 2 700 ₽ на пять ночей"></a>
+
+Выберите **Бульварный дом**. Два номера на пять ночей стоят **27 000 ₽**. Если попросить ещё варианты, выбранный отель останется в плане.
+
+Добавьте городской музей за 650 ₽ с человека и бесплатный парк «Музеон». Если включить галерею без известной цены, итог покажет нижнюю границу расходов.
+
+[Выбор отеля](docs/images/hotel.png) · [Места и билеты](docs/images/places.png)
+
+<br clear="both">
+
+### Хватит ли бюджета?
+
+<a href="docs/images/budget.png"><img align="right" src="docs/art/sum-ru.svg" width="365" alt="54 400 ₽ за двоих"></a>
+
+Пять ночей означают шесть дней питания и поездок по городу. Вместе с билетами и резервом 10% получается **54 400 ₽**. Остаётся **20 600 ₽**. Дорогу до города считаем отдельно.
+
+Опубликуйте вариант. Нажмите **Войти как Максим → Вступить** и проголосуйте. Если автор обновит план, голос сохранится. Максим сможет подтвердить его или снять.
+
+[Смета](docs/images/budget.png) · [План поездки](docs/images/plan.png) · [На телефоне](docs/images/mobile.png)
+
+<br clear="both">
+
+> [!NOTE]
+> Оба [демо](https://andzas.github.io/TripFlow/) используют учебные данные. Доступны Москва, Казань, Санкт-Петербург и Нижний Новгород. Оба участника работают в одном браузере. Поездки сохраняются на устройстве до очистки данных сайта или нажатия **Сбросить демо**. Для разных устройств нужен [backend](#локальный-запуск-с-backend).
+
+## Как работает API
+
+<a href="https://andzas.github.io/TripFlow/api/#console"><img align="left" src="docs/art/request.svg" width="365" alt="От отправки запроса до результата"></a>
+
+C# отправляет отдельные задачи на отели и места. FastAPI сверяет источники и возвращает цены. После выбора третья задача оценивает ежедневные расходы. C# добавляет отель и билеты один раз и проверяет версию карточки.
+
+[Откройте консоль API](https://andzas.github.io/TripFlow/api/#console), измените JSON и попробуйте повторить запрос с прежним ID. Симулятор работает в вашей вкладке.
+
+[Руководство API](API/README.ru.md) · [Контракт](API/docs/CONTRACT.md) · [Исследования](API/docs/RESEARCH.md)
+
+<br clear="both">
+
+## Автономные сборки
+
+[Релиз v1.3.1](https://github.com/AndZas/TripFlow/releases/tag/v1.3.1) · [Контрольные суммы](https://github.com/AndZas/TripFlow/releases/latest/download/SHA256SUMS.txt)
+
+| Система | Как запустить |
+|---|---|
+| **Windows x64** | [Скачайте ZIP](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip), распакуйте целиком и откройте **Start-TripFlow.cmd**. Node.js уже внутри. |
+| **macOS, Linux, Windows с Node.js 24** | [Скачайте компактный ZIP](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip), распакуйте и выполните `node server.mjs` в папке `TripFlow`. |
+
+Откройте ссылку из окна сервера, если браузер не запустился автоматически. В **«Поездке в Москву»** уже есть два плана и черновик. Для полного подбора выберите Москву. Можно зарегистрировать второго участника в приватном окне на том же компьютере и проверить приглашение.
+
+> [!NOTE]
+> Скачанные сборки работают без интернета. Сервер хранит данные в памяти до закрытия окна или `Ctrl+C`. Отели, места и ставки берутся из примеров. Для сохранения поездок между запусками используйте [версию с PostgreSQL](#локальный-запуск-с-backend).
+
+## Запуск фронтенда без backend
+
+Понадобится Node.js 24. Выполните из корня репозитория и нажмите **Открыть демо** по адресу Vite.
+
+```sh
+cd Frontend/TripFlow
+npm ci
+npm run dev
+```
+
+## Локальный запуск с backend
+
+Для аккаунтов и постоянной базы нужны Docker с Linux-контейнерами и Node.js 24. В `Backend/.env` задайте `TRIPFLOW_POSTGRES_PASSWORD` со своим локальным паролем. Из корня выполните команды ниже.
+
+```sh
+docker compose -f Backend/compose.yaml up --build -d
+cd Frontend/TripFlow
+npm ci
+npm run dev:backend
+```
+
+Проверьте [состояние C#](http://127.0.0.1:5080/api/health), откройте адрес Vite и зарегистрируйтесь. Для живого подбора укажите в `Backend/.env` ключ `API_TRIPFLOW` от [кабинета Python](API/docs/PORTAL.md#получение-api-ключа). Для расширенного поиска городов нужен `GEOAPIFY_API_KEY`. После изменения настроек пересоздайте контейнер backend. [Подробности интеграции](Backend/README.ru.md#связь-с-python) · [Запуск FastAPI](API/README.ru.md#локальный-запуск)
+
+<details>
+<summary>Внешние стенды и размещение</summary>
+
+Студенческие стенды могут быть остановлены. Демо на GitHub Pages, ZIP-сборки и скриншоты доступны независимо от них.
+
+- [Приложение на Amvera](https://tripflow-web-vitaly113.waw0.amvera.dev/) · [Размещение React и C#](Backend/README.ru.md#деплой-tripflow-на-amvera)
+- [Кабинет Python](https://tripflow-api-x1p5.onrender.com/portal) · [Swagger](https://tripflow-api-x1p5.onrender.com/docs) · [Размещение на Render](API/README.ru.md#размещение-на-render)
+
+</details>
+
+## Как связаны сервисы
+
+| Компонент | Что внутри |
+|---|---|
+| <a href="API/README.ru.md"><img width="130" src="docs/art/tag-python.svg" alt="Python API"></a> | Разбор пожеланий, поиск с проверкой источников, оценка расходов, повторное использование результатов и кабинет разработчика |
+| <a href="Backend/README.ru.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="Backend"></a> | Аккаунты, приглашения, права, голоса, версии карточки, фоновый опрос API и итоговая смета |
+| <a href="Frontend/TripFlow/README.ru.md"><img width="130" src="docs/art/tag-frontend.svg" alt="Frontend"></a> | React 19, TypeScript, Vite, пошаговый редактор и автономная сборка |
+| <a href="MCP/README.ru.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Управление поездкой из агента, локальная демонстрация и подключение к C# |
+| <a href="shared/README.ru.md"><img width="130" src="docs/art/tag-data.svg" alt="Общие данные"></a> | Стартовый справочник городов с координатами |
+
+<details><summary>Схема обмена</summary>
+
+```mermaid
+flowchart LR
+    R["React · TypeScript"] -->|"/api"| C["ASP.NET Core"]
+    M["MCP · Code Mode"] --> C
+    C --> DB[("PostgreSQL")]
+    C -->|"Задачи и опрос"| P["FastAPI"]
+    P --> S["DeepSeek · Geoapify · веб-источники"]
+    P --> D["Ставки расходов и кэш"]
+```
+
+</details>
+
+## Команда
+
+TripFlow — курсовой проект трёх студентов. Вот кто работал над каждой частью.
+
+<div align="center">
+
+<a href="https://github.com/AndZas"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/151849236?s=160&amp;v=4" alt="@AndZas"></a> &nbsp; &nbsp; <a href="https://github.com/am1rch1k"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180551499?s=160&amp;v=4" alt="@am1rch1k"></a> &nbsp; &nbsp; <a href="https://github.com/VitalyLoktev"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180186280?s=160&amp;v=4" alt="@VitalyLoktev"></a>
+
+[@AndZas](https://github.com/AndZas) · [@am1rch1k](https://github.com/am1rch1k) · [@VitalyLoktev](https://github.com/VitalyLoktev)
+
+</div>
+
+[Вклад участников](https://github.com/AndZas/TripFlow/graphs/contributors) · [Как помочь](CONTRIBUTING.md) · [Общение](CODE_OF_CONDUCT.md) · [Доступность](ACCESSIBILITY.md) · [Безопасность](SECURITY.md)
+
+[Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](API/docs/RESEARCH.md) · [Лицензия MIT](LICENSE)
+
+Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](API/docs/EXTERNAL_APIS.md).
+
+[↑ К началу обзора](#одна-поездка-два-плана)

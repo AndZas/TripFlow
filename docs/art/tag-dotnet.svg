@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="64" viewBox="0 0 246 64" font-family="Arial, Helvetica, sans-serif">
+<title>ASP.NET</title>
+<rect x="1" y="1" width="244" height="62" rx="12" fill="#ffcb9c" />
+<path d="M65 3V61" fill="none" stroke="#452547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7" opacity=".58"/>
+<g transform="translate(33 32)" >
+<path d="M-16 -12q16 -12 32 0v24q-16 12 -32 0ZM-16 -12q16 12 32 0M-16 0q16 12 32 0" fill="none" stroke="#452547" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="82" y="42" font-size="28" fill="#452547" font-weight="700" >ASP.NET</text>
+<path d="M210 40l15 -15m-14 0h14v14" fill="none" stroke="#452547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

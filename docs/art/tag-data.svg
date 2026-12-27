@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="64" viewBox="0 0 246 64" font-family="Arial, Helvetica, sans-serif">
+<title>JSON</title>
+<rect x="1" y="1" width="244" height="62" rx="12" fill="#a4eddc" />
+<path d="M65 3V61" fill="none" stroke="#103f34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7" opacity=".58"/>
+<g transform="translate(33 32)" >
+<path d="M0 17Q-27 -12 0 -18Q27 -12 0 17ZM-5 -5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" fill="none" stroke="#103f34" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="82" y="42" font-size="28" fill="#103f34" font-weight="700" >JSON</text>
+<path d="M210 40l15 -15m-14 0h14v14" fill="none" stroke="#103f34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

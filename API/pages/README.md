@@ -1,19 +1,29 @@
-# TripFlow API на GitHub Pages
+<div align="center">
 
-[Кабинет](https://andzas.github.io/TripFlow/api/) · [Консоль](https://andzas.github.io/TripFlow/api/#console) · [Руководство FastAPI](../README.md)
+**English** · [Русский](README.ru.md) · [TripFlow](../../README.md) · [FastAPI guide](../README.md)
 
-Откройте конструктор, выберите Казань и в настройках поставьте лимит на места **0 ₽**. Нажмите **Подобрать только места**. В результате останется парк «Чёрное озеро». В блоке **Запрос и результат JSON** нажмите **Изменить запрос в консоли**. Поменяйте `maxTotalRub` на `null`, отправьте POST и через две секунды проверьте GET. Теперь в выдачу может попасть и музей.
+<a href="https://andzas.github.io/TripFlow/api/"><img width="100%" src="../../docs/art/play.svg" alt="TripFlow API · GitHub Pages"></a>
 
-## Что можно проверить
+**Test the task lifecycle in your browser without credentials.**
 
-- **Конструктор** показывает четыре города из [справочника](../../shared/data/destinations.json). Для отеля цена равна ставке за номер × число человек × число ночей. В смете учитываются все дни, включая день отъезда. Ставки доступны по [ссылке на каталог](https://andzas.github.io/TripFlow/api/catalog.html). Слова «метро», «завтрак», «музей», «прогулка», «парк» и «бесплатно» влияют на порядок. Сложные условия и отрицания требуют полноценного разбора на сервере.
-- **Консоль API** имитирует POST для подбора и сметы, GET для чтения задачи, повтор запроса, конфликт ID и основные ошибки ввода. Проверяется часть ограничений [контракта](../docs/CONTRACT.md). Автоматическая проверка учебного ключа выключена при первом входе. Включите её, попробуйте запрос до выпуска ключа, после выпуска и после отзыва.
-- **Журнал и метрики** учитывают начальные примеры и ваши действия. В разделе **Пользователи** можно одобрить учебную заявку и изменить роль. **Сбросить демо** вернёт исходное состояние кабинета. Демо доски путешественников хранится отдельно.
+<a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="../../docs/art/portal.svg" alt="Explore the API"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/#console"><img width="186" src="../../docs/art/console.svg" alt="JSON console"></a>
 
-## Сборка
+</div>
 
-Выполните [команды проверки Pages](../../Frontend/TripFlow/README.md#проверка-статической-версии) из папки фронтенда. Нужны Node.js 24 и Chrome для тестов. [Сборщик](build.mjs) использует HTML, стили и модули [кабинета](../tripflow_api/portal_assets/), подключает [локальный обработчик](demo.js) в копии для Pages и создаёт страницу каталога из [учебных ставок](catalog.js). Фотографии загружаются из соседнего каталога `demo/demo-media/` той же сборки.
+## Try a free visit
 
-[Задачи](tasks.js) и [метрики](metrics-demo.js) работают в браузере. Правило `connect-src 'none'` блокирует сетевые вызовы из кабинета демо. Последние 150 задач, до 1 500 записей об обращениях и состояние тестовых профилей хранятся в `sessionStorage` вкладки. При недоступном хранилище изменения остаются в памяти до перезагрузки. Вводите только учебные данные. На GitHub Pages нет сервера FastAPI, адреса для интеграции и настоящих ключей.
+Choose Kazan in the builder and set the admission ceiling to **0 ₽**. Click **Подобрать только места**. Only Black Lake Park qualifies. Expand **Запрос и результат JSON → Изменить запрос в консоли**, change `maxTotalRub` to `null` and send POST. Check GET after two seconds. The museum can now appear too.
 
-[Проверка в Chrome](../../Frontend/TripFlow/tests/api-pages.test.mjs) проходит от выбора отеля до сметы, повторяет запрос в консоли и проверяет журнал, роли и мобильную навигацию. [Workflow Pages](../../.github/workflows/pages.yml) публикует оба демо из `main` после успешных тестов.
+## What runs locally
+
+- **Builder** uses the four [starter cities](../../shared/data/destinations.json). Multiply nightly rate by people and nights. Daily expenses include departure day. See the [rate sheet](https://andzas.github.io/TripFlow/api/catalog.html). A few Russian words for metro, breakfast, museums, walks, parks and free entry influence ranking. Complex conditions need the live service.
+- **Console** simulates POST, GET, retries, conflicts and a subset of [input checks](../docs/CONTRACT.md). Enable key checking, send a request, issue a demo key, try again and revoke it.
+- **Activity and metrics** include example history and your own actions. You can approve a sample account, change its role or reset the sandbox independently of the planner.
+
+## Build and test
+
+Follow the [static build steps](../../Frontend/TripFlow/README.md#static-preview) with Node.js 24 and Chrome. [build.mjs](build.mjs) assembles the [portal assets](../tripflow_api/portal_assets/), replaces the network handler with [demo.js](demo.js) in the assembled copy and generates a price sheet from [catalog.js](catalog.js). Photos come from the neighboring `demo/demo-media/` directory.
+
+[Tasks](tasks.js) and [metrics](metrics-demo.js) run in the browser. The demo sets `connect-src 'none'`. It keeps up to 150 tasks, 1,500 request entries and sample profiles in tab-scoped `sessionStorage`. If storage is unavailable, state lasts until refresh. Use sample data only. Pages provides no FastAPI endpoint or live credentials.
+
+The [Chrome test](../../Frontend/TripFlow/tests/api-pages.test.mjs) covers search, estimates, console retries, log, accounts and mobile navigation. The [Pages workflow](../../.github/workflows/pages.yml) publishes both demos from `main`.

@@ -1,138 +1,104 @@
-# TripFlow · Backend
+<div align="center">
 
-[Главная](../README.md) · [Docker](#запуск-для-показа-через-docker) · [Swagger](#проверка-через-swagger) · [Подбор](#связь-с-python) · [Проверка](#интеграционная-проверка)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Docker](#docker) · [Swagger](#swagger) · [Python](#python-integration) · [Tests](#integration-test)
 
-ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, приглашения, карточки и голоса. EF Core хранит состояние в PostgreSQL. После перезапуска фоновая служба продолжает опрос принятых задач Python.
+<a href="../README.md"><img width="100%" src="../docs/art/backend.svg" alt="TripFlow Backend"></a>
 
-![Две карточки с разными бюджетами и состояниями голосования в клиенте TripFlow](../docs/images/votes.png)
+**Accounts, shared boards, votes and versioned trip estimates.**
 
-*Экран демонстрационного клиента. Для проверки серверных прав используйте два аккаунта и отдельную базу.*
+</div>
 
-## Жизненный цикл карточки
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/vote.svg" width="365" alt="Votes on a shared board"></a>
 
-| Действие | Где искать реализацию |
+The ASP.NET Core Minimal API stores accounts, memberships, cards and votes in PostgreSQL through EF Core. A worker resumes polling accepted Python tasks after a restart.
+
+The author can publish before searching. When a card changes from version 3 to 4, votes on version 3 still count. `myVoteNeedsReview` prompts each voter to confirm or withdraw. A late estimate for version 3 cannot replace the version 4 estimate.
+
+<br clear="both">
+
+## Card lifecycle
+
+| Responsibility | Code |
 |---|---|
-| Вход, выдача и завершение сессии | [Accounts.cs](Accounts.cs) |
-| Проверка членства, приглашение, публикация и голосование | [Dashboards.cs](Dashboards.cs) |
-| Подсказки городов и координаты | [DestinationSearch.cs](DestinationSearch.cs) |
-| Сохранение выбора и итоговая стоимость | [CardPlanning.cs](CardPlanning.cs) |
-| Отправка запроса и проверка результата | [PythonIntegration.cs](PythonIntegration.cs) · [PythonTaskWorker.cs](PythonTaskWorker.cs) |
-| Доступ к PostgreSQL и изменения схемы | [PostgresStore.cs](PostgresStore.cs) · [Миграции](Migrations/) |
+| Accounts and sessions | [Accounts.cs](Accounts.cs) |
+| Membership, invitations, publishing and voting | [Dashboards.cs](Dashboards.cs) |
+| Destinations | [DestinationSearch.cs](DestinationSearch.cs) |
+| Selections and totals | [CardPlanning.cs](CardPlanning.cs) |
+| Python requests and polling | [Integration](PythonIntegration.cs) · [Worker](PythonTaskWorker.cs) |
+| PostgreSQL | [Store](PostgresStore.cs) · [Migrations](Migrations/) |
 
-Автор может опубликовать вариант до расчёта. Если участник проголосовал за версию 3, а автор изменил выбор и сохранил версию 4, голос остаётся в счётчике. Клиент видит `myVoteNeedsReview` и предлагает подтвердить или снять голос. Результат сметы для версии 3 не применяется к версии 4.
+## Docker
 
-## Запуск для показа через Docker
-
-Запустите Docker Desktop с поддержкой Linux-контейнеров и укажите локальный пароль базы в `Backend/.env` через `TRIPFLOW_POSTGRES_PASSWORD`. Скопируйте репозиторий целиком. Backend использует общий справочник направлений. Из папки `Backend/` выполните:
+Clone the entire repository for [shared data](../shared/README.md). Start Docker Desktop with Linux containers. In `Backend/.env` set `TRIPFLOW_POSTGRES_PASSWORD` to a local password. From `Backend/` run the following.
 
 ```powershell
 docker compose up --build -d
 ```
 
-При первой сборке Docker скачает образы .NET и пакеты NuGet. Когда команда завершится, откройте [Swagger UI](http://127.0.0.1:5080/swagger) и проверьте `GET /api/health`. Для показа можно зарегистрировать тестового пользователя и создать дашборд по шагам ниже.
+Compose runs the server in Development with [Swagger UI](http://127.0.0.1:5080/swagger) and PostgreSQL. The backend applies migrations on startup. Check `docker compose ps` and `docker compose logs backend` if [health](http://127.0.0.1:5080/api/health) fails. `docker compose down` preserves the `postgres-data` volume.
 
-Compose запускает PostgreSQL и Backend в режиме `Development` со Swagger. При первом старте Backend применяет миграции к пустой базе. Данные PostgreSQL сохраняются в томе `postgres-data` после `docker compose down`.
+### .NET SDK
 
-Если Swagger не открывается, проверьте `docker compose ps` и `docker compose logs backend`. После показа остановите сервер командой `docker compose down`.
-
-## Запуск Backend через .NET
-
-Для локального запуска нужен .NET 10 SDK. Из каталога `Backend/` поднимите базу в Docker и запустите Backend:
+With .NET 10 SDK installed, start only PostgreSQL in Docker and run C# from `Backend/`.
 
 ```powershell
 docker compose up -d --wait postgres
 dotnet run --project .\TripFlow.Backend.csproj -- --urls http://127.0.0.1:5080 --environment Development
 ```
 
-## Локальный PostgreSQL через Docker Desktop
-
-В `Backend/.env` задайте `TRIPFLOW_POSTGRES_PASSWORD` с локальным паролем. Запустите Docker Desktop и выполните из `Backend/`:
+### PostgreSQL
 
 ```powershell
 docker compose up -d --wait postgres
 docker compose exec postgres psql -U tripflow -d tripflow -c "SELECT 1;"
 ```
 
-При первом запуске Docker скачает образ PostgreSQL 18. С компьютера база доступна на `127.0.0.1:5433`, имя базы и пользователь — `tripflow`. Порт можно изменить через `TRIPFLOW_POSTGRES_PORT`. Для другого сервера или отдельной тестовой базы задайте строку подключения через `ConnectionStrings__TripFlow` при запуске через .NET.
+The database and user are both `tripflow`. PostgreSQL 18 listens at `127.0.0.1:5433` on the host. Change `TRIPFLOW_POSTGRES_PORT` or use `ConnectionStrings__TripFlow` with the SDK to point to a separate database. Use `docker compose stop postgres` to pause the database. Deleting its volume destroys the data.
 
-`docker compose stop postgres` остановит базу. `docker compose down postgres` удалит контейнер с сохранением тома `postgres-data`. Удаление самого тома удаляет данные PostgreSQL.
+## Swagger
 
-## Деплой TripFlow на Render
+1. In [Swagger](http://127.0.0.1:5080/swagger) run `GET /api/health`. Expect `200` and `{"status":"ok"}`.
+2. Use `POST /api/auth/register` with a test email and a 10–128 character password. Use `POST /api/auth/login` for an existing account.
+3. Copy `accessToken` into **Authorize** without the `Bearer` prefix. Verify `GET /api/auth/me`.
+4. Create a board with `POST /api/dashboards` and `{"name":"Moscow trip"}`. Read it with `GET /api/dashboards`.
 
-[Blueprint](render.yaml) описывает один Docker Web Service с React и C# Backend и отдельную PostgreSQL. React обращается к `/api` на том же домене. Backend применяет миграции при старте и использует `TRIPFLOW_DATABASE_URL`, который Render берёт из настроек базы.
+Swagger writes to the app database. HTTP clients use `Content-Type: application/json` and `Authorization: Bearer <accessToken>`. Health, starter cities, registration and login are public. Board access requires ownership or membership. Field validation issues appear under `errors`. Sessions expire after 12 hours or logout. The database stores a token hash. For another frontend origin set `Cors__Origins__0`.
 
-1. В Render Dashboard выберите **New → Blueprint** и подключите репозиторий TripFlow.
-2. Выберите ветку с файлами деплоя и укажите `Backend/render.yaml` в **Blueprint Path**.
-3. В поле `PythonApi__ApiKey` укажите ключ TripFlow Python API, а в `GEOAPIFY_API_KEY` — ключ для поиска городов. Оба ключа остаются в C# Backend.
-4. Убедитесь, что Web Service и PostgreSQL выбраны на плане **Free**, затем запустите деплой. По завершении откройте выданный Render адрес и проверьте `/api/health`.
+<details>
+<summary>All 24 routes</summary>
 
-Перед созданием базы проверьте срок хранения данных и условия тарифа. [Настройка Blueprint](https://render.com/docs/infrastructure-as-code) · [Условия бесплатного тарифа](https://render.com/docs/free)
-
-## Деплой TripFlow на Amvera
-
-[Конфигурация Amvera](../amvera.yaml) собирает React и C# Backend через `Backend/Dockerfile` из корня репозитория. Приложение слушает порт 8080, React обращается к `/api` на том же домене.
-
-Создайте приложение и управляемую PostgreSQL в одном регионе. При создании базы укажите имя базы и пользователя `tripflow`. Публичный домен нужен приложению. Для подключения к базе возьмите внутренний домен для чтения и записи из вкладки «Домены». [Docker](https://docs.amvera.ru/applications/configuration/docker.html) · [PostgreSQL](https://docs.amvera.ru/databases/postgreSQL.html)
-
-| Имя | Тип | Значение |
-|---|---|---|
-| `TRIPFLOW_POSTGRES_HOST` | Переменная | Внутренний домен базы, например `cnpg-tripflow-db-rw` |
-| `TRIPFLOW_POSTGRES_PORT` | Переменная | `5432` |
-| `TRIPFLOW_POSTGRES_PASSWORD` | Секрет | Пароль пользователя базы |
-| `API_TRIPFLOW` | Секрет | Ключ TripFlow Python API для подбора и сметы |
-| `GEOAPIFY_API_KEY` | Секрет | Ключ поиска городов за пределами общего справочника |
-
-Загрузите ветку релиза из корня репозитория. После запуска проверьте `/api/health` на публичном домене приложения. Backend применит миграции при старте. [Деплой из Git](https://docs.amvera.ru/applications/git/secondary-origin.html) · [Переменные и секреты](https://docs.amvera.ru/applications/configuration/variables.html)
-
-## Проверка через Swagger
-
-Откройте [Swagger UI](http://127.0.0.1:5080/swagger). Страница доступна в режиме `Development`.
-
-1. Разверните `GET /api/health`, нажмите **Try it out**, затем **Execute**. Ответ `200` с `{"status":"ok"}` означает, что Backend работает и база доступна.
-2. Откройте `POST /api/auth/register`. Нажмите **Try it out** и введите тестовые email и пароль, например `{"email":"swagger@example.test","password":"local-example-password"}`. Если аккаунт уже создан, используйте `POST /api/auth/login` с теми же данными.
-3. Скопируйте `accessToken` из ответа. Нажмите **Authorize** и вставьте токен как есть, без префикса `Bearer`.
-4. Вызовите `GET /api/auth/me`, чтобы проверить вход. Затем попробуйте `POST /api/dashboards` с телом `{"name":"Поездка в Москву"}` и посмотрите результат через `GET /api/dashboards`.
-
-Запросы из Swagger сохраняются в той же базе, которую использует приложение. При первом запуске после перехода с JSON зарегистрируйте аккаунт заново.
-
-Проверка запуска без Swagger:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:5080/api/health
-```
-
-API принимает JSON с `Content-Type: application/json`. После регистрации или входа передавайте полученный `accessToken` в заголовке `Authorization: Bearer <accessToken>`. Доступ к дашборду получают его владелец и зарегистрированные участники, вступившие по приглашению.
-
-| Метод и путь | Действие |
+| Method and path | Effect |
 |---|---|
-| `GET /api/health` | Проверить доступность сервера |
-| `GET /api/destinations` | Получить направления из общего справочника |
-| `GET /api/destinations/search?q=Киото` | Найти город по названию. Требует сессию. Передайте `id` выбранной подсказки в `trip.destinationId` при сохранении карточки |
-| `POST /api/auth/register` | Создать аккаунт и сессию. Тело с `email` и `password` |
-| `POST /api/auth/login` | Войти. Тело с `email` и `password` |
-| `GET /api/auth/me` | Получить идентификатор и email своего аккаунта |
-| `POST /api/auth/logout` | Завершить текущую сессию |
-| `GET /api/dashboards` | Получить список своих дашбордов |
-| `POST /api/dashboards` | Создать дашборд. Тело с `name` и необязательным `description` |
-| `GET /api/dashboards/{id}` | Получить дашборд с опубликованными карточками и своими черновиками |
-| `DELETE /api/dashboards/{id}` | Удалить дашборд со всеми карточками. Доступно владельцу |
-| `POST /api/dashboards/{id}/invite` | Выпустить токен приглашения. Доступно владельцу. Предыдущий токен перестаёт действовать |
-| `POST /api/dashboards/join` | Вступить по приглашению. Тело с `token` |
-| `POST /api/dashboards/{id}/cards` | Создать черновик с параметрами поездки |
-| `GET /api/dashboards/{id}/cards/{cardId}` | Прочитать карточку |
-| `PUT /api/dashboards/{id}/cards/{cardId}` | Заменить параметры поездки. Доступно автору |
-| `DELETE /api/dashboards/{id}/cards/{cardId}` | Удалить черновик или опубликованную карточку. Доступно автору |
-| `POST /api/dashboards/{id}/cards/{cardId}/publish` | Опубликовать карточку. Доступно автору |
-| `POST /api/dashboards/{id}/cards/{cardId}/generation` | Запустить подбор или запросить дополнительные варианты |
-| `PUT /api/dashboards/{id}/cards/{cardId}/hotel` | Сохранить выбор отеля и тарифа |
-| `PUT /api/dashboards/{id}/cards/{cardId}/attractions` | Сохранить список выбранных достопримечательностей |
-| `POST /api/dashboards/{id}/cards/{cardId}/budget` | Запустить расчёт бюджета по текущему выбору |
-| `PUT /api/dashboards/{id}/cards/{cardId}/vote` | Проголосовать или подтвердить голос. Тело с `cardVersion` |
-| `DELETE /api/dashboards/{id}/cards/{cardId}/vote` | Снять свой голос |
+| `GET /api/health` | Check server and database health |
+| `GET /api/destinations` | Read starter cities |
+| `GET /api/destinations/search?q=Киото` | Search by city name while signed in. Save the selected ID as `trip.destinationId`. |
+| `POST /api/auth/register` | Create an account and session with `email` and `password` |
+| `POST /api/auth/login` | Sign in with email and password |
+| `GET /api/auth/me` | Read your ID and email |
+| `POST /api/auth/logout` | End your session |
+| `GET /api/dashboards` | List your boards |
+| `POST /api/dashboards` | Create with `name` and optional `description` |
+| `GET /api/dashboards/{id}` | Read published cards and your own drafts |
+| `DELETE /api/dashboards/{id}` | Delete the board and its contents as owner |
+| `POST /api/dashboards/{id}/invite` | Replace the invitation token as owner |
+| `POST /api/dashboards/join` | Join with `token` |
+| `POST /api/dashboards/{id}/cards` | Create a private draft |
+| `GET /api/dashboards/{id}/cards/{cardId}` | Read one visible card |
+| `PUT /api/dashboards/{id}/cards/{cardId}` | Replace trip details as author |
+| `DELETE /api/dashboards/{id}/cards/{cardId}` | Remove your own card |
+| `POST /api/dashboards/{id}/cards/{cardId}/publish` | Publish your card |
+| `POST /api/dashboards/{id}/cards/{cardId}/generation` | Request the first or next batch |
+| `PUT /api/dashboards/{id}/cards/{cardId}/hotel` | Select a hotel and its rate |
+| `PUT /api/dashboards/{id}/cards/{cardId}/attractions` | Replace the selected places |
+| `POST /api/dashboards/{id}/cards/{cardId}/budget` | Recalculate the estimate |
+| `PUT /api/dashboards/{id}/cards/{cardId}/vote` | Vote or confirm using `cardVersion` |
+| `DELETE /api/dashboards/{id}/cards/{cardId}/vote` | Withdraw your vote |
 
-Без токена доступны проверка состояния, общий справочник, регистрация и вход. Пароль должен содержать от 10 до 128 символов. При ошибках проверки JSON с описанием проблемы содержит `status`, а ошибки отдельных полей возвращаются в `errors`.
+</details>
 
-Пример создания и публикации карточки из PowerShell:
+### Publish a card from PowerShell
+
+Use a fresh test account. The same calls work against the local Development instance.
 
 ```powershell
 $api = 'http://127.0.0.1:5080/api'
@@ -153,57 +119,63 @@ $card = Invoke-RestMethod $cards -Method Post -Headers $auth -ContentType 'appli
 Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 ```
 
-После редактирования опубликованной карточки предыдущий голос продолжает учитываться в `voteCount`. У проголосовавшего участника `myVoteNeedsReview` становится `true`. Чтобы подтвердить голос, клиент передаёт актуальное значение `version` карточки в поле `cardVersion`. При попытке проголосовать за старую версию сервер возвращает `409`.
+Confirm a vote with the current `version` as `cardVersion`. A stale version gets `409`. PostgreSQL stores Python request snapshots, results, selections and estimates in `jsonb` columns.
 
-Аккаунты, сессии, дашборды, участники, карточки, голоса и задачи Python хранятся в PostgreSQL. Снимки запросов Python, варианты, выбор и смета сохраняются в колонках `jsonb`. Сессия действует 12 часов или до выхода, в базе хранится хеш токена. Для запросов с другого origin добавьте его через `Cors__Origins__0`, например `http://localhost:5173`.
+### Deletion
 
-Для публикации достаточно валидных параметров поездки. Подбор и смету можно заполнить до или после публикации.
+Both card and board DELETE calls take no body and return `204 No Content` on success. A card deletion removes its votes. Deleting a board permanently removes all cards including drafts, votes, memberships and invitations. An expired session gets `401`, insufficient privileges get `403` and hidden or missing resources get `404`.
 
-## Удаление дашбордов и карточек
+## Search and estimates
 
-Оба запроса `DELETE` выполняются без тела и при успехе возвращают `204 No Content`. Удаление окончательное. Вместе с карточкой удаляются её голоса. При удалении дашборда удаляются все карточки (включая чужие и черновики) с голосами, записи об участии и приглашение.
+`GEOAPIFY_API_KEY` enables [city autocomplete](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/) beyond the starter list. On provider failure the server returns local matches or `503` when none match. It saves stable suggestion IDs and keeps a destination snapshot on the card. Older cards can still use `destinationId`.
 
-Запрос без действующей сессии получает `401`. Участник, пытающийся удалить дашборд или видимую карточку без нужных прав, получает `403`. Ответ `404` означает, что ресурс отсутствует или скрыт от пользователя. Этот же код возвращается при повторном удалении уже удалённого ресурса.
+For the following routes, `{card}` means `/api/dashboards/{dashboardId}/cards/{cardId}`. Only authors can change their cards.
 
-## Подбор и смета
-
-Для поиска новых городов укажите `GEOAPIFY_API_KEY` в `Backend/.env` или окружении. Общий справочник доступен и без ключа. Если поиск недоступен, маршрут подсказок возвращает совпадения из общего справочника или `503`, когда совпадений нет. Backend сохраняет подсказки с постоянными идентификаторами, а карточка хранит снимок выбранного направления в поле `destination`. Старые карточки Москвы читаются по `destinationId`. [Документация Geoapify](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/)
-
-Маршруты относятся к карточке (`{card} = /api/dashboards/{dashboardId}/cards/{cardId}`). Автор запускает подбор и смету и меняет выбор. Маршруты ниже описывают интерфейс C# для React. Состояние соединения с Python описано отдельно. Чтение карточки использует общие правила видимости. [Сценарии](../API/docs/SCENARIOS.md) · [JSON-схемы](../API/docs/BACKEND-HANDOFF.md)
-
-| Запрос | Тело и результат |
+| Route | Request |
 |---|---|
-| `POST {card}/generation` | `{"target":"all"}` запускает поиск обоих типов. Для отдельного типа используется `hotels` или `attractions` и необязательное `refinement`. Для поиска отеля можно указать желаемую сумму `targetHotelTotalRub`. Для замены посещения можно передать `replaceAttractionId` с ID выбранного варианта. |
-| `PUT {card}/hotel` | `{"hotelId":"<UUID варианта>"}` выбирает сохранённый вариант со снимком тарифа. `{"hotelId":null}` снимает выбор. |
-| `PUT {card}/attractions` | `{"attractionIds":["<UUID варианта>"]}` заменяет список. Пустой список снимает выбор. |
-| `POST {card}/budget` | Без тела. Backend берёт параметры, выбранные объекты, цены и включённые услуги из хранилища. |
-| `GET {card}` | Возвращает `recommendations`, `selection` и `budget` вместе с существующими полями карточки. |
+| `POST {card}/generation` | `{"target":"all"}`, or `hotels` or `attractions` with optional `refinement`. Use `targetHotelTotalRub` for lodging and `replaceAttractionId` when replacing a visit. |
+| `PUT {card}/hotel` | `{"hotelId":"<UUID>"}` or `{"hotelId":null}` to clear |
+| `PUT {card}/attractions` | `{"attractionIds":["<UUID>"]}` or an empty list |
+| `POST {card}/budget` | No body. Uses the stored selection, prices and included services. |
+| `GET {card}` | Read `recommendations`, `selection` and `budget` until the requested operations finish. |
 
-Запуск подбора и сметы возвращает `202` с расширенной карточкой после подтверждения Python. Изменение выбора возвращает `200` с той же структурой. Для сохранения выбора используются ID из `recommendations.*.items[].id`. Стабильный `candidate.objectId` используется при обмене с Python.
+C# returns `202` after at least one requested task is accepted, and `200` after saving a selection. Use `recommendations.*.items[].id` in React. The Python boundary uses `candidate.objectId`.
 
-Клиент опрашивает `GET {card}`, пока нужные статусы равны `pending`. Догенерация добавляет новый пакет к предыдущим вариантам. Уточнения накапливаются отдельно для отелей и мест до изменения города, дат или состава группы. `hasMore` равен `null` во время поиска. При сбое сохраняется прежняя выдача, а причина доступна в `recommendations.*.error`. По умолчанию запрашивается до трёх отелей и четырёх мест. Если есть полная смета, лимит определяется по доступному остатку с учётом стоимости заменяемого варианта.
+Search requests default to three hotels and four places. Additional batches preserve earlier options. Refinements accumulate per category until city, dates or party size change. While searching, `hasMore` is `null`. A failed search preserves earlier choices and reports `recommendations.*.error`. A complete estimate limits the new search by available funds, including any price released by a replacement.
 
-При изменении параметров или выбора версия карточки увеличивается, прежняя смета получает `stale`, а backend завершает старые попытки. Сохранение нового выбора ставит смету в очередь автоматически, если все оставшиеся варианты актуальны и Python настроен. После изменения параметров можно запустить смету вручную. При смене направления, дат или состава группы ранее выбранные варианты остаются видны с `needsReview: true`. Для новой сметы их надо обновить из новой выдачи или снять выбор.
+Changing trip details or selection increments the version and marks old estimates `stale`. Saving a current selection queues an estimate when Python is configured. After editing trip details, recalculate manually. Review or clear earlier choices flagged `needsReview` after changing city, dates or party size.
 
-### Связь с Python
+### Python integration
 
-Укажите выпущенный в кабинете ключ в `Backend/.env` как `API_TRIPFLOW=<ключ>`. При запуске из каталога `Backend/` его подхватывают `dotnet run` и Docker Compose. При необходимости ключ можно передать через переменную окружения `PythonApi__ApiKey`, которая имеет приоритет. [Инструкция по кабинету](../API/docs/PORTAL.md)
+Set `API_TRIPFLOW` in `Backend/.env` to a key issued by the [portal](../API/README.md#developer-portal). `PythonApi__ApiKey` takes precedence. The default `PythonApi__BaseUrl` is `https://tripflow-api-x1p5.onrender.com`. Development also accepts `http://127.0.0.1:8000`. Explicit requests without a key return `503`.
 
-Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Python](../API/docs/BACKEND-HANDOFF.md)
+Each search category and estimate has its own `taskId`. C# sends `trip.destination` with country, city and coordinates. After `202` it polls `Location` using the same `X-API-Key`, respects `Retry-After` and checks the card version. Lost responses use the saved POST body and ID or resume GET. A restart resumes outstanding tasks, including earlier requests using `destinationId`. If a legacy task is missing, start another. Timeout defaults to 300 seconds via `PythonApi__TaskTimeoutSeconds` and reports `TASK_TIMEOUT`.
 
-Backend создаёт отдельный `taskId` для каждой категории подбора и сметы. После `202 Accepted` фоновая служба читает `Location` с тем же `X-API-Key`, учитывает `Retry-After` и применяет `result` к актуальной версии карточки. Статусы читаются через `GET {card}`. При запуске обеих категорий ответ C# возвращает `202`, если Python принял хотя бы одну. Состояние каждой видно в её списке.
+C# adds lodging and admissions to Python’s expenses and rounds the per-person amount up. Missing overnight accommodation, unknown tickets or starting prices make the total a lower bound with `remainingRub: null`. [Request and response examples](../API/docs/BACKEND-HANDOFF.md)
 
-При временном сбое C# повторяет POST с сохранённым ID и телом либо продолжает GET. При перезапуске C# возобновляет незавершённые задачи. Для задач, сохранённых старым клиентом, C# пробует прочитать результат по ID. Если на Python такой задачи нет, можно запустить новую. По истечении срока попытка получает `failed` с кодом `TASK_TIMEOUT`. Срок по умолчанию 300 секунд, настройка `PythonApi__TaskTimeoutSeconds`.
+## Integration test
 
-C# добавляет стоимость отеля и известных посещений к расходам Python. Смета содержит итог и округлённую вверх сумму на человека. При ночёвке без выбранного отеля, неизвестной цене или цене «от» итог помечается как нижняя граница, `remainingRub` возвращается как `null`.
-
-## Интеграционная проверка
-
-Запустите сборку и проверку из корня репозитория.
+Run from the root with Node.js, Docker and the .NET SDK. The test starts isolated PostgreSQL with local substitutes for Geoapify and Python. It covers authorization, saved cities, retries, restarts, partial batches, recalculation and historical snapshots.
 
 ```powershell
 dotnet build Backend/TripFlow.Backend.csproj
 node --test Backend/tests/planning.test.mjs
 ```
 
-Нужны Node.js и запущенный Docker. Тест сам поднимает отдельную PostgreSQL и использует локальные подмены Geoapify и Python. Он проверяет права доступа, сохранение города, опрос после перезапуска, повтор с прежним ID, частичный результат, пересчёт и работу с историческим снимком задачи.
+## Amvera
+
+[amvera.yaml](../amvera.yaml) builds [Backend/Dockerfile](Dockerfile) from the repository root. React and C# share a domain on port 8080. Place the application and managed PostgreSQL in the same region. Use the internal database hostname and a public domain for the app. Set the database and username to `tripflow`.
+
+| Setting | Value |
+|---|---|
+| `TRIPFLOW_POSTGRES_HOST` | Internal PostgreSQL hostname |
+| `TRIPFLOW_POSTGRES_PORT` | `5432` |
+| `TRIPFLOW_POSTGRES_PASSWORD` | Database password, stored as a secret |
+| `API_TRIPFLOW` | Python API key, stored as a secret |
+| `GEOAPIFY_API_KEY` | Optional city autocomplete secret |
+
+Deploy the release branch from the repository root and check `/api/health` after migrations. [Deployment](https://docs.amvera.ru/applications/git/secondary-origin.html) · [Environment](https://docs.amvera.ru/applications/configuration/variables.html)
+
+## Render
+
+The [Blueprint](render.yaml) builds React and C# together and provisions PostgreSQL. Connect the repository, select the release branch and set the Blueprint path to `Backend/render.yaml`. Render supplies `TRIPFLOW_DATABASE_URL`. Configure `PythonApi__ApiKey` and `GEOAPIFY_API_KEY` on the server. Review [plan limits](https://render.com/docs/free) before provisioning, then verify `/api/health`. [Blueprint guide](https://render.com/docs/infrastructure-as-code)

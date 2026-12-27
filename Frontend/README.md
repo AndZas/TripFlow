@@ -1,7 +1,17 @@
-# TripFlow · Веб-клиент
+<div align="center">
 
-[Попробовать в браузере](https://andzas.github.io/TripFlow/demo/) · [Запуск и сборка React](TripFlow/README.md) · [Скачать готовую версию](https://github.com/AndZas/TripFlow/releases/latest) · [Обзор приложения](../README.md)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [React guide](TripFlow/README.md)
 
-![Планы поездки и голосование](../docs/images/votes.png)
+<a href="../README.md"><img width="100%" src="../docs/art/web.svg" alt="TripFlow React"></a>
 
-Из этой папки выполните `cd TripFlow`, `npm ci` и `npm run dev`. На странице входа нажмите **Открыть демо**. Для подключения к серверу C# используйте `npm run dev:backend`.
+**One board for trip ideas, costs and votes.**
+
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="186" src="../docs/art/demo.svg" alt="Try the planner"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="../docs/art/zip.svg" alt="Download ZIP"></a>
+
+</div>
+
+## Start here
+
+From this directory, run `cd TripFlow`, `npm ci` and `npm run dev` with Node.js 24. Click **Открыть демо** on the sign-in page. Use `npm run dev:backend` to connect to [C#](../Backend/README.md).
+
+[Web client guide](TripFlow/README.md) · [Trip editor](TripFlow/src/pages/dashboard/ui/CardPlanner.tsx) · [Browser tests](TripFlow/tests/)
