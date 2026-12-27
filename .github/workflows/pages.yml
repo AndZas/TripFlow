@@ -7,6 +7,8 @@ on:
       - Frontend/TripFlow/**
       - shared/data/destinations.json
       - API/docs/images/results.png
+      - API/pages/**
+      - API/tripflow_api/portal_assets/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 

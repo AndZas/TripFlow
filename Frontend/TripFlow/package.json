@@ -7,8 +7,8 @@
     "dev:backend": "vite",
     "build": "tsc --noEmit && vite build",
     "build:demo": "tsc --noEmit && node portable/build.mjs",
-    "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir pages-dist/demo",
-    "test:pages": "node --test tests/pages.test.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir pages-dist/demo && node ../../API/pages/build.mjs",
+    "test:pages": "node --test tests/pages.test.mjs tests/api-pages.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

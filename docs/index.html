@@ -39,12 +39,14 @@ figure{margin:22px 0}
 img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #15362622}
 figcaption{margin-top:13px}
 aside{background:#e8edff;padding:clamp(22px,4vw,52px);border-radius:24px;color:#192e55}
+aside .cta{background:#244edb;color:#fff}
+aside .cta:hover{background:#1739b7}
 footer{padding-bottom:45px;font-size:15px}
 @media(max-width:620px){section{margin:22px 0 52px}header{gap:6px}nav{gap:8px 16px}button{padding:6px 12px}.hero:after{opacity:.5}}
 </style>
 </head>
 <body>
-<header><b>TripFlow</b><nav><a href="demo/">Демо</a><a href="#tour">Экраны</a><a href="#api">Python API</a><a href="https://github.com/AndZas/TripFlow">GitHub ↗</a></nav></header>
+<header><b>TripFlow</b><nav><a href="demo/">Демо сайта</a><a href="api/">Демо API</a><a href="#tour">Экраны</a><a href="#api">Python API</a><a href="https://github.com/AndZas/TripFlow">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
 <small>Планирование в компании</small>
@@ -66,8 +68,9 @@ footer{padding-bottom:45px;font-size:15px}
 <small>FastAPI · Задачи и метрики</small>
 <h2>Откуда берутся цены</h2>
 <p>Python проверяет найденные предложения, пересчитывает цену отеля на все ночи и оценивает ежедневные расходы. В кабинете можно проследить запрос от пожеланий до ответа в JSON.</p>
-<a href="https://github.com/AndZas/TripFlow/tree/main/API"><img loading="lazy" src="images/api.png" alt="Конструктор API с сохранёнными результатами подбора"></a>
-<div class="actions"><a href="https://github.com/AndZas/TripFlow/tree/main/API">Разобрать пример в API →</a><a href="https://github.com/AndZas/TripFlow/blob/main/API/docs/CONTRACT.md">HTTP-контракт</a></div>
+<p>В демо уже есть поездка на двоих. Выберите отель, рассчитайте смету и измените запрос в консоли. Цены и метрики учебные, ключи не нужны.</p>
+<a href="api/"><img loading="lazy" src="images/api.png" alt="Открыть демо конструктора TripFlow API"></a>
+<div class="actions"><a class="cta" href="api/">Открыть демо API →</a><a href="api/#console">Консоль JSON</a><a href="https://github.com/AndZas/TripFlow/tree/main/API">Документация</a></div>
 </aside>
 </main>
 <footer><span>TripFlow · Командный курсовой проект</span><a href="https://github.com/AndZas/TripFlow#readme">Исходный код и запуск ↗</a></footer>

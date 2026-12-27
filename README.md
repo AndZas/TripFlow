@@ -8,7 +8,7 @@
 
 Соберите несколько планов поездки на одной доске, сравните расходы всей группы и проголосуйте за вариант, который подходит всем.
 
-[**Открыть демо в браузере**](https://andzas.github.io/TripFlow/demo/) · [Скачать для Windows x64](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip) · [Обзор проекта](https://andzas.github.io/TripFlow/) · [Python API](API/README.md) · [Все сборки](https://github.com/AndZas/TripFlow/releases/latest)
+[**Демо сайта**](https://andzas.github.io/TripFlow/demo/) · [**Демо API**](https://andzas.github.io/TripFlow/api/) · [Скачать для Windows x64](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip) · [Обзор проекта](https://andzas.github.io/TripFlow/) · [Python API](API/README.md) · [Все сборки](https://github.com/AndZas/TripFlow/releases/latest)
 
 [![Проверки](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml)
 [![Версия](https://img.shields.io/github/v/release/AndZas/TripFlow?color=24523e)](https://github.com/AndZas/TripFlow/releases/latest)
@@ -108,7 +108,9 @@ flowchart LR
 
 Отели и места ищутся независимо. C# сохраняет версию карточки, отправляет две задачи и после `202 Accepted` опрашивает путь из `Location`. После выбора Python оценивает дополнительные расходы. C# добавляет отель и билеты один раз и применяет результат только к подходящей версии.
 
-[![Конструктор API с источниками стоимости отелей](API/docs/images/results.png)](API/README.md)
+[**Попробуйте кабинет API**](https://andzas.github.io/TripFlow/api/). Выберите город, запросите ещё варианты и откройте «Запрос и результат JSON». В [консоли](https://andzas.github.io/TripFlow/api/#console) можно менять тело POST, опрашивать задачу и проверять ошибки. Демо имитирует ответы на учебных данных в браузере.
+
+[![Конструктор API с источниками стоимости отелей](API/docs/images/results.png)](https://andzas.github.io/TripFlow/api/)
 
 [**Разбор реализации и галерея API**](API/README.md) · [Контракт](API/docs/CONTRACT.md) · [Примеры JSON](API/docs/BACKEND-HANDOFF.md) · [Эксперименты с источниками](API/docs/RESEARCH.md)
 

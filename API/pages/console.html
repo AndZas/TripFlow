@@ -1,0 +1,38 @@
+<section data-section="console" hidden>
+  <div class="page-heading">
+    <h1>Консоль API</h1>
+    <p>Измените пример и отправьте POST. Затем проверьте готовность задачи через GET. Все ответы формируются в браузере.</p>
+  </div>
+  <div class="key-grid">
+    <article class="panel builder-result">
+      <div class="card-heading">
+        <h2>Запрос</h2>
+        <select id="example" aria-label="Пример запроса">
+          <option value="hotels">Отели</option>
+          <option value="attractions">Места</option>
+          <option value="budget">Смета</option>
+        </select>
+      </div>
+      <code class="key-label" id="endpoint"></code>
+      <label>Тело запроса JSON<textarea id="body-json" rows="16" spellcheck="false" autocomplete="off"></textarea></label>
+      <div class="actions">
+        <button class="button primary" id="send">Отправить POST</button>
+        <button class="button secondary" id="new-id">Новый taskId</button>
+      </div>
+      <label class="api-auth"><input type="checkbox" id="use-key"> Проверять учебный X-API-Key</label>
+      <p class="metadata" id="auth-hint"></p>
+    </article>
+    <article class="panel builder-result">
+      <div class="card-heading"><h2>Ответ</h2><span class="pill" id="http-status" role="status">Запрос не отправлен</span></div>
+      <div class="builder-json">
+        <code id="headers"></code>
+        <pre><code id="response-json">Здесь появятся статус, заголовки и тело ответа.</code></pre>
+      </div>
+      <label>GET /v1/tasks/{taskId}<input id="task-id" placeholder="ID из ответа POST или журнала"></label>
+      <button class="button primary" id="poll">Проверить GET</button>
+      <p class="metadata">Повторите POST с тем же ID и изменённым бюджетом, чтобы увидеть ошибку 409.
+        Для новой задачи нажмите «Новый taskId».</p>
+      <a href="https://github.com/AndZas/TripFlow/blob/main/API/docs/CONTRACT.md" target="_blank" rel="noopener">Контракт FastAPI ↗</a>
+    </article>
+  </div>
+</section>

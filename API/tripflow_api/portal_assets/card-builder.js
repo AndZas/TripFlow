@@ -233,6 +233,15 @@ export function setupCardBuilder(request) {
     cityOptions.replaceChildren();
   }
 
+  function selectCity(value, label) {
+    destination = value;
+    fields.city.value = label;
+    fields.city.setCustomValidity("");
+    clearCityLookup();
+    cityMessage.textContent = "";
+    resetResults();
+  }
+
   function suggestCity() {
     clearCityLookup();
     const query = fields.city.value.trim();
@@ -251,11 +260,7 @@ export function setupCardBuilder(request) {
           const button = element("button", label, "button secondary");
           button.type = "button";
           button.addEventListener("click", () => {
-            destination = value;
-            fields.city.value = label;
-            fields.city.setCustomValidity("");
-            clearCityLookup();
-            cityMessage.textContent = "";
+            selectCity(value, label);
             fields.city.focus();
           });
           return button;
@@ -560,7 +565,7 @@ export function setupCardBuilder(request) {
   estimate.addEventListener("click", calculateBudget);
 
   updateControls();
-  return { open, reset };
+  return { open, reset, selectCity };
 }
 
 function repeatSubmission(previous, body) {
