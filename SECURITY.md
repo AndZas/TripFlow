@@ -1,15 +1,21 @@
-# Безопасность TripFlow
+# TripFlow security policy
 
-Для закрытого сообщения откройте [Report a vulnerability](https://github.com/AndZas/TripFlow/security/advisories/new). Укажите компонент, версию или SHA, ожидаемые границы доступа, наблюдаемое поведение и минимальные шаги на собственных тестовых данных. Исправления вносятся в `main`. Для работающего Python API укажите также версию из `/openapi.json`.
+## Reporting a vulnerability
 
-Пожалуйста, не публикуйте детали уязвимости в Issues или PR. Удалите из примеров заголовки авторизации, cookie, приглашения, адреса пользователей и содержимое чужих карточек. Если нашли открытый ключ, сообщите путь и коммит без самого значения.
+[Report a vulnerability privately](https://github.com/AndZas/TripFlow/security/advisories/new). Keep vulnerability details out of public issues and pull requests.
 
-## Если доступ раскрыт
+Include the affected component, release or commit SHA, the access you expected, what actually happened and the shortest steps to reproduce it using your own test data. For a deployed Python API, include `info.version` from `/openapi.json`. Fixes go into `main`.
 
-- Для ключа Python используйте **Ключ доступа → Отозвать**, выпустите новый ключ и замените его в настройках backend.
-- Владелец дашборда может создать новую ссылку-приглашение. Прежняя перестанет действовать. Уже вступившие участники сохраняют доступ.
-- При раскрытии ключа поставщика отзовите его в кабинете поставщика и обновите окружение сервиса.
+Remove authorization headers, cookies, invitation links, email addresses and other people’s trip details from examples. If you find an exposed key, share the path and commit while withholding the key itself.
 
-Локальное демо рассчитано на один компьютер и тестовые учётные записи. Не открывайте его порт для доступа из интернета.
+## If a credential or invitation leaks
 
-В [демо на GitHub Pages](https://andzas.github.io/TripFlow/demo/) действуют два вымышленных профиля. Любой, кто пользуется этим профилем браузера, может переключаться между ними. Используйте учебные данные. На общем компьютере после показа нажмите **Сбросить демо**.
+- **Python API key** — Revoke the key in the portal’s access key panel, issue a replacement and update the backend configuration.
+- **Board invitation** — The owner can generate a new invitation link. The old link stops working. Existing members retain access.
+- **Provider key** — Revoke it with the provider and update the service environment.
+
+## Demo privacy
+
+The local demo is for test accounts on one computer. Keep its port private.
+
+The [GitHub Pages planner](https://andzas.github.io/TripFlow/demo/) has two fictional travelers. Anyone using the same browser profile can switch between them. Use sample data and reset the demo when you finish on a shared computer.

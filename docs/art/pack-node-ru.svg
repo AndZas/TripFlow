@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="446" height="124" viewBox="0 0 446 124" font-family="Arial, Helvetica, sans-serif">
+<title>Node.js 24</title>
+<rect x="0" y="0" width="446" height="124" rx="23" fill="#cfeaff" />
+<circle cx="368" cy="0" r="12" fill="#fffef9" />
+<circle cx="368" cy="124" r="12" fill="#fffef9" />
+<path d="M368 19V106" fill="none" stroke="#162951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".5" stroke-dasharray="4 7"/>
+<g transform="translate(60 63) scale(.66)" >
+<rect x="-52" y="-39" width="104" height="78" rx="11" fill="#162951" stroke="#162951" stroke-width="5"/>
+<path d="M-21 -12L-34 0 -21 12M21 -12L34 0 21 12M7 -21L-7 21" fill="none" stroke="#d9f6a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(46 -36) scale(1)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+</g>
+</g>
+<text x="117" y="57" font-size="29" fill="#162951" font-weight="700" >Node.js 24</text>
+<text x="117" y="88" font-size="21" fill="#162951" font-weight="500" >Для трёх платформ</text>
+<path d="M405 40V75M392 62L405 75 418 62M390 87H420" fill="none" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -12,6 +12,6 @@
 
 ## Start here
 
-From this directory, run `cd TripFlow`, `npm ci` and `npm run dev` with Node.js 24. Click **Открыть демо** on the sign-in page. Use `npm run dev:backend` to connect to [C#](../Backend/README.md).
+From this directory, run `cd TripFlow`, `npm ci` and `npm run dev` with Node.js 24. Use the demo button on the sign-in page. Use `npm run dev:backend` to connect to [C#](../Backend/README.md).
 
 [Web client guide](TripFlow/README.md) · [Trip editor](TripFlow/src/pages/dashboard/ui/CardPlanner.tsx) · [Browser tests](TripFlow/tests/)

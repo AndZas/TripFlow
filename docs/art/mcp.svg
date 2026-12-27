@@ -32,7 +32,7 @@
 <g transform="translate(900 90) rotate(-12)" >
 <rect x="-111" y="-50" width="222" height="100" rx="18" fill="#e5d6ff" stroke="#ffffff" stroke-width="6"/>
 <path d="M-42 -46V46" fill="none" stroke="#422079" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
-<text x="-76" y="9" font-size="25" fill="#422079" font-weight="700" text-anchor="middle">03</text>
+<text x="-76" y="9" font-size="25" fill="#422079" font-weight="700" text-anchor="middle">04</text>
 <text x="35" y="19" font-size="53" fill="#422079" font-weight="800" text-anchor="middle">{ }</text>
 </g>
 <g transform="translate(729 46) scale(0.8)" >

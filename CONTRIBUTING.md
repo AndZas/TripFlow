@@ -1,25 +1,31 @@
-# Участие в TripFlow
+# Contributing to TripFlow
 
-[Главная](README.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose) · [Безопасность](SECURITY.md) · [Правила общения](CODE_OF_CONDUCT.md)
+[Project tour](README.md) · [Open an issue](https://github.com/AndZas/TripFlow/issues/new/choose) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Accessibility](ACCESSIBILITY.md)
 
-Начните с одного воспроизводимого сценария. Например, выберите две достопримечательности, запросите ещё варианты и проверьте, остались ли отмечены прежние места. Для исправления опишите ожидаемый результат и приложите тест, который воспроизводит проблему.
+Start with one trip you can reproduce. For example, choose two places, ask for more suggestions and check whether both places stay selected. For a bug fix, describe the expected result and add a test that reproduces the problem.
 
-## Подготовка
+## Getting started
 
-1. Создайте форк и ветку от свежей `main`. Ветка `deploy/api` обслуживает выпуск Python на Render.
-2. Запустите нужный компонент по инструкции ниже. Для работы с интерфейсом достаточно демо. Для проверки доступа используйте два тестовых аккаунта в отдельной базе.
-3. Перед изменением прав, формулы расходов или контракта обсудите пример в Issue. Укажите, что увидят автор и второй участник поездки.
+1. Fork the repository and branch from an up-to-date `main`. The team uses `deploy/api` for Python releases on Render.
+2. Run the component you plan to change. The demo is enough for most UI work. To test permissions, use two test accounts and an isolated database.
+3. Before changing permissions, budget calculations or an API contract, discuss an example in an issue. Explain what the author and a second traveler would each see.
 
-| Изменение | Как проверить из корня |
+## Checking your changes
+
+Start in the repository root unless a row specifies a directory.
+
+| Area | How to check it |
 |---|---|
-| [React](Frontend/TripFlow/README.md) | `npm ci --prefix Frontend/TripFlow`, затем `npm run build --prefix Frontend/TripFlow`. Проверьте сценарий на широком и узком экране. |
-| Переносная сборка | `npm run build:demo --prefix Frontend/TripFlow`, затем `node Frontend/TripFlow/portable-dist/server.mjs`. Проверьте вход и расчёт без сети. |
-| [Backend](Backend/README.md) | `dotnet build Backend/TripFlow.Backend.csproj`, затем `node --test Backend/tests/planning.test.mjs`. Нужен Docker. |
-| [Python](API/README.ru.md#тесты) | В `API/` выполните `python -m pip install -r requirements.txt` и `python -m unittest discover -s tests -v`. |
-| [MCP](MCP/README.md) | В `MCP/` выполните `npm ci`, `npm run check` и `npm test`. |
+| [React](Frontend/TripFlow/README.md) | Run `npm ci --prefix Frontend/TripFlow` and `npm run build --prefix Frontend/TripFlow`. Try the flow on wide and narrow screens and with a keyboard. |
+| [Portable demo](Frontend/TripFlow/README.md#builds) | After installing the frontend dependencies, run `npm run build:demo --prefix Frontend/TripFlow` and `node Frontend/TripFlow/portable-dist/server.mjs`. Test sign-in and a budget estimate offline. |
+| [Backend](Backend/README.md) | Run `dotnet build Backend/TripFlow.Backend.csproj` and `node --test Backend/tests/planning.test.mjs`. The integration test needs Docker. |
+| [Python](API/README.md#tests) | In `API/`, run `python -m pip install -r requirements.txt` and `python -m unittest discover -s tests -v`. |
+| [MCP](MCP/README.md) | In `MCP/`, run `npm ci`, `npm run check` and `npm test`. |
+| [Shared cities](shared/README.md) | Check the JSON, search for the city and verify the coordinates on a saved card. |
+| Documentation | Check links, anchors, JSON examples, image descriptions and both language versions of any bilingual guide. |
 
-## Pull request
+## Opening a pull request
 
-Откройте PR в `main`. Опишите один пример до и после изменения. Для API приложите обезличенный запрос и ответ, для UI добавьте снимок и укажите режим запуска. Перечислите пройденные проверки и те, для которых нужны внешние ключи. Проверьте `git diff --check` и состав коммита.
+Target `main` and show one example before and after the change. For an API change, include a redacted request and response. For a UI change, include a screenshot and the mode you used. List completed checks and any that require external keys. Review the staged files and run `git diff --cached --check`.
 
-Храните пароли, ключи, файлы сессий, дампы баз и журналы запросов локально. При добавлении иллюстраций укажите источник и условия использования. Для новых данных поясните, какие цены получены от источника, какие рассчитаны и какие остались неизвестными.
+Keep passwords, keys, session files, database dumps and request logs local. Credit the source and usage terms of new illustrations. For new data, identify which prices came from a source, which you calculated and which remain unknown.

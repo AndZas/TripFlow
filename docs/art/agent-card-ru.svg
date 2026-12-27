@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
+<title>Черновик агента</title>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="#ebe6ff" />
+<circle cx="352" cy="74" r="53" fill="#d7cafa" />
+<rect x="35" y="33" width="370" height="229" rx="19" fill="#d4c8f7" />
+<rect x="31" y="26" width="374" height="228" rx="19" fill="#fffef9" />
+<rect x="50" y="45" width="103" height="34" rx="17" fill="#162951" />
+<text x="102" y="68" font-size="17" fill="#d9f6a0" font-weight="700" text-anchor="middle">АГЕНТ</text>
+<g transform="translate(330 91) scale(.86)" >
+<path d="M0 -47v21" fill="none" stroke="#162951" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="-47" r="8" fill="#ff765d" stroke="#162951" stroke-width="5"/>
+<rect x="-56" y="-10" width="112" height="29" rx="8" fill="#ffd159" stroke="#162951" stroke-width="5"/>
+<rect x="-44" y="-30" width="88" height="68" rx="17" fill="#aadaff" stroke="#162951" stroke-width="5"/>
+<rect x="-33" y="-17" width="66" height="42" rx="13" fill="#162951" stroke="#162951" stroke-width="5"/>
+<g transform="translate(0 1)" >
+<circle cx="-15" cy="0" r="4" fill="#d9f6a0" />
+<circle cx="15" cy="0" r="4" fill="#d9f6a0" />
+<path d="M-6 5q6 8 12 0" fill="none" stroke="#d9f6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="-23" cy="7" r="4" fill="#ffb298" />
+<circle cx="23" cy="7" r="4" fill="#ffb298" />
+</g>
+</g>
+<g transform="translate(259 58) scale(1)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+</g>
+<g transform="translate(377 128) scale(0.75)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+<text x="53" y="115" font-size="29" fill="#162951" font-weight="700" >Москва</text>
+<text x="53" y="144" font-size="19" fill="#52677c" font-weight="500" >10–15 июля  ·  3 гостя</text>
+<rect x="51" y="165" width="334" height="69" rx="13" fill="#422079" />
+<text x="69" y="194" font-size="17" fill="#e5d6ff" font-weight="600" >Смета</text>
+<text x="69" y="219" font-size="24" fill="#fffef9" font-weight="700" >77 100 ₽</text>
+<path d="M219 179V219" fill="none" stroke="#ae93dc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="238" y="194" font-size="17" fill="#e5d6ff" font-weight="600" >Остаток</text>
+<text x="238" y="219" font-size="24" fill="#fffef9" font-weight="700" >42 900 ₽</text>
+</svg>

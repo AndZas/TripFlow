@@ -10,7 +10,7 @@
 
 [![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![FastAPI](https://img.shields.io/badge/FastAPI-1.3.0-3154cb)](tripflow_api/main.py) [![Python](https://img.shields.io/badge/Python-3.13-12685b)](requirements.txt) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](../LICENSE)
 
-[Демо](#демо-в-браузере) · [Поиск](#как-устроен-поиск) · [HTTP](#жизненный-цикл-задачи) · [Python](#запрос-из-python) · [Запуск](#локальный-запуск) · [Метрики](#наблюдение-за-api) · [Тесты](#тесты) · [Выпуск](#выпуск-новой-версии) · [Галерея](#галерея-кабинета)
+[Демо](#демо-в-браузере) · [Повторы](#почему-запрос-можно-повторить) · [Поиск](#как-устроен-поиск) · [HTTP](#жизненный-цикл-задачи) · [Python](#запрос-из-python) · [Запуск](#локальный-запуск) · [Метрики](#наблюдение-за-api) · [Тесты](#тесты) · [Выпуск](#выпуск-новой-версии) · [Галерея](#галерея-кабинета)
 
 </div>
 
@@ -37,6 +37,25 @@
 | Поднять отдельный экземпляр | [Локальный запуск](#локальный-запуск) · [Размещение](#размещение-на-render) · [Выпуск](#выпуск-новой-версии) |
 
 > Внешний стенд может засыпать или быть отключён. Проверьте [состояние сервиса](https://tripflow-api-x1p5.onrender.com/health). Для показа пользовательского сайта без ключей скачайте [автономное демо](https://github.com/AndZas/TripFlow/releases/latest). Оно использует отдельные учебные данные и не запускает FastAPI.
+
+## Почему запрос можно повторить
+
+<a href="tripflow_api/tasks.py"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-api-mobile-ru.svg"><img width="100%" src="../docs/art/route-api-ru.svg" alt="Проверка данных, поиск задачи клиента, выбор обработчика и чтение результата"></picture></a>
+
+Сервер получил запрос на отели, но клиент потерял ответ. Нужно ли запускать подбор заново? Проследим за `moscow-hotels-001` из [примера](#пример-запроса-отелей).
+
+1. **Проверка.** FastAPI разбирает тело через Pydantic. [accept_task](tripflow_api/main.py) передаёт в хранилище идентификатор клиента, операцию и проверенный запрос.
+2. **Регистрация.** [TaskStore.accept](tripflow_api/tasks.py) записывает нормализованные параметры в транзакции по паре `(client_id, task_id)`. Если у клиента уже есть такой ID, метод сравнивает операцию и тело.
+3. **Запуск.** Только новая запись запускает фоновую работу из этого POST. `TaskStore.run` читает сохранённую версию обработчика и выбирает `run_hotels`, `run_attractions` или `run_budget`. [Метрики](tripflow_api/portal_metrics.py) привязаны к той же задаче.
+4. **Чтение.** Откройте `Location` от имени того же клиента. Пока результат равен `null`, выдерживайте паузу из `Retry-After`. Когда внешний статус станет `completed`, проверьте, успешно ли отработала нужная категория или смета.
+
+| Действие в [консоли](https://andzas.github.io/TripFlow/api/#console) | Ожидаемый ответ |
+|---|---|
+| Повторить операцию с тем же ID и телом | `202` и прежний адрес задачи. Можно прочитать сохранённый результат. |
+| Изменить `trip.budgetRub`, оставив ID | `409 TASK_ID_CONFLICT`. Исходная задача останется без изменений. |
+| Назначить изменённому запросу новый ID | Создастся отдельная задача со своим статусом. Данные для поиска могут прийти из кэша. |
+
+[Тесты доступа и перезапуска](tests/test_polling.py) · [Проверка кэша](tests/test_search_optimization.py) · [Проверки на стороне C#](../Backend/README.ru.md#может-ли-старый-ответ-изменить-новый-план)
 
 ## Как устроен поиск
 
@@ -466,3 +485,11 @@ python -m venv .venv
 - **Диагностика**　[Задачи](docs/images/tasks.png) · [Метрики](docs/images/metrics.png) · [Отклонения](docs/images/events.png)
 
 [↑ К демо](#демо-в-браузере)
+
+---
+
+<div align="center">
+
+🧭 [Карта проекта](../README.ru.md#как-связаны-сервисы) &nbsp; [React](../Frontend/TripFlow/README.ru.md) · [C#](../Backend/README.ru.md) · **FastAPI** · [MCP](../MCP/README.ru.md) · [JSON](../shared/README.ru.md)
+
+</div>

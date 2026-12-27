@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
+<title>Places for two</title>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="#e6f0dc" />
+<circle cx="383" cy="71" r="48" fill="#c7e0b7" />
+<rect x="33" y="28" width="380" height="239" rx="20" fill="#c7e0b7" />
+<rect x="28" y="22" width="384" height="239" rx="20" fill="#ffffff" />
+<text x="50" y="60" font-size="16" fill="#144b3e" font-weight="700" letter-spacing="1.5">TRIP EDITOR</text>
+<text x="389" y="60" font-size="18" fill="#52677c" font-weight="700" text-anchor="end">3 / 4</text>
+<rect x="51" y="76" width="80" height="7" rx="3.5" fill="#144b3e" />
+<rect x="137" y="76" width="80" height="7" rx="3.5" fill="#144b3e" />
+<rect x="223" y="76" width="80" height="7" rx="3.5" fill="#ff8b57" />
+<rect x="309" y="76" width="80" height="7" rx="3.5" fill="#e4e9ef" />
+<g transform="translate(50 98)" >
+<rect x="0" y="0" width="340" height="43" rx="11" fill="#e6f5e9" />
+<rect x="12" y="11" width="21" height="21" rx="6" fill="#144b3e" />
+<path d="M17 21l4 4 7 -8" fill="none" stroke="#d9f6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="47" y="29" font-size="20" fill="#142747" font-weight="600" >City museum</text>
+<text x="325" y="29" font-size="20" fill="#144b3e" font-weight="700" text-anchor="end">$13</text>
+</g>
+<g transform="translate(50 147)" >
+<rect x="0" y="0" width="340" height="43" rx="11" fill="#e6f5e9" />
+<rect x="12" y="11" width="21" height="21" rx="6" fill="#144b3e" />
+<path d="M17 21l4 4 7 -8" fill="none" stroke="#d9f6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="47" y="29" font-size="20" fill="#142747" font-weight="600" >Muzeon Park</text>
+<text x="325" y="29" font-size="20" fill="#144b3e" font-weight="700" text-anchor="end">$0</text>
+</g>
+<g transform="translate(50 196)" >
+<rect x="0" y="0" width="340" height="43" rx="11" fill="#f2f4f8" />
+<rect x="12" y="11" width="21" height="21" rx="6" fill="#ffffff" stroke="#8b94a0" stroke-width="2"/>
+<text x="47" y="29" font-size="20" fill="#142747" font-weight="600" >Art gallery</text>
+<text x="325" y="29" font-size="20" fill="#144b3e" font-weight="700" text-anchor="end">?</text>
+</g>
+</svg>

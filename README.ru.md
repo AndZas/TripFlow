@@ -14,7 +14,7 @@
 
 <div align="center">
 
-[Поездка](#одна-поездка-два-плана) · [Python API](#как-работает-api) · [Скачать](#автономные-сборки) · [Запуск](#запуск-фронтенда-без-backend) · [Код](#как-связаны-сервисы) · [Команда](#команда)
+[Поездка](#одна-поездка-два-плана) · [Python API](#как-работает-api) · [Агент](#поездка-с-агентом) · [Скачать](#автономные-сборки) · [Запуск](#запуск-фронтенда-без-backend) · [Код](#как-связаны-сервисы) · [Команда](#команда)
 
 </div>
 
@@ -69,7 +69,31 @@ C# отправляет отдельные задачи на отели и ме�
 
 <br clear="both">
 
+## Поездка с агентом
+
+<a href="MCP/README.ru.md"><img align="right" src="docs/art/agent-card-ru.svg" width="365" alt="Черновик на троих за 77 100 ₽. Осталось 42 900 ₽"></a>
+
+**А если поедем втроём?** В [локальном примере MCP](MCP/README.ru.md#показ-за-минуту) агент создаёт отдельный черновик на 10–15 июля. Он выбирает самый доступный отель с известной ценой, музей и бесплатный парк.
+
+Из **120 000 ₽** остаётся **42 900 ₽**. Откройте доску, замените отель и посмотрите, как изменится остаток. Решение о публикации остаётся за вами.
+
+[Сценарий агента](MCP/demo.mjs) · [Подключить агента](MCP/README.ru.md#подключение-агента)
+
+<br clear="both">
+
+## От города до сметы
+
+<a href="#как-связаны-сервисы"><picture><source media="(max-width: 640px)" srcset="docs/art/route-trip-mobile-ru.svg"><img width="100%" src="docs/art/route-trip-ru.svg" alt="Справочник городов, план в React или MCP, подбор через FastAPI и итоговый расчёт в C#"></picture></a>
+
+**Почему в плане иногда написано «от»?** Добавьте к музею и парку галерею без цены билета. Бесплатный парк добавляет ровно ноль, а билет в галерею ещё нужно уточнить. У прежнего плана останется минимум **54 400 ₽**, но свободный остаток уже неизвестен.
+
+[Проверить в демо](https://andzas.github.io/TripFlow/demo/) · [Как считаются билеты](Backend/README.ru.md#подбор-и-смета) · [Открыть справочник](shared/README.ru.md)
+
 ## Автономные сборки
+
+<p align="center">
+<a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip"><img width="47%" src="docs/art/pack-windows-ru.svg" alt="Скачать ZIP · Windows x64"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip"><img width="47%" src="docs/art/pack-node-ru.svg" alt="Скачать ZIP · Node.js 24"></a>
+</p>
 
 [Релиз v1.3.1](https://github.com/AndZas/TripFlow/releases/tag/v1.3.1) · [Контрольные суммы](https://github.com/AndZas/TripFlow/releases/latest/download/SHA256SUMS.txt)
 
@@ -120,9 +144,9 @@ npm run dev:backend
 
 | Компонент | Что внутри |
 |---|---|
-| <a href="API/README.ru.md"><img width="130" src="docs/art/tag-python.svg" alt="Python API"></a> | Разбор пожеланий, поиск с проверкой источников, оценка расходов, повторное использование результатов и кабинет разработчика |
-| <a href="Backend/README.ru.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="Backend"></a> | Аккаунты, приглашения, права, голоса, версии карточки, фоновый опрос API и итоговая смета |
 | <a href="Frontend/TripFlow/README.ru.md"><img width="130" src="docs/art/tag-frontend.svg" alt="Frontend"></a> | React 19, TypeScript, Vite, пошаговый редактор и автономная сборка |
+| <a href="Backend/README.ru.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="Backend"></a> | Аккаунты, приглашения, права, голоса, версии карточки, фоновый опрос API и итоговая смета |
+| <a href="API/README.ru.md"><img width="130" src="docs/art/tag-python.svg" alt="Python API"></a> | Разбор пожеланий, поиск с проверкой источников, оценка расходов, повторное использование результатов и кабинет разработчика |
 | <a href="MCP/README.ru.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Управление поездкой из агента, локальная демонстрация и подключение к C# |
 | <a href="shared/README.ru.md"><img width="130" src="docs/art/tag-data.svg" alt="Общие данные"></a> | Стартовый справочник городов с координатами |
 
@@ -142,13 +166,13 @@ flowchart LR
 
 ## Команда
 
-TripFlow — курсовой проект трёх студентов. Вот кто работал над каждой частью.
+Мы сделали TripFlow втроём как курсовой проект. У каждого была своя часть, а проверяли мы их вместе на одной поездке. Один участник собирает план, второй голосует, затем автор меняет отель. Важно, чтобы новая смета и уже отданный голос остались на своих местах.
 
 <div align="center">
 
-<a href="https://github.com/AndZas"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/151849236?s=160&amp;v=4" alt="@AndZas"></a> &nbsp; &nbsp; <a href="https://github.com/am1rch1k"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180551499?s=160&amp;v=4" alt="@am1rch1k"></a> &nbsp; &nbsp; <a href="https://github.com/VitalyLoktev"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180186280?s=160&amp;v=4" alt="@VitalyLoktev"></a>
+<a href="https://github.com/AndZas"><img width="77" height="77" src="docs/art/profile-AndZas.svg" alt="@AndZas"></a> &nbsp; &nbsp; <a href="https://github.com/am1rch1k"><img width="77" height="77" src="docs/art/profile-am1rch1k.svg" alt="@am1rch1k"></a> &nbsp; &nbsp; <a href="https://github.com/VitalyLoktev"><img width="77" height="77" src="docs/art/profile-VitalyLoktev.svg" alt="@VitalyLoktev"></a>
 
-[@AndZas](https://github.com/AndZas) · [@am1rch1k](https://github.com/am1rch1k) · [@VitalyLoktev](https://github.com/VitalyLoktev)
+[@AndZas](https://github.com/AndZas) · Python &amp; MCP &nbsp; / &nbsp; [@am1rch1k](https://github.com/am1rch1k) · React &nbsp; / &nbsp; [@VitalyLoktev](https://github.com/VitalyLoktev) · C#
 
 </div>
 

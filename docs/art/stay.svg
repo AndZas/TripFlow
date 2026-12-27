@@ -25,9 +25,9 @@
 <g transform="translate(231 130) scale(0.5)" >
 <path d="M0 -20 5 -6 19 -6 8 3 12 17 0 9 -12 17 -8 3 -19 -6 -5 -6Z" fill="#ff8852" />
 </g>
-<text x="176" y="168" font-size="21" fill="#52677c" font-weight="500" >2 700 ₽ × 2 × 5</text>
+<text x="176" y="168" font-size="21" fill="#52677c" font-weight="500" >$27 × 2 × 5</text>
 <rect x="46" y="196" width="347" height="50" rx="12" fill="#144b3e" />
 <path d="M65 221l5 5 10 -11" fill="none" stroke="#d9f6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
 <text x="93" y="228" font-size="20" fill="#ffffff" font-weight="600" >Selected</text>
-<text x="373" y="229" font-size="22" fill="#d9f6a0" font-weight="700" text-anchor="end">27 000 ₽</text>
+<text x="373" y="229" font-size="22" fill="#d9f6a0" font-weight="700" text-anchor="end">$270</text>
 </svg>

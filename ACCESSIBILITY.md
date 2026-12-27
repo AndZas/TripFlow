@@ -1,20 +1,20 @@
-# Доступность TripFlow
+# Accessibility in TripFlow
 
-Мы стремимся к тому, чтобы основной сценарий от выбора города до голосования можно было пройти с клавиатуры и на узком экране. Для каждого изменения интерфейса полезно проверять порядок фокуса, подписи действий и понятность сообщений об ошибках.
+Our goal is for travelers to complete a trip from city selection to voting using a keyboard or a narrow screen. When changing the interface, check focus order, action labels and whether error messages explain how to recover.
 
-## Как пользоваться
+## Keyboard and screen controls
 
-- Клавиша Tab перемещает фокус между элементами. Shift + Tab возвращает его назад.
-- Введите часть названия города. Стрелки вверх и вниз перемещают выбор по подсказкам, Enter подтверждает город, Escape закрывает список.
-- В «Плане и расходах» используйте кнопку «Закрыть» или Escape, чтобы вернуться к карточкам.
-- В [обзоре проекта](https://andzas.github.io/TripFlow/) выбирайте экраны кнопками. Подпись под снимком описывает выбранный шаг. Откройте снимок, чтобы увеличить его.
+- Use **Tab** to move forward and **Shift + Tab** to move back.
+- Type part of a city name. Use **↑** and **↓** to browse suggestions, **Enter** to choose a city and **Escape** to dismiss the list.
+- In the plan and expenses view, use the close button or **Escape** to return to the cards.
+- In the [project overview](https://andzas.github.io/TripFlow/), use the buttons to switch screenshots. The caption describes the selected step. Open the image to enlarge it.
 
-## Что проверено
+## What we have tested
 
-В локальном демо версии 1.3.1 в Chrome на Windows проверены выбор города с клавиатуры, вход второго участника по приглашению и голосование на ширине 390 пикселей. Страницу обзора проверили на ширине 390 и 1320 пикселей.
+In the v1.3.1 local demo on Chrome for Windows, we checked keyboard city selection, joining by invitation as a second traveler and voting at a width of 390 pixels. We checked the overview page at 390 and 1320 pixels.
 
-Снимки интерфейса содержат мелкий текст. Основные действия и цифры продублированы в [руководстве по сайту](README.md) и [описании API](API/README.md). Полная проверка со скринридерами, во всех браузерах и на соответствие WCAG пока не проводилась.
+Some screenshots contain small text. The [project tour](README.md) and [API guide](API/README.md) also describe the main actions and numbers in text. A full screen reader review, cross-browser testing and a WCAG audit are still outstanding.
 
-## Как сообщить о препятствии
+## Reporting a barrier
 
-[Создайте обращение](https://github.com/AndZas/TripFlow/issues/new/choose). Укажите страницу, действие, устройство и браузер. Если применимо, добавьте масштаб, название вспомогательной программы и место, где теряется фокус. Для описания достаточно текста. Уберите из примера персональные данные и ссылки-приглашения.
+[Open an issue](https://github.com/AndZas/TripFlow/issues/new/choose) with the page, action, device and browser. If relevant, include the zoom level, assistive technology and where focus gets lost. A text description is enough. Remove personal data and invitation links.

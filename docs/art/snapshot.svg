@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
+<title>Moscow coordinates</title>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="#daf3ee" />
+<circle cx="383" cy="71" r="48" fill="#a7ded9" />
+<rect x="33" y="28" width="380" height="239" rx="20" fill="#a7ded9" />
+<rect x="28" y="22" width="384" height="239" rx="20" fill="#ffffff" />
+<rect x="48" y="42" width="344" height="135" rx="13" fill="#c7ebbd" />
+<path d="M48 124 Q111 68 180 126T306 123Q358 64 392 82V113Q359 99 323 148Q300 169 274 177H216Q195 175 163 145Q107 96 48 155Z" fill="#82c7f7" />
+<path d="M100 42L129 177 M49 80L391 143 M289 42L223 177 M145 42L392 83" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M117 123L143 97 195 113" fill="none" stroke="#548d71" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 9"/>
+<g transform="translate(220 91)" >
+<path d="M0 39C-8 30 -32 6 -32 -12a32 32 0 1 1 64 0C32 6 8 30 0 39Z" fill="#ff765d" stroke="#142747" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="-12" r="12" fill="#ffffff" />
+</g>
+<text x="50" y="211" font-size="22" fill="#144b3e" font-weight="700" >ru-moscow</text>
+<text x="50" y="240" font-size="18" fill="#52677c" font-weight="500" >55.75204° N   ·   37.61781° E</text>
+</svg>

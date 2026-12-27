@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="320" viewBox="0 0 1080 320" font-family="Arial, Helvetica, sans-serif">
+<title>Pick a city → Build a plan → Find options → Total the cost</title>
+<defs>
+<clipPath id="frame">
+<rect width="1080" height="320" rx="30"/>
+</clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="0" y="0" width="1080" height="320" rx="0" fill="#e0f3ff" />
+<g transform="translate(50 47)" >
+<circle cx="0" cy="0" r="79" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
+<circle cx="0" cy="0" r="103" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
+<circle cx="0" cy="0" r="127" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
+<circle cx="0" cy="0" r="151" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
+<circle cx="0" cy="0" r="175" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
+</g>
+<circle cx="1060" cy="12" r="100" fill="#ffd159" opacity=".5"/>
+<g transform="translate(217 52)" opacity=".78">
+<path d="M-34 0a14 14 0 0 1 17 -16a18 18 0 0 1 36 2a14 14 0 0 1 20 14Z" fill="#fffef9" />
+</g>
+<g transform="translate(594 34)" opacity=".78">
+<path d="M-34 0a14 14 0 0 1 17 -16a18 18 0 0 1 36 2a14 14 0 0 1 20 14Z" fill="#fffef9" />
+</g>
+<g transform="translate(971 75)" opacity=".78">
+<path d="M-34 0a14 14 0 0 1 17 -16a18 18 0 0 1 36 2a14 14 0 0 1 20 14Z" fill="#fffef9" />
+</g>
+<path d="M0 164Q90 92 213 155T446 157T712 144T950 150L1080 90V320H0Z" fill="#bde8cc" />
+<path d="M0 191Q129 124 287 175T593 168T911 169T1230 168V320H0Z" fill="#fffef9" />
+<g transform="translate(48 152) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+<g transform="translate(206 74) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ff765d" />
+</g>
+<g transform="translate(364 122) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+</g>
+<g transform="translate(522 57) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+<g transform="translate(680 138) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ff765d" />
+</g>
+<g transform="translate(838 39) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+</g>
+<g transform="translate(996 99) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+<g transform="translate(271 110)" >
+<path d="M-46 6 Q0 -27 43 2" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 10"/>
+<path d="M35 -12L46 4 28 7" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(539 111)" >
+<path d="M-46 6 Q0 -27 43 2" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 10"/>
+<path d="M35 -12L46 4 28 7" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(807 110)" >
+<path d="M-46 6 Q0 -27 43 2" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 10"/>
+<path d="M35 -12L46 4 28 7" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(138 113)" >
+<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
+<circle cx="0" cy="0" r="72" fill="#ffd159" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<path d="M-50 -27L-18 -38 17 -25 50 -36V33L17 44 -18 31 -50 42Z" fill="#d9f6a0" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-18 -34V29M17 -24V40" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(0 -20) scale(.75)" >
+<path d="M0 39C-8 30 -34 6 -34 -13a34 34 0 1 1 68 0C34 6 8 30 0 39Z" fill="#ff765d" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="-14" r="12" fill="#fffef9" stroke="#162951" stroke-width="5"/>
+</g>
+</g>
+<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">1</text>
+</g>
+<text x="138" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Pick a city</text>
+<text x="138" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">Shared JSON</text>
+<g transform="translate(406 99)" >
+<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
+<circle cx="0" cy="0" r="72" fill="#aadaff" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<rect x="-52" y="-39" width="104" height="75" rx="10" fill="#fffef9" stroke="#162951" stroke-width="5"/>
+<path d="M-51 -19H51" fill="none" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="-39" cy="-29" r="3.8" fill="#ff765d" />
+<circle cx="-28" cy="-29" r="3.8" fill="#ffd159" />
+<circle cx="-17" cy="-29" r="3.8" fill="#46c3aa" />
+<rect x="-40" y="-8" width="30" height="32" rx="5" fill="#aadaff" />
+<path d="M2 -2H36M2 12H20" fill="none" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M17 7l37 16 -14 5 10 16 -11 6 -9 -17 -11 10Z" fill="#ffd159" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">2</text>
+</g>
+<text x="406" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Build a plan</text>
+<text x="406" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">React or MCP</text>
+<g transform="translate(674 113)" >
+<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
+<circle cx="0" cy="0" r="72" fill="#b6a4ff" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<rect x="-33" y="-42" width="66" height="85" rx="5" fill="#ff765d" stroke="#162951" stroke-width="5"/>
+<rect x="-49" y="39" width="98" height="8" rx="3" fill="#fffef9" stroke="#162951" stroke-width="5"/>
+<rect x="-10" y="16" width="20" height="26" rx="2" fill="#fffef9" stroke="#162951" stroke-width="4"/>
+<rect x="-25" y="-30" width="12" height="13" rx="2" fill="#ffd159" stroke="#162951" stroke-width="3"/>
+<rect x="-6" y="-30" width="12" height="13" rx="2" fill="#ffd159" stroke="#162951" stroke-width="3"/>
+<rect x="13" y="-30" width="12" height="13" rx="2" fill="#ffd159" stroke="#162951" stroke-width="3"/>
+<rect x="-25" y="-8" width="12" height="13" rx="2" fill="#ffd159" stroke="#162951" stroke-width="3"/>
+<rect x="-6" y="-8" width="12" height="13" rx="2" fill="#ffd159" stroke="#162951" stroke-width="3"/>
+<rect x="13" y="-8" width="12" height="13" rx="2" fill="#ffd159" stroke="#162951" stroke-width="3"/>
+<path d="M-39 -43H39" fill="none" stroke="#162951" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">3</text>
+</g>
+<text x="674" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Find options</text>
+<text x="674" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">FastAPI</text>
+<g transform="translate(942 99)" >
+<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
+<circle cx="0" cy="0" r="72" fill="#d9f6a0" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<g transform="rotate(7)" >
+<path d="M-38 -47H38V47L25 39 13 47 0 39 -13 47 -25 39 -38 47Z" fill="#fffef9" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-23 -29H23M-23 -12H-5M-23 5H-5M-23 22H12" fill="none" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<circle cx="29" cy="20" r="21" fill="#46c3aa" stroke="#162951" stroke-width="5"/>
+<path d="M19 20l7 7 13 -15" fill="none" stroke="#fffef9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">4</text>
+</g>
+<text x="942" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Total the cost</text>
+<text x="942" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">C# backend</text>
+</g>
+</svg>

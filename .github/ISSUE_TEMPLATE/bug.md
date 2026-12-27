@@ -1,23 +1,23 @@
 ---
-name: Ошибка
-about: Воспроизводимая проблема в приложении, API или локальной сборке
-title: "[Ошибка] "
+name: Bug report
+about: Report a reproducible problem in the app, API or local build
+title: "[Bug] "
 labels: bug
 ---
 
-<!-- Для уязвимостей используйте Security → Report a vulnerability. Удалите токены, приглашения и личные данные. -->
+<!-- Use Security → Report a vulnerability for private reports. Remove tokens, invitations and personal data. -->
 
-**Версия и среда**
+**Version and environment**
 
-Релиз или SHA, ОС, браузер, режим запуска и компонент.
+Include the release or commit SHA, operating system, browser, run mode and component.
 
-**Шаги на тестовых данных**
+**Steps to reproduce with test data**
 
 1.
 2.
 
-**Ожидаемый результат**
+**Expected result**
 
-**Фактический результат**
+**Actual result**
 
-При необходимости добавьте скриншот или код ошибки. Для сметы укажите даты, число участников и единицу цены.
+If useful, add a screenshot or error code. For budget issues, include dates, traveler count and the price unit.

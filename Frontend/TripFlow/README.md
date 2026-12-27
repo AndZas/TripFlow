@@ -12,13 +12,34 @@
 
 ## GitHub Pages
 
-<a href="../../docs/images/hotel.png"><img align="right" src="../../docs/art/stay.svg" width="365" alt="Select a room"></a>
+<a href="../../docs/images/places.png"><img align="right" src="../../docs/art/editor.svg" width="365" alt="Museum and free park selected for two people"></a>
 
-[Open the board](https://andzas.github.io/TripFlow/demo/) and choose Anna or Max in the top menu. Use the other traveler’s invitation and select **Вступить** to join. Both profiles use IndexedDB in this browser. Each change runs in one transaction. Reset clears both profiles.
+[Open the board](https://andzas.github.io/TripFlow/demo/) and choose Anna or Max in the top menu. Use the other traveler’s invitation and join the board. Both profiles use IndexedDB in this browser. Each change runs in one transaction. Reset clears both profiles.
 
-This mode uses four sample cities and makes no requests to C#, FastAPI or providers. The [v1.3.1 ZIP](https://github.com/AndZas/TripFlow/releases/latest) includes a complete search for Moscow. Local Node demos keep changes in memory until the process exits.
+The illustration uses $1 = 100 RUB for readability. The app displays rubles. This mode uses four sample cities and makes no requests to C#, FastAPI or providers. The [v1.3.1 ZIP](https://github.com/AndZas/TripFlow/releases/latest) includes a complete search for Moscow. Local Node demos keep changes in memory until the process exits.
 
 <br clear="both">
+
+## What happens when you pick a hotel?
+
+<a href="src/pages/dashboard/ui/CardPlanner.tsx"><picture><source media="(max-width: 640px)" srcset="../../docs/art/route-web-mobile.svg"><img width="100%" src="../../docs/art/route-web.svg" alt="Edit a trip, save a selection, refresh pending work and display the estimate"></picture></a>
+
+1. **Start a plan.** [CardPlanner](src/pages/dashboard/ui/CardPlanner.tsx) saves changed fields and loads the detailed card. Its `missingTarget` helper asks for hotels and places together if both are missing. A same-day trip skips the hotel search.
+2. **Save a choice.** [PlannerChoices](src/pages/dashboard/ui/PlannerChoices.tsx) shows the suggestions. The [dashboard client](src/pages/dashboard/api/dashboard.ts) sends the selected item’s `id`. For places, clicking one checkbox sends the entire updated list of IDs.
+3. **Wait for the card.** While hotels, places or the budget are `pending`, the editor schedules a refresh after 1.2 seconds in a demo or 2.5 seconds with C#. A new action cancels the outstanding poll. After a lost search response, the editor reads the card to see if the request started.
+4. **Read the estimate.** [PlanSummary](src/pages/dashboard/ui/PlanSummary.tsx) labels a lower bound as a minimum and hides the balance when `remainingRub` is null. A stale estimate prompts recalculation. A selection with `needsReview` must be resolved first.
+
+### Where does a click go?
+
+[The router](src/app/main.tsx) uses `HashRouter` on Pages so refreshing a deep link loads the static app. Other builds use `BrowserRouter`. The [HTTP client](src/shared/api/client.ts) takes the current identity from `sessionStorage` and chooses the destination.
+
+| Mode | Request path | What survives a reload? |
+|---|---|---|
+| Pages | [browserRequest](mock/browser.ts) → IndexedDB | Both profiles’ plans in this browser |
+| Vite demo or ZIP | `/api` → [Node adapter](mock/api.ts) | Boards in the running process |
+| Connected app | `/api` → [C#](../../Backend/README.md) → PostgreSQL | Stored trips across server restarts |
+
+**Try a day trip.** Set both dates to the same day. Pick the free park, then add a place without a ticket price. Compare the minimum with the earlier total. The [demo calculator](mock/card.ts) counts one day of meals and transport and zero nights.
 
 ## Local setup
 
@@ -26,7 +47,7 @@ Clone the whole repository for [shared data](../../shared/README.md). In `Fronte
 
 | Command | Data | Next step |
 |---|---|---|
-| `npm run dev` | Vite process memory | Open **Открыть демо** or `/dashboards/demo` |
+| `npm run dev` | Vite process memory | Use the demo button or `/dashboards/demo` |
 | `npm run dev:backend` | PostgreSQL through C# | [Start C#](../../Backend/README.md#docker), then register at the Vite URL |
 | `npm run build:demo` | Portable server memory | Run `node portable-dist/server.mjs` and open the printed address |
 
@@ -73,3 +94,11 @@ python -m http.server 8000 --bind 127.0.0.1 --directory pages-dist
 ```
 
 Open the [planner](http://127.0.0.1:8000/demo/) and [API sandbox](http://127.0.0.1:8000/api/). Relative URLs and HashRouter support a subdirectory. [Pages](../../.github/workflows/pages.yml) runs [planner tests](tests/pages.test.mjs) and [portal tests](tests/api-pages.test.mjs), adds the overview from `docs/` and publishes from `main`. [Simulator internals](../../API/pages/README.md)
+
+---
+
+<div align="center">
+
+🧭 [Code map](../../README.md#code-map) &nbsp; **React** · [C#](../../Backend/README.md) · [FastAPI](../../API/README.md) · [MCP](../../MCP/README.md) · [JSON](../../shared/README.md)
+
+</div>

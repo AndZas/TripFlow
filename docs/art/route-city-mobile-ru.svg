@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="532" viewBox="0 0 500 532" font-family="Arial, Helvetica, sans-serif">
+<title>Справочник → Поиск → Выбор города → Снимок города</title>
+<rect x="0" y="0" width="500" height="532" rx="32" fill="#e3f7fc" />
+<rect x="155" y="15" width="330" height="502" rx="26" fill="#fffef9" />
+<g transform="translate(81 133)" >
+<path d="M0 -12V10" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-7 4L0 11 7 4" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M108 0H366" fill="none" stroke="#b1ebe3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(81 265)" >
+<path d="M0 -12V10" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-7 4L0 11 7 4" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M108 0H366" fill="none" stroke="#b1ebe3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(81 397)" >
+<path d="M0 -12V10" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-7 4L0 11 7 4" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M108 0H366" fill="none" stroke="#b1ebe3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(134 33) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ff765d" />
+</g>
+<g transform="translate(25 165) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+<g transform="translate(134 297) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ff765d" />
+</g>
+<g transform="translate(25 429) scale(0.78)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+<g transform="translate(81 68) scale(.67)" >
+<circle cx="0" cy="0" r="72" fill="#ffd159" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<path d="M-50 -27L-18 -38 17 -25 50 -36V33L17 44 -18 31 -50 42Z" fill="#d9f6a0" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-18 -34V29M17 -24V40" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(0 -20) scale(.75)" >
+<path d="M0 39C-8 30 -34 6 -34 -13a34 34 0 1 1 68 0C34 6 8 30 0 39Z" fill="#ff765d" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="-14" r="12" fill="#fffef9" stroke="#162951" stroke-width="5"/>
+</g>
+</g>
+<circle cx="-53" cy="51" r="24" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="60" font-size="26" fill="#fffef9" font-weight="700" text-anchor="middle">1</text>
+</g>
+<text x="188" y="67" font-size="31" fill="#162951" font-weight="700" >Справочник</text>
+<text x="188" y="101" font-size="24" fill="#485973" font-weight="600" >destinations.json</text>
+<g transform="translate(81 200) scale(.67)" >
+<circle cx="0" cy="0" r="72" fill="#aadaff" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<g transform="rotate(-45)" >
+<path d="M0 18V58" fill="none" stroke="#162951" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 18V56" fill="none" stroke="#ff765d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="-14" r="33" fill="#aadaff" stroke="#162951" stroke-width="5"/>
+<path d="M-18 -15a18 18 0 0 1 18 -17" fill="none" stroke="#fffef9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(-43 -31) scale(1)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+</g>
+<g transform="translate(36 -12) scale(0.7)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+</g>
+</g>
+<circle cx="-53" cy="51" r="24" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="60" font-size="26" fill="#fffef9" font-weight="700" text-anchor="middle">2</text>
+</g>
+<text x="188" y="199" font-size="31" fill="#162951" font-weight="700" >Поиск</text>
+<text x="188" y="233" font-size="24" fill="#485973" font-weight="600" >часть названия</text>
+<g transform="translate(81 332) scale(.67)" >
+<circle cx="0" cy="0" r="72" fill="#b6a4ff" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<path d="M0 39C-8 30 -34 6 -34 -13a34 34 0 1 1 68 0C34 6 8 30 0 39Z" fill="#ff765d" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="-14" r="12" fill="#fffef9" stroke="#162951" stroke-width="5"/>
+<path d="M-27 44H27" fill="none" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<circle cx="-53" cy="51" r="24" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="60" font-size="26" fill="#fffef9" font-weight="700" text-anchor="middle">3</text>
+</g>
+<text x="188" y="331" font-size="31" fill="#162951" font-weight="700" >Выбор города</text>
+<text x="188" y="365" font-size="24" fill="#485973" font-weight="600" >destinationId</text>
+<g transform="translate(81 464) scale(.67)" >
+<circle cx="0" cy="0" r="72" fill="#d9f6a0" stroke="#fffef9" stroke-width="8"/>
+<g transform="scale(.93)" >
+<g transform="rotate(-7)" >
+<rect x="-46" y="-37" width="92" height="74" rx="14" fill="#162951" stroke="#162951" stroke-width="5"/>
+<text x="0" y="11" font-size="39" fill="#d9f6a0" font-weight="700" text-anchor="middle">{  }</text>
+<circle cx="0" cy="0" r="5" fill="#ff765d" />
+</g>
+<g transform="translate(48 -33) scale(1)" >
+<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+</g>
+</g>
+<circle cx="-53" cy="51" r="24" fill="#162951" stroke="#fffef9" stroke-width="4"/>
+<text x="-53" y="60" font-size="26" fill="#fffef9" font-weight="700" text-anchor="middle">4</text>
+</g>
+<text x="188" y="463" font-size="31" fill="#162951" font-weight="700" >Снимок города</text>
+<text x="188" y="497" font-size="24" fill="#485973" font-weight="600" >trip.destination</text>
+</svg>

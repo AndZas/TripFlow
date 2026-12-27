@@ -12,7 +12,7 @@
 
 ## Try a free visit
 
-Choose Kazan in the builder and set the admission ceiling to **0 ₽**. Click **Подобрать только места**. Only Black Lake Park qualifies. Expand **Запрос и результат JSON → Изменить запрос в консоли**, change `maxTotalRub` to `null` and send POST. Check GET after two seconds. The museum can now appear too.
+Choose Kazan in the builder and set the admission ceiling to **$0** (free entry). Search for places only. Only Black Lake Park qualifies. Open the JSON request in the console, change `maxTotalRub` to `null` and send POST. Check GET after two seconds. The museum can now appear too.
 
 ## What runs locally
 

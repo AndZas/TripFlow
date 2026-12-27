@@ -8,13 +8,32 @@
 
 </div>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/vote.svg" width="365" alt="Votes on a shared board"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/versions.svg" width="365" alt="Max confirms his existing vote after Anna changes hotels"></a>
 
 The ASP.NET Core Minimal API stores accounts, memberships, cards and votes in PostgreSQL through EF Core. A worker resumes polling accepted Python tasks after a restart.
 
 The author can publish before searching. When a card changes from version 3 to 4, votes on version 3 still count. `myVoteNeedsReview` prompts each voter to confirm or withdraw. A late estimate for version 3 cannot replace the version 4 estimate.
 
 <br clear="both">
+
+## Can a slow reply change a newer plan?
+
+<a href="PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile.svg"><img width="100%" src="../docs/art/route-backend.svg" alt="Check board access, persist a task, poll Python and match the version and task ID"></picture></a>
+
+Imagine Anna saves a hotel on **v3** and changes the dates before the estimate arrives. Follow the write through the backend.
+
+1. [Dashboards](Dashboards.cs) checks membership and authorship. Another traveler can vote on a published plan. Only Anna can save her hotel choice.
+2. [CardPlanning](CardPlanning.cs) records the request, task ID, deadline and current version. [PostgresStore](PostgresStore.cs) persists them so a process restart can resume the same task.
+3. [PythonTaskWorker](PythonTaskWorker.cs) checks for unfinished work once a second. The next attempt time determines which tasks are due. An accepted task uses GET on the returned `Location`. An unconfirmed submission can reuse the original POST and ID.
+4. [PythonIntegration](PythonIntegration.cs) checks both the card version and the active task ID for the affected queue. Only a matching budget reaches [PlanningBudget.Calculate](PlanningModels.cs).
+
+| When the reply arrives | What happens |
+|---|---|
+| v3, same budget task | Add daily expenses, the group hotel price and tickets. Round the per-person share up. |
+| v3, a different task now owns the queue | Ignore the earlier result. A version match alone is insufficient. |
+| v4 after a date change | Keep the v4 plan. Review the old selections and recalculate. |
+
+**Try the vote separately.** Send `{"cardVersion":3}` to the vote endpoint after v4 is published. Expect `409`. Read the updated card and confirm with `{"cardVersion":4}` if you still like it. Confirming updates the existing vote without increasing the count. [Integration scenarios](tests/planning.test.mjs)
 
 ## Card lifecycle
 
@@ -179,3 +198,11 @@ Deploy the release branch from the repository root and check `/api/health` after
 ## Render
 
 The [Blueprint](render.yaml) builds React and C# together and provisions PostgreSQL. Connect the repository, select the release branch and set the Blueprint path to `Backend/render.yaml`. Render supplies `TRIPFLOW_DATABASE_URL`. Configure `PythonApi__ApiKey` and `GEOAPIFY_API_KEY` on the server. Review [plan limits](https://render.com/docs/free) before provisioning, then verify `/api/health`. [Blueprint guide](https://render.com/docs/infrastructure-as-code)
+
+---
+
+<div align="center">
+
+🧭 [Code map](../README.md#code-map) &nbsp; [React](../Frontend/TripFlow/README.md) · **C#** · [FastAPI](../API/README.md) · [MCP](../MCP/README.md) · [JSON](../shared/README.md)
+
+</div>

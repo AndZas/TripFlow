@@ -1,16 +1,16 @@
 ---
-name: Предложение
-about: Улучшение планирования поездки или интеграции
-title: "[Идея] "
+name: Feature request
+about: Suggest an improvement to trip planning or an integration
+title: "[Idea] "
 labels: enhancement
 ---
 
-**Для кого и в какой ситуации**
+**Who would use this and when?**
 
-**Что сейчас приходится делать**
+**What do they have to do today?**
 
-**Предлагаемое поведение**
+**How should it work?**
 
-**Как проверить результат**
+**How can we check the result?**
 
-Для изменения прав или бюджета приведите пример с двумя участниками.
+For changes to permissions or budgets, include an example with two travelers.

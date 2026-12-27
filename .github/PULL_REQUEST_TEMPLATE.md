@@ -1,11 +1,11 @@
-## Что изменилось для пользователя
+## What changes for users?
 
-Связанная задача и пример до и после изменения.
+Link the issue and show one example before and after the change.
 
-## Проверка
+## Verification
 
-- [ ] Проверил затронутый сценарий и указал режим запуска.
-- [ ] Проверил, что в коммите и на скриншотах нет секретов и личных данных.
-- [ ] Обновил документацию и тесты там, где изменилось поведение.
+- [ ] I tested the affected flow and named the mode I used.
+- [ ] I checked the commit and screenshots for secrets and personal data.
+- [ ] I updated the documentation and tests where behavior changed.
 
-Укажите команды, результат и оставшиеся ограничения. Для UI приложите снимок, для изменения контракта приведите запрос и ответ.
+List the commands you ran, the results and any remaining limitations. Include a screenshot for UI changes or a sample request and response for contract changes.

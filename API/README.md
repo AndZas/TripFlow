@@ -10,7 +10,7 @@
 
 [![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![FastAPI](https://img.shields.io/badge/FastAPI-1.3.0-3154cb)](tripflow_api/main.py) [![Python](https://img.shields.io/badge/Python-3.13-12685b)](requirements.txt) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](../LICENSE)
 
-[Try it](#browser-demo) · [Search](#search-and-evidence) · [HTTP](#task-lifecycle) · [Python](#python-client) · [Setup](#local-setup) · [Metrics](#metrics) · [Tests](#tests) · [Release](#release) · [Gallery](#portal-gallery)
+[Try it](#browser-demo) · [Retries](#why-a-retry-is-safe) · [Search](#search-and-evidence) · [HTTP](#task-lifecycle) · [Python](#python-client) · [Setup](#local-setup) · [Metrics](#metrics) · [Tests](#tests) · [Release](#release) · [Gallery](#portal-gallery)
 
 </div>
 
@@ -18,15 +18,36 @@
 
 <a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/console-card.svg" width="365" alt="Excerpt from a completed budget task"></a>
 
-1. [Open the builder](https://andzas.github.io/TripFlow/api/). The sample trip to Moscow is ready. Select **Бульварный дом** and a museum, then **Рассчитать смету** to estimate daily expenses.
-2. Expand **Запрос и результат JSON** and select **Изменить запрос в консоли**. Change `budgetRub`, send POST and check GET. If the task is `pending`, retry in two seconds.
-3. Edit the budget again and reuse the ID. Expect `409`. Choose **Новый taskId** to start a new task. Find it in **Журнал задач**.
+1. [Open the builder](https://andzas.github.io/TripFlow/api/). The sample trip to Moscow is ready. Select the Boulevard House hotel and a museum, then calculate the daily expenses.
+2. Expand the JSON panel and open the request in the console. Change `budgetRub`, send POST and check GET. If the task is `pending`, retry in two seconds.
+3. Edit the budget again and reuse the ID. Expect `409`. Generate a fresh ID to start a new task. Find it in the task log.
 
 <br clear="both">
 
 The [browser simulator](pages/README.md) runs the Russian portal UI with four cities, local keyword rules and sample prices. Its keys, users and task history belong to the current tab. The [live service](https://tripflow-api-x1p5.onrender.com/portal) uses FastAPI, Pydantic, HTTPX and SQLite or PostgreSQL. It may sleep between requests. [Check service health](https://tripflow-api-x1p5.onrender.com/health).
 
+## Why a retry is safe
+
+<a href="tripflow_api/tasks.py"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-api-mobile.svg"><img width="100%" src="../docs/art/route-api.svg" alt="Validate a request, identify its owner and task, run the correct handler and read the result"></picture></a>
+
+The hotel request reached the server, but the client lost the response. Should it start over? Follow `moscow-hotels-001` from the [request example](#hotel-request).
+
+1. **Validate.** FastAPI parses the body with Pydantic. [accept_task](tripflow_api/main.py) passes the authenticated client, operation and validated request to the store.
+2. **Claim the ID.** [TaskStore.accept](tripflow_api/tasks.py) inserts the normalized payload under `(client_id, task_id)` in a transaction. If the ID already exists for that client, it compares both the operation and the payload.
+3. **Dispatch once.** Only a new row schedules a background run from that POST. `TaskStore.run` reads the stored handler version and routes the job to `run_hotels`, `run_attractions` or `run_budget`. [Metrics](tripflow_api/portal_metrics.py) follow the same task.
+4. **Read back.** Follow `Location` with the same account. While the result is null, wait for `Retry-After`. Once the outer status is `completed`, inspect the requested category or budget to see whether it succeeded.
+
+| Try this in the [console](https://andzas.github.io/TripFlow/api/#console) | Expected response |
+|---|---|
+| Resend the same operation, ID and payload | `202` and the same task location. Read the existing result. |
+| Change `trip.budgetRub` and reuse the ID | `409 TASK_ID_CONFLICT`. The original task stays intact. |
+| Give the edited request a fresh ID | A separate task with its own status. Eligible search data can still come from cache. |
+
+[Ownership and restart tests](tests/test_polling.py) · [Cache tests](tests/test_search_optimization.py) · [C# result checks](../Backend/README.md#can-a-slow-reply-change-a-newer-plan)
+
 ## Search and evidence
+
+<sub>Illustrations and worked examples use $1 = 100 RUB for readability. JSON, screenshots and API fields retain whole rubles.</sub>
 
 ### From a sentence to a filter
 
@@ -42,9 +63,9 @@ The [browser simulator](pages/README.md) runs the Russian portal UI with four ci
 
 <a href="docs/images/results.png"><img align="right" src="../docs/art/rate.svg" width="365" alt="Group cost compared with the target and ceiling"></a>
 
-Two travelers staying three nights need six room-nights under TripFlow’s one-room-per-person rule. At 4,220 ₽ per night the quote is **25,320 ₽**.
+Two travelers staying three nights need six room-nights under TripFlow’s one-room-per-person rule. At $42.20 per night the quote is **$253.20**.
 
-A target of 24,000 ₽ affects ranking. A hard ceiling of 25,000 ₽ would exclude this offer. The example below allows up to 32,000 ₽.
+A target of $240 affects ranking. A hard ceiling of $250 would exclude this offer. The example below allows up to $320.
 
 A discount or a hostel bed is insufficient evidence for a private room. The service checks location, room type, rate and dates. Verify availability directly before booking.
 
@@ -58,8 +79,8 @@ The [places pipeline](tripflow_api/attractions.py) combines [web search](tripflo
 
 | Quote | Cost for two |
 |---|---|
-| `650` with `person_admission` | 1,300 ₽ |
-| `2100` with `group_admission` and `isFromPrice: true` | At least 2,100 ₽ |
+| `650` with `person_admission` | $13 |
+| `2100` with `group_admission` and `isFromPrice: true` | At least $21 |
 | `amountRub: 0` | Confirmed free entry |
 | `price: null` | Unknown. The trip total is a lower bound. |
 
@@ -69,21 +90,21 @@ A zero ceiling admits confirmed free places only. A positive ceiling can include
 
 The [portal](https://tripflow-api-x1p5.onrender.com/portal) has its own integration accounts. One account can handle tasks for many travelers in the C# app.
 
-1. Choose **Запросить доступ**, enter an email and a 12–128 character password, then sign in after approval. A local owner can sign in directly.
-2. Open **Конструктор → Заполнить пример**. Choose a city from the suggestions and set dates, party size and group budget.
-3. Use **Настройки подбора** to set counts, a lodging target and an admission ceiling. **Подобрать отели и места** starts two independent searches.
-4. Choose a hotel or **Без отеля**, mark places and select **Рассчитать смету**. The builder also supports an estimate before any selections.
-5. Inspect **Запрос и результат JSON** and find the task ID in **Журнал задач**.
+1. Request access, enter an email and a 12–128 character password, then sign in after approval. A local owner can sign in directly.
+2. Load the sample in the builder. Choose a city from the suggestions and set dates, party size and group budget.
+3. Use the search settings to set counts, a lodging target and an admission ceiling. Start both searches to run them independently.
+4. Select or skip lodging, mark places and calculate the estimate. The builder also supports an estimate before any selections.
+5. Inspect the JSON panel and find the task ID in the task log.
 
-The builder uses a session. For an external client, open **Ключ доступа → Выпустить ключ**. Copy the full key once and store it on your server. Reissuing invalidates the previous key. [Roles and access](docs/PORTAL.md#заявки-и-роли) · [Storage](tripflow_api/portal_store.py)
+The builder uses a session. For an external client, issue a key from the access key panel. Copy the full key once and store it on your server. Reissuing invalidates the previous key. [Roles and access](docs/PORTAL.md#заявки-и-роли) · [Storage](tripflow_api/portal_store.py)
 
 ## Expense estimate
 
-<a href="docs/images/budget.png"><img align="right" src="../docs/art/breakdown.svg" width="365" alt="50,566 rubles in additional expenses"></a>
+<a href="docs/images/budget.png"><img align="right" src="../docs/art/breakdown.svg" width="365" alt="$505.66 in additional expenses"></a>
 
-Two people spend May 10–13 in Moscow. The stay lasts **three nights**. Daily costs cover **four days**. A group budget of 96,001 ₽ gives a 10% reserve of **9,601 ₽**, rounded up.
+Two people spend May 10–13 in Moscow. The stay lasts **three nights**. Daily costs cover **four days**. A group budget of $960.01 gives a 10% reserve of **$96.01**, rounded up to the next whole ruble.
 
-The four expense fields total **50,566 ₽**. C# adds lodging at 25,320 ₽ and any known tickets once. With two unpriced visits the known minimum is **75,886 ₽**. Expect `isLowerBound: true` and `remainingRub: null`.
+The four expense fields total **$505.66**. C# adds lodging at $253.20 and any known tickets once. With two unpriced visits the known minimum is **$758.86**. Expect `isLowerBound: true` and `remainingRub: null`.
 
 <br clear="both">
 
@@ -335,3 +356,11 @@ Open an individual capture from the test environment. Prices and counters are il
 - **Monitoring**　[Tasks](docs/images/tasks.png) · [Metrics](docs/images/metrics.png) · [Anomalies](docs/images/events.png)
 
 [↑ Back to demo](#browser-demo)
+
+---
+
+<div align="center">
+
+🧭 [Code map](../README.md#code-map) &nbsp; [React](../Frontend/TripFlow/README.md) · [C#](../Backend/README.md) · **FastAPI** · [MCP](../MCP/README.md) · [JSON](../shared/README.md)
+
+</div>

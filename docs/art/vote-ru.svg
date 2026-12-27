@@ -11,16 +11,16 @@
 <rect x="45" y="0" width="350" height="77" rx="14" fill="#144b3e" />
 <text x="60" y="30" font-size="21" fill="#ffffff" font-weight="700" >Пять ночей в центре</text>
 <text x="60" y="57" font-size="17" fill="#d9f6a0" font-weight="500" >10–15 июня  ·  75 000 ₽</text>
-<rect x="311" y="19" width="70" height="39" rx="20" fill="#d9f6a0" />
-<path d="M333 50Q309 34 325 29Q331 27 333 34Q336 27 342 29Q357 35 333 50Z" fill="#144b3e" />
-<text x="354" y="46" font-size="21" fill="#144b3e" font-weight="700" >1</text>
+<rect x="311" y="19" width="70" height="39" rx="20" fill="#fff1f4" />
+<path d="M333 49.5 C331.4 48.2 320.5 41.6 320.5 34.8 A6.8 6.8 0 0 1 333 31.4 A6.8 6.8 0 0 1 345.5 34.8 C345.5 41.6 334.6 48.2 333 49.5Z" fill="#fa2857"/>
+<text x="354" y="46" font-size="21" fill="#b61240" font-weight="700" >1</text>
 </g>
 <g transform="translate(0 163)" >
 <rect x="45" y="0" width="350" height="77" rx="14" fill="#f2f4f8" />
 <text x="60" y="30" font-size="21" fill="#101e3f" font-weight="700" >У набережной</text>
 <text x="60" y="57" font-size="17" fill="#52677c" font-weight="500" >18–20 июня  ·  35 000 ₽</text>
 <rect x="311" y="19" width="70" height="39" rx="20" fill="#ffffff" />
-<path d="M333 50Q309 34 325 29Q331 27 333 34Q336 27 342 29Q357 35 333 50Z" fill="#8993a3" />
+<path d="M333 49.5 C331.4 48.2 320.5 41.6 320.5 34.8 A6.8 6.8 0 0 1 333 31.4 A6.8 6.8 0 0 1 345.5 34.8 C345.5 41.6 334.6 48.2 333 49.5Z" fill="none" stroke="#616c80" stroke-width="2.3" stroke-linejoin="round"/>
 <text x="354" y="46" font-size="21" fill="#101e3f" font-weight="700" >0</text>
 </g>
 </svg>

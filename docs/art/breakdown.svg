@@ -3,17 +3,17 @@
 <rect x="8" y="3" width="424" height="279" rx="29" fill="#e7ebff" />
 <rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff" />
 <text x="50" y="60" font-size="16" fill="#284dc8" font-weight="700" letter-spacing="1.5">EXPENSES</text>
-<text x="386" y="62" font-size="22" fill="#284dc8" font-weight="700" text-anchor="end">50 566 ₽</text>
+<text x="386" y="62" font-size="22" fill="#284dc8" font-weight="700" text-anchor="end">$505.66</text>
 <rect x="48" y="81" width="344" height="37" rx="8" fill="#edf1ff" />
 <text x="60" y="106" font-size="19" fill="#101e3f" font-weight="500" >Food</text>
-<text x="378" y="106" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">34 694 ₽</text>
+<text x="378" y="106" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">$346.94</text>
 <rect x="48" y="123" width="344" height="37" rx="8" fill="#ffffff" />
 <text x="60" y="148" font-size="19" fill="#101e3f" font-weight="500" >City transport</text>
-<text x="378" y="148" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">1 271 ₽</text>
+<text x="378" y="148" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">$12.71</text>
 <rect x="48" y="165" width="344" height="37" rx="8" fill="#edf1ff" />
 <text x="60" y="190" font-size="19" fill="#101e3f" font-weight="500" >Other</text>
-<text x="378" y="190" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">5 000 ₽</text>
+<text x="378" y="190" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">$50</text>
 <rect x="48" y="207" width="344" height="37" rx="8" fill="#ffffff" />
 <text x="60" y="232" font-size="19" fill="#101e3f" font-weight="500" >Reserve</text>
-<text x="378" y="232" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">9 601 ₽</text>
+<text x="378" y="232" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">$96.01</text>
 </svg>

@@ -14,17 +14,19 @@
 
 <div align="center">
 
-[The trip](#one-trip-two-plans) · [Python API](#inside-the-api) · [Downloads](#take-it-offline) · [Local setup](#run-locally) · [Code map](#code-map) · [Contributors](#contributors)
+[The trip](#one-trip-two-plans) · [Python API](#inside-the-api) · [Agent](#let-an-agent-plan-for-three) · [Downloads](#take-it-offline) · [Local setup](#run-locally) · [Code map](#code-map) · [Contributors](#contributors)
 
 </div>
 
 ## One trip, two plans
 
+<sub>Illustrative USD amounts throughout this tour use $1 = 100 RUB. The app and API use whole rubles.</sub>
+
 <a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/vote.svg" width="365" alt="Two Moscow plans with group budgets and votes"></a>
 
-**Five nights or a weekend?** Anna has 75,000 ₽ for two people. Max would rather spend a weekend by the river. They can put both ideas on the same board and see who prefers which.
+**Five nights or a weekend?** Anna has $750 for two people. Max would rather spend a weekend by the river. They can put both ideas on the same board and see who prefers which.
 
-[Open the board](https://andzas.github.io/TripFlow/demo/) and choose **Создать вариант поездки** to add your own. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
+[Open the board](https://andzas.github.io/TripFlow/demo/) and create a trip option to add your own. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
 
 [Board screenshot](docs/images/votes.png) · [Trip settings](docs/images/parameters.png)
 
@@ -32,11 +34,11 @@
 
 ### Keep the hotel, explore more places
 
-<a href="docs/images/hotel.png"><img align="left" src="docs/art/stay.svg" width="365" alt="Two rooms at 2,700 ₽ for five nights"></a>
+<a href="docs/images/hotel.png"><img align="left" src="docs/art/stay.svg" width="365" alt="Two rooms at $27 for five nights"></a>
 
-Pick **Бульварный дом**. Two rooms for five nights cost **27,000 ₽**. Ask for more options whenever you like. Your selection stays in place.
+Pick the hotel at **$27 per room per night**. Two rooms for five nights cost **$270**. Ask for more options whenever you like. Your selection stays in place.
 
-Add the city museum at 650 ₽ per person and a free walk through Muzeon Park. A gallery with no ticket price would turn the estimate into a lower bound.
+Add the city museum at $6.50 per person and a free walk through Muzeon Park. A gallery with no ticket price would turn the estimate into a lower bound.
 
 [Hotel selection](docs/images/hotel.png) · [Places and tickets](docs/images/places.png)
 
@@ -44,11 +46,11 @@ Add the city museum at 650 ₽ per person and a free walk through Muzeon Park. A
 
 ### Check the total, then vote
 
-<a href="docs/images/budget.png"><img align="right" src="docs/art/sum.svg" width="365" alt="54,400 ₽ for two travelers"></a>
+<a href="docs/images/budget.png"><img align="right" src="docs/art/sum.svg" width="365" alt="$544 for two travelers"></a>
 
-Five nights mean six days of meals and local travel. With tickets and a 10% reserve, the total comes to **54,400 ₽**. That leaves **20,600 ₽**. Travel to the city is separate.
+Five nights mean six days of meals and local travel. With tickets and a 10% reserve, the total comes to **$544**. That leaves **$206**. Travel to the city is separate.
 
-Publish your plan. Use **Войти как Максим → Вступить** to join as Max and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
+Publish your plan. Switch to Max, join the board and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
 
 [Cost breakdown](docs/images/budget.png) · [Full plan](docs/images/plan.png) · [Mobile](docs/images/mobile.png)
 
@@ -69,7 +71,31 @@ C# creates separate tasks for hotels and places. FastAPI checks sources and retu
 
 <br clear="both">
 
+## Let an agent plan for three
+
+<a href="MCP/README.md"><img align="right" src="docs/art/agent-card.svg" width="365" alt="A private draft for three costs $771 and leaves $429"></a>
+
+**What if a third friend joins?** The [local MCP demo](MCP/README.md#demo) creates a separate draft for July 10–15. The agent picks the cheapest hotel with a known price, a museum and a free park.
+
+That leaves **$429** of the **$1,200** budget. Open the board, swap the hotel and see what changes. You decide when to publish.
+
+[Read the script](MCP/demo.mjs) · [Connect an agent](MCP/README.md#agent-setup)
+
+<br clear="both">
+
+## From city to estimate
+
+<a href="#code-map"><picture><source media="(max-width: 640px)" srcset="docs/art/route-trip-mobile.svg"><img width="100%" src="docs/art/route-trip.svg" alt="Choose a city, plan in React or MCP, search with FastAPI and total the cost in C#"></picture></a>
+
+**Why does the total sometimes say “at least”?** Add the gallery to Anna’s museum and park visit. A free park adds exactly zero. The gallery has no published ticket price. The group still needs at least **$544**, but the planner can no longer promise how much money will be left.
+
+[Try it on the board](https://andzas.github.io/TripFlow/demo/) · [How tickets count](Backend/README.md#search-and-estimates) · [Browse the city catalog](shared/README.md)
+
 ## Take it offline
+
+<p align="center">
+<a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip"><img width="47%" src="docs/art/pack-windows.svg" alt="Download ZIP · Windows x64"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip"><img width="47%" src="docs/art/pack-node.svg" alt="Download ZIP · Node.js 24"></a>
+</p>
 
 [All builds](https://github.com/AndZas/TripFlow/releases/latest) · [Checksums](https://github.com/AndZas/TripFlow/releases/latest/download/SHA256SUMS.txt)
 
@@ -84,7 +110,7 @@ If the browser stays closed, open the URL printed in the terminal. The [v1.3.1 r
 
 ### Frontend only
 
-Use Node.js 24. From the repository root, run these commands and select **Открыть демо** on the Vite page.
+Use Node.js 24. From the repository root, run these commands and open the demo from the Vite sign-in page.
 
 ```sh
 cd Frontend/TripFlow
@@ -133,13 +159,13 @@ flowchart LR
 
 ## Contributors
 
-Three students built TripFlow as a university project. Explore each contributor’s GitHub profile.
+We built TripFlow as a university project in a team of three. Our shared test was a trip that changed after someone voted. One traveler picks a hotel, a friend votes, then the author swaps rooms. The estimate should change and the friend should still have a say.
 
 <div align="center">
 
-<a href="https://github.com/AndZas"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/151849236?s=160&amp;v=4" alt="@AndZas"></a> &nbsp; &nbsp; <a href="https://github.com/am1rch1k"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180551499?s=160&amp;v=4" alt="@am1rch1k"></a> &nbsp; &nbsp; <a href="https://github.com/VitalyLoktev"><img width="77" height="77" src="https://avatars.githubusercontent.com/u/180186280?s=160&amp;v=4" alt="@VitalyLoktev"></a>
+<a href="https://github.com/AndZas"><img width="77" height="77" src="docs/art/profile-AndZas.svg" alt="@AndZas"></a> &nbsp; &nbsp; <a href="https://github.com/am1rch1k"><img width="77" height="77" src="docs/art/profile-am1rch1k.svg" alt="@am1rch1k"></a> &nbsp; &nbsp; <a href="https://github.com/VitalyLoktev"><img width="77" height="77" src="docs/art/profile-VitalyLoktev.svg" alt="@VitalyLoktev"></a>
 
-[@AndZas](https://github.com/AndZas) · [@am1rch1k](https://github.com/am1rch1k) · [@VitalyLoktev](https://github.com/VitalyLoktev)
+[@AndZas](https://github.com/AndZas) · Python &amp; MCP &nbsp; / &nbsp; [@am1rch1k](https://github.com/am1rch1k) · React &nbsp; / &nbsp; [@VitalyLoktev](https://github.com/VitalyLoktev) · C#
 
 </div>
 
