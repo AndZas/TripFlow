@@ -8,7 +8,7 @@
 
 Соберите несколько планов поездки на одной доске, сравните расходы всей группы и проголосуйте за вариант, который подходит всем.
 
-[**Скачать для Windows x64**](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip) · [Обзор проекта](https://andzas.github.io/TripFlow/) · [Python API](API/README.md) · [Все сборки](https://github.com/AndZas/TripFlow/releases/latest)
+[**Открыть демо в браузере**](https://andzas.github.io/TripFlow/demo/) · [Скачать для Windows x64](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip) · [Обзор проекта](https://andzas.github.io/TripFlow/) · [Python API](API/README.md) · [Все сборки](https://github.com/AndZas/TripFlow/releases/latest)
 
 [![Проверки](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml)
 [![Версия](https://img.shields.io/github/v/release/AndZas/TripFlow?color=24523e)](https://github.com/AndZas/TripFlow/releases/latest)
@@ -22,6 +22,16 @@
 
 ## Попробовать без ключей
 
+[**Запустить TripFlow на GitHub Pages →**](https://andzas.github.io/TripFlow/demo/)
+
+Сразу откроется доска с готовыми примерами. Нажмите **Создать вариант поездки** и выберите Москву, Казань, Санкт-Петербург или Нижний Новгород. Укажите даты и бюджет, выберите отель и места, проверьте смету и опубликуйте карточку.
+
+Чтобы посмотреть на доску глазами друга, нажмите **Войти как Максим → Вступить**. Проголосуйте и выберите Анну в меню сверху. Для своей доски откройте **Мои дашборды → Новый дашборд**.
+
+Регистрация и установка не нужны. Варианты и цены учебные. Оба участника работают в одном браузере. Изменения сохраняются на этом устройстве до очистки данных сайта или нажатия **Сбросить демо**. Для совместной работы с разных устройств запустите [версию с backend](#локальный-запуск-с-backend).
+
+### Автономные сборки
+
 | Система | Как запустить |
 |---|---|
 | **Windows x64** | [Скачайте ZIP](https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip), распакуйте целиком и откройте **Start-TripFlow.cmd**. Node.js уже внутри. |
@@ -30,7 +40,7 @@
 Откройте ссылку из окна сервера, если браузер не запустился автоматически. В **«Поездке в Москву»** уже есть два плана и черновик. Для полного подбора выберите Москву. Можно зарегистрировать второго участника в приватном окне на том же компьютере и проверить приглашение.
 
 > [!NOTE]
-> Демо работает без интернета. Сервер хранит данные в памяти до закрытия окна или `Ctrl+C`. Отели, места и ставки берутся из примеров. Для сохранения поездок между запусками используйте [версию с PostgreSQL](#локальный-запуск-с-backend).
+> Скачанные сборки работают без интернета. Сервер хранит данные в памяти до закрытия окна или `Ctrl+C`. Отели, места и ставки берутся из примеров. Для сохранения поездок между запусками используйте [версию с PostgreSQL](#локальный-запуск-с-backend).
 
 ## От идеи до голосования
 
@@ -128,7 +138,7 @@ npm run dev:backend
 <details>
 <summary>Внешние стенды и размещение</summary>
 
-Студенческие стенды могут быть остановлены. ZIP-сборки и скриншоты доступны независимо от них.
+Студенческие стенды могут быть остановлены. Демо на GitHub Pages, ZIP-сборки и скриншоты доступны независимо от них.
 
 - [Приложение на Amvera](https://tripflow-web-vitaly113.waw0.amvera.dev/) · [Размещение React и C#](Backend/README.md#деплой-tripflow-на-amvera)
 - [Кабинет Python](https://tripflow-api-x1p5.onrender.com/portal) · [Swagger](https://tripflow-api-x1p5.onrender.com/docs) · [Размещение на Render](API/README.md#размещение-на-render)

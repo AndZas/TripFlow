@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import { demoCards } from '../src/pages/dashboard/model/demo'
 import type {
   Attraction, Budget, CandidateView, Card, GenerationInput, GenerationTarget, Hotel, PlannedCard,
@@ -23,7 +22,7 @@ const emptyBudget = (status: 'not_started' | 'stale' = 'not_started'): Budget =>
 
 export function createCard(authorId: string, trip: TripInput): StoredCard {
   return {
-    id: randomUUID(), authorId, trip, isPublished: false, version: 1, votes: new Map(),
+    id: crypto.randomUUID(), authorId, trip, isPublished: false, version: 1, votes: new Map(),
     pendingGenerations: new Map(), lastSearch: {},
     recommendations: { hotels: emptyQueue(), attractions: emptyQueue() },
     selection: { hotelId: null, attractionIds: [] },
@@ -84,7 +83,7 @@ function candidateInfo(objectId: string, name: string) {
 }
 
 function mockHotels(trip: TripInput): Hotel[] {
-  if (trip.destinationId !== 'ru-moscow') return []
+  const moscow = trip.destinationId === 'ru-moscow'
   const count = nights(trip)
   if (!count) return []
   return [
@@ -104,19 +103,21 @@ function mockHotels(trip: TripInput): Hotel[] {
   ].map(({ id, name, address, stars, rate, reason, description, tariff }) => {
     const price = rate === null ? null : count * trip.travelers * rate
     return {
-      ...candidateInfo(id, name), address, stars, tariff, description, recommendationReason: reason,
-      imageUrl: '/demo-media/' + id + '.jpg',
+      ...candidateInfo(id, name), address: moscow ? address : null, stars, tariff, description, recommendationReason: reason,
+      imageUrl: media + id + '.jpg',
       price: price !== null && Number.isSafeInteger(price) ? price : null,
     }
   })
 }
+
+const media = typeof window === 'undefined' ? '/demo-media/' : './demo-media/'
 
 const mockAttractions: Attraction[] = [
   { ...candidateInfo('place-museum', 'Городской музей'), category: 'Музей', address: 'Зубовский бульвар, Москва',
     coordinates: { latitude: 55.7368, longitude: 37.5925 },
     price: { amountRub: 650, basis: 'person_admission', kind: 'estimate' } },
   { ...candidateInfo('place-park', 'Парк «Музеон»'), category: 'Парк', address: 'Крымский Вал, Москва',
-    coordinates: { latitude: 55.736695, longitude: 37.610455 }, imageUrl: '/demo-media/muzeon.jpg',
+    coordinates: { latitude: 55.736695, longitude: 37.610455 }, imageUrl: media + 'muzeon.jpg',
     price: { amountRub: 0, basis: 'person_admission', kind: 'source' } },
   { ...candidateInfo('place-gallery', 'Галерея современного искусства'), category: 'Галерея',
     price: null },
@@ -125,6 +126,23 @@ const mockAttractions: Attraction[] = [
   { ...candidateInfo('place-garden', 'Ботанический сад'), category: 'Парк',
     price: { amountRub: 400, basis: 'person_admission', kind: 'estimate' } },
 ]
+
+// Outside Moscow use local examples without Moscow-specific coordinates or photos.
+const landmarks: Record<string, string[]> = {
+  'ru-kazan': ['Национальный музей Татарстана', 'Парк «Чёрное озеро»', 'Галерея современного искусства', 'Прогулка по Старо-Татарской слободе', 'Казанский зооботсад'],
+  'ru-saint-petersburg': ['Русский музей', 'Марсово поле', 'Главный штаб', 'Прогулка по Коломне', 'Ботанический сад Петра Великого'],
+  'ru-nizhny-novgorod': ['Музей «Усадьба Рукавишниковых»', 'Парк «Швейцария»', 'Арсенал', 'Прогулка по Верхне-Волжской набережной', 'Ботанический сад ННГУ'],
+}
+
+function placesFor(city: string) {
+  const names = landmarks[city]
+  if (city === 'ru-moscow') return mockAttractions
+  if (!names) return []
+  return mockAttractions.map(({ category, price }, index) => ({
+    ...candidateInfo(city + '-' + index, names[index]), category,
+    price: price && { ...price, kind: 'estimate' as const },
+  }))
+}
 
 function prepareBatch<T extends Hotel | Attraction>(queue: RecommendationQueue<T>, available: T[], count: number) {
   const { status, error, hasMore } = queue
@@ -136,7 +154,7 @@ function prepareBatch<T extends Hotel | Attraction>(queue: RecommendationQueue<T
       const excluded = new Set(queue.items.filter(item => !item.needsReview).map(item => item.candidate.objectId))
       const remaining = available.filter(candidate => !excluded.has(candidate.objectId))
       const next = remaining.slice(0, count)
-      queue.items.push(...next.map(candidate => ({ id: randomUUID(), candidate })))
+      queue.items.push(...next.map(candidate => ({ id: crypto.randomUUID(), candidate })))
       queue.status = 'succeeded'
       queue.hasMore = remaining.length > count
     },
@@ -163,7 +181,7 @@ function withinLimit(price: number | null, limit: number | null) {
   return price === null || limit === null || price <= limit
 }
 
-export function startGeneration(card: StoredCard, input: GenerationInput) {
+export function startGeneration(card: StoredCard, input: GenerationInput, immediate = false) {
   const { target, refinement, replaceAttractionId, targetHotelTotalRub } = input
   const key = JSON.stringify(input)
   if (card.pendingGenerations.has(key)) return true
@@ -184,8 +202,8 @@ export function startGeneration(card: StoredCard, input: GenerationInput) {
   const version = card.version
   const batches = searches.map(({ target, criteria }) => {
     if (target === 'attractions') return prepareBatch(card.recommendations.attractions,
-      card.trip.destinationId === 'ru-moscow' ? mockAttractions
-        .filter(place => withinLimit(admissionTotal(place.price, card.trip.travelers), criteria.maxTotalRub)) : [], 4)
+      placesFor(card.trip.destinationId)
+        .filter(place => withinLimit(admissionTotal(place.price, card.trip.travelers), criteria.maxTotalRub)), 4)
     const hotels = mockHotels(card.trip).filter(hotel => withinLimit(hotel.price, criteria.maxTotalRub))
     const hotelTotal = criteria.targetHotelTotalRub
     if (hotelTotal !== null) {
@@ -195,12 +213,17 @@ export function startGeneration(card: StoredCard, input: GenerationInput) {
     return prepareBatch(card.recommendations.hotels, hotels, 3)
   })
 
-  const timer = setTimeout(() => {
+  function complete() {
     card.pendingGenerations.delete(key)
     if (card.version !== version) return
     for (const batch of batches) batch.apply()
     for (const { target, criteria } of searches) card.lastSearch[target] = criteria
-  }, target === 'hotels' ? 650 : 1100)
+  }
+  if (immediate) {
+    complete()
+    return true
+  }
+  const timer = setTimeout(complete, target === 'hotels' ? 650 : 1100)
 
   function cancel() {
     clearTimeout(timer)
@@ -235,7 +258,11 @@ export function createDemoCards(authorId: string): StoredCard[] {
   })
 }
 
-export function startBudget(card: StoredCard) {
+export function startBudget(card: StoredCard, immediate = false) {
+  if (immediate) {
+    card.budget = calculateBudget(card)
+    return
+  }
   const job: Budget = { status: 'pending', result: null, error: null }
   card.budget = job
   setTimeout(() => {

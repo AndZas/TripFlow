@@ -1,0 +1,51 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - Frontend/TripFlow/**
+      - shared/data/destinations.json
+      - API/docs/images/results.png
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build:pages && npm run test:pages
+        working-directory: Frontend/TripFlow
+      - name: Assemble overview and demo
+        run: |
+          site=Frontend/TripFlow/pages-dist
+          cp -r docs/index.html docs/images "$site/"
+          cp API/docs/images/results.png "$site/images/api.png"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Frontend/TripFlow/pages-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

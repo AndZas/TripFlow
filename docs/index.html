@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TripFlow · Вместе выбираем поездку</title>
-<meta name="description" content="Сравните планы поездки, отели и расходы на общей доске. Посмотрите, как работает TripFlow, или скачайте автономную демоверсию.">
+<meta name="description" content="Сравните планы поездки, отели и расходы на общей доске. Создайте поездку в браузере без регистрации и ключей.">
 <meta property="og:image" content="https://andzas.github.io/TripFlow/images/votes.png">
 <style>
 *{box-sizing:border-box}
@@ -21,7 +21,13 @@ h2{font-size:clamp(34px,4vw,54px)}
 p{max-width:660px}
 .hero{padding:clamp(26px,5vw,68px);border-radius:28px;background:#1f4937;color:#fffdf5;position:relative;overflow:hidden;isolation:isolate}
 .hero:after{content:"";position:absolute;inset:-200px -320px -280px 51%;background:repeating-radial-gradient(ellipse at center,transparent 0 24px,#e6ffad35 25px 26px);transform:rotate(-30deg);mask-image:linear-gradient(115deg,transparent 25%,black 58%);z-index:-1}
-.hero p{max-width:540px}.hero b{white-space:nowrap}
+.hero p{max-width:510px}
+.hero .hint{font-size:15px;max-width:440px;margin-bottom:0;color:#e3e9d9}
+.preview{display:none}
+@media(min-width:1000px){
+  .preview{display:block;position:absolute;right:7%;top:50%;width:25%;transform:translateY(-50%) rotate(5deg);border-radius:16px;box-shadow:0 24px 60px #102e2488}
+  .preview img{border:0}
+}
 .actions{margin-top:30px}
 .cta{display:inline-block;background:#e4efae;color:#173b2b;border-radius:12px;padding:13px 22px;text-decoration:none;font-weight:650}
 .cta:hover{background:#fff}
@@ -38,14 +44,15 @@ footer{padding-bottom:45px;font-size:15px}
 </style>
 </head>
 <body>
-<header><b>TripFlow</b><nav><a href="#tour">Экраны</a><a href="#api">Python API</a><a href="https://github.com/AndZas/TripFlow">GitHub ↗</a></nav></header>
+<header><b>TripFlow</b><nav><a href="demo/">Демо</a><a href="#tour">Экраны</a><a href="#api">Python API</a><a href="https://github.com/AndZas/TripFlow">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
 <small>Планирование в компании</small>
 <h1>Куда поедем<br>вместе?</h1>
 <p>Предложите друзьям несколько планов поездки. Сравните жильё, билеты и расходы на каждого. Проголосуйте за лучший вариант на общей доске.</p>
-<div class="actions"><a class="cta" href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip">Скачать для Windows x64 ↓</a><a href="https://github.com/AndZas/TripFlow/releases/latest">Другие сборки</a></div>
-<p>Распакуйте ZIP и откройте <b>Start-TripFlow.cmd</b>. Демо работает без сети и ключей до закрытия окна сервера.</p>
+<div class="actions"><a class="cta" href="demo/">Открыть демо в браузере →</a><a href="https://github.com/AndZas/TripFlow/releases/latest">Скачать для ПК</a></div>
+<p class="hint">Без установки, регистрации и ключей. Ваши поездки останутся в этом браузере.</p>
+<a class="preview" href="demo/" aria-label="Открыть демо поездки в Москву"><img src="images/mobile.png" alt=""></a>
 </section>
 <section id="tour">
 <small>Пример · Москва на двоих</small>
@@ -59,7 +66,7 @@ footer{padding-bottom:45px;font-size:15px}
 <small>FastAPI · Задачи и метрики</small>
 <h2>Откуда берутся цены</h2>
 <p>Python проверяет найденные предложения, пересчитывает цену отеля на все ночи и оценивает ежедневные расходы. В кабинете можно проследить запрос от пожеланий до ответа в JSON.</p>
-<a href="https://github.com/AndZas/TripFlow/tree/main/API"><img loading="lazy" src="https://raw.githubusercontent.com/AndZas/TripFlow/main/API/docs/images/results.png" alt="Конструктор API с сохранёнными результатами подбора"></a>
+<a href="https://github.com/AndZas/TripFlow/tree/main/API"><img loading="lazy" src="images/api.png" alt="Конструктор API с сохранёнными результатами подбора"></a>
 <div class="actions"><a href="https://github.com/AndZas/TripFlow/tree/main/API">Разобрать пример в API →</a><a href="https://github.com/AndZas/TripFlow/blob/main/API/docs/CONTRACT.md">HTTP-контракт</a></div>
 </aside>
 </main>

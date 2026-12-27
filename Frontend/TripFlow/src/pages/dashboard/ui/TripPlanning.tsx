@@ -80,11 +80,10 @@ export function TripPlanning(props: PlanningProps) {
   const attractions = recommendations.attractions.items.filter(item => selection.attractionIds.includes(item.id))
   const needsReview = hotel?.needsReview || attractions.some(item => item.needsReview)
   const overnight = trip.startDate !== trip.endDate
-  const canSearchAttractions = !isMockApi || trip.destinationId === 'ru-moscow'
   const search = (input: GenerationInput) => run(() => generateRecommendations(dashboardId, cardId, input))
   const chooseHotel = (id: string | null) => run(() => selectHotel(dashboardId, cardId, id))
   const initialSearch = overnight && recommendations.hotels.status === 'not_started'
-    && canSearchAttractions && recommendations.attractions.status === 'not_started'
+    && recommendations.attractions.status === 'not_started'
 
   return <div className="trip-example trip-planning">
     {loadNotice}
@@ -114,12 +113,12 @@ export function TripPlanning(props: PlanningProps) {
         {hotel && <li><button type="button" className="secondary" disabled={busy || recommendationPending}
           onClick={() => chooseHotel(null)}>Убрать отель</button></li>}
       </RecommendationGroup>}
-      {(canSearchAttractions || attractions.length > 0) && <RecommendationGroup target="attractions" list={recommendations.attractions} busy={busy} onSearch={search}
+      <RecommendationGroup target="attractions" list={recommendations.attractions} busy={busy} onSearch={search}
         selectedPlaces={attractions.filter(item => !item.needsReview)}>
         <AttractionPicker key={selection.attractionIds.join(',')} items={recommendations.attractions.items}
           selected={selection.attractionIds} disabled={busy || recommendationPending}
           onSave={ids => run(() => selectAttractions(dashboardId, cardId, ids))} />
-      </RecommendationGroup>}
+      </RecommendationGroup>
     </>}
     <BudgetSummary budget={budget} />
     {canEdit && <button type="button" className="secondary" disabled={busy || Boolean(needsReview) || budget.status === 'pending'}

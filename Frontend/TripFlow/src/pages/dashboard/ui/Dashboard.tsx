@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { ApiError, errorMessage } from '../../../shared/api/client'
+import { ApiError, errorMessage, isPages } from '../../../shared/api/client'
 import type { Account } from '../../../shared/api/account'
 import { Icon } from '../../../shared/ui/Icon'
 import { demoCards, demoDetails } from '../model/demo'
@@ -34,7 +34,7 @@ function useDestinations() {
   return destinations
 }
 
-function DashboardScreen({ id }: { id: string }) {
+export function DashboardScreen({ id }: { id: string }) {
   const account = useOutletContext<Account | null>()
   const [dashboard, setDashboard] = useState<DashboardDetails | null>(null)
   const [editor, setEditor] = useState<{ card?: Card } | null>(null)
@@ -113,7 +113,7 @@ function DashboardScreen({ id }: { id: string }) {
     }}>Повторить</button></div> : !dashboard ? <p className="panel" role="status">Загружаем дашборд…</p> : <>
       <BoardHeading dashboard={dashboard} />
       {account?.id === dashboard.ownerId && <>
-        <InviteControls dashboardId={id} />
+        {(!isPages || dashboard.memberCount < 2) && <InviteControls dashboardId={id} />}
         <DeleteDashboardButton dashboardId={id} name={dashboard.name} />
       </>}
       <div className="trip-section-heading">

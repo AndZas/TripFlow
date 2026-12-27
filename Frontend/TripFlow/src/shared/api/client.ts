@@ -1,6 +1,7 @@
-export const isMockApi = import.meta.env.MODE === 'mock'
-const sessionKey = isMockApi ? 'tripflow.mockAccessToken' : 'tripflow.accessToken'
-let accessToken = sessionStorage.getItem(sessionKey)
+export const isPages = import.meta.env.MODE === 'pages'
+export const isMockApi = isPages || import.meta.env.MODE === 'mock'
+const sessionKey = isPages ? 'tripflow.pages.actor' : isMockApi ? 'tripflow.mockAccessToken' : 'tripflow.accessToken'
+let accessToken = sessionStorage.getItem(sessionKey) ?? (isPages ? 'anna' : null)
 const sessionEvents = new EventTarget()
 
 export function getToken() {
@@ -32,7 +33,9 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const headers = new Headers(options.headers)
   if (options.body) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', 'Bearer ' + token)
-  const response = await fetch('/api' + path, { ...options, headers })
+  const response = isPages
+    ? await (await import('../../../mock/browser')).browserRequest(path, options, token ?? 'anna')
+    : await fetch('/api' + path, { ...options, headers })
   if (!response.ok) {
     if (response.status === 401 && token && token === getToken()) setToken(null)
     const problem: Problem | null = await response.json().catch(() => null)

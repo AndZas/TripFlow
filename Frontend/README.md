@@ -1,6 +1,6 @@
 # TripFlow · Веб-клиент
 
-[Запуск и сборка React](TripFlow/README.md) · [Скачать готовую версию](https://github.com/AndZas/TripFlow/releases/latest) · [Обзор приложения](../README.md)
+[Попробовать в браузере](https://andzas.github.io/TripFlow/demo/) · [Запуск и сборка React](TripFlow/README.md) · [Скачать готовую версию](https://github.com/AndZas/TripFlow/releases/latest) · [Обзор приложения](../README.md)
 
 ![Планы поездки и голосование](../docs/images/votes.png)
 

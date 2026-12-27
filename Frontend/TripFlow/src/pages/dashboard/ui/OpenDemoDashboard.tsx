@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { DashboardScreen } from './Dashboard'
 import { api, errorMessage, getToken, setToken } from '../../../shared/api/client'
 
-export function OpenDemoDashboard() {
+export function OpenDemoDashboard({ inline = false }: { inline?: boolean }) {
   const [dashboardId, setDashboardId] = useState<string>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -20,6 +21,7 @@ export function OpenDemoDashboard() {
     return () => controller.abort()
   }, [attempt])
 
+  if (inline && dashboardId) return <DashboardScreen id={dashboardId} />
   if (dashboardId) return <Navigate to={'/dashboards/' + dashboardId} replace />
 
   return <main className="site-main">

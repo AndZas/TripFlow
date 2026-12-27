@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { errorMessage } from '../../../shared/api/client'
+import { useNavigate } from 'react-router-dom'
+import { errorMessage, getToken, isPages, setToken } from '../../../shared/api/client'
 import { Icon } from '../../../shared/ui/Icon'
 import { createInvite } from '../api/dashboard'
 
 export function InviteControls({ dashboardId }: { dashboardId: string }) {
+  const navigate = useNavigate()
+  const other = getToken() === 'anna' ? 'max' : 'anna'
   const [link, setLink] = useState('')
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
@@ -15,6 +18,11 @@ export function InviteControls({ dashboardId }: { dashboardId: string }) {
     setMessage('')
     try {
       const { token } = await createInvite(dashboardId)
+      if (isPages) {
+        setToken(other)
+        navigate('/join/' + token)
+        return
+      }
       setLink(new URL('/join/' + encodeURIComponent(token), location.origin).href)
     } catch (error) {
       setError(errorMessage(error))
@@ -31,6 +39,18 @@ export function InviteControls({ dashboardId }: { dashboardId: string }) {
       setMessage('Выделите ссылку и скопируйте вручную.')
     }
   }
+
+  if (isPages) return <section className="panel trip-invite">
+    <span className="icon-tile"><Icon name="link" /></span>
+    <div className="invite-copy">
+      <h3>Посмотрите поездку глазами друга</h3>
+      <p>Откройте приглашение за второго участника. Вернуться можно через меню с именем.</p>
+    </div>
+    <button className="secondary" type="button" disabled={pending} onClick={generate}>
+      {other === 'max' ? 'Войти как Максим' : 'Войти как Анна'}
+    </button>
+    {error && <p role="alert">{error}</p>}
+  </section>
 
   return <section className="panel trip-invite">
     <span className="icon-tile"><Icon name="link" /></span>

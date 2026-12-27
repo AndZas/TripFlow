@@ -21,14 +21,10 @@ function hasPendingWork(card: PlannedCard) {
     .includes('pending')
 }
 
-function supportsAttractionSearch(card: PlannedCard) {
-  return !isMockApi || card.trip.destinationId === 'ru-moscow'
-}
-
 function missingTarget(card: PlannedCard): GenerationTarget | null {
   const missingHotels = card.trip.startDate !== card.trip.endDate &&
     card.recommendations.hotels.status === 'not_started'
-  const missingPlaces = supportsAttractionSearch(card) && card.recommendations.attractions.status === 'not_started'
+  const missingPlaces = card.recommendations.attractions.status === 'not_started'
   if (missingHotels && missingPlaces) return 'all'
   if (missingHotels) return 'hotels'
   return missingPlaces ? 'attractions' : null
@@ -208,7 +204,7 @@ export function CardPlanner({ dashboardId, boardName, initialCard, destinations,
         current.recommendations.hotels.status === 'not_started') {
       return { target: 'hotels' }
     }
-    if (next === 2 && supportsAttractionSearch(current) && current.recommendations.attractions.status === 'not_started') {
+    if (next === 2 && current.recommendations.attractions.status === 'not_started') {
       return { target: 'attractions' }
     }
     if (next === 3 && current.budget.status !== 'succeeded' && current.budget.status !== 'pending') {
@@ -305,9 +301,7 @@ export function CardPlanner({ dashboardId, boardName, initialCard, destinations,
           </div>
         </>}
         {step === 2 && planned && <>
-          {supportsAttractionSearch(planned)
-            ? <p className="planner-muted">Можно добавить несколько мест или продолжить без посещений.</p>
-            : <p className="planner-callout">Подбор достопримечательностей для этого города пока недоступен.</p>}
+          <p className="planner-muted">Можно добавить несколько мест или продолжить без посещений.</p>
           {hasOutdatedPlaces && <div className="planner-callout">
             <p>Снимите выбор мест из прошлого плана, чтобы выбрать их заново для новых параметров.</p>
             <button type="button" className="secondary" disabled={busy || recommendationsPending} onClick={() => change(id =>
@@ -315,14 +309,12 @@ export function CardPlanner({ dashboardId, boardName, initialCard, destinations,
               Снять выбор прежних мест
             </button>
           </div>}
-          {supportsAttractionSearch(planned) && <>
-            <PlaceChoices queue={planned.recommendations.attractions} selectedIds={planned.selection.attractionIds}
-              busy={busy} selectionBlocked={hasOutdatedPlaces || recommendationsPending} onToggle={togglePlace}
-              onMore={() => plan({ target: 'attractions' })} />
-            {canRefineSearch(planned.recommendations.attractions) && <SearchRefinement busy={busy}
-              selectedPlaces={selectedPlaces.filter(item => !item.needsReview)}
-              onSearch={(refinement, replaceAttractionId) => plan({ target: 'attractions', refinement, replaceAttractionId })} />}
-          </>}
+          <PlaceChoices queue={planned.recommendations.attractions} selectedIds={planned.selection.attractionIds}
+            busy={busy} selectionBlocked={hasOutdatedPlaces || recommendationsPending} onToggle={togglePlace}
+            onMore={() => plan({ target: 'attractions' })} />
+          {canRefineSearch(planned.recommendations.attractions) && <SearchRefinement busy={busy}
+            selectedPlaces={selectedPlaces.filter(item => !item.needsReview)}
+            onSearch={(refinement, replaceAttractionId) => plan({ target: 'attractions', refinement, replaceAttractionId })} />}
           <div className="planner-stage-actions">
             <button type="button" className="secondary" disabled={busy} onClick={() => goToStep(1)}>Назад к отелям</button>
             <button type="button" disabled={busy || hasOutdatedPlaces}
