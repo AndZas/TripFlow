@@ -275,7 +275,19 @@ dialog h2 { margin-bottom: 1.2rem; }
   *, *::before, *::after { transition: none !important; }
 }
 
-.demo-profiles { display: flex; gap: .75rem; margin-top: .75rem; }
-.demo-notice { flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.demo-notice > span { flex: 1 1 25rem; }
-.demo-notice button { min-height: 2rem; padding: .3rem .65rem; font-size: .85rem; }
+.demo-banner {
+  margin: 0;
+  padding: .6rem 1rem;
+  background: #ffe486;
+  color: #503800;
+  font: 600 .9rem/1.45 system-ui, sans-serif;
+  text-align: center;
+}
+.site-footer .clear-local-data {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-height: 0;
+  padding: 0;
+  text-decoration: underline;
+}

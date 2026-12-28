@@ -10,12 +10,13 @@ import { OpenDemoDashboard } from '../pages/dashboard/ui/OpenDemoDashboard'
 import { JoinDashboard } from '../pages/join-dashboard'
 import { getAccount, type Account } from '../shared/api/account'
 import { api, getToken, isMockApi, isPages, setToken, subscribeToSession } from '../shared/api/client'
+import { DemoBanner } from '../shared/ui/AuthLayout'
 import { Brand, Icon } from '../shared/ui/Icon'
 
-function DemoNotice() {
+function ClearLocalData() {
   const [error, setError] = useState('')
   async function reset() {
-    if (!window.confirm('Удалить тестовые аккаунты, поездки и голоса в этом браузере и вернуть примеры?')) return
+    if (!window.confirm('Удалить все профили, поездки и голоса в этом браузере?')) return
     try {
       await (await import('../mock/browser')).resetDemo()
       setToken(null)
@@ -23,12 +24,10 @@ function DemoNotice() {
       setError(error instanceof Error ? error.message : 'Не удалось сбросить демо.')
     }
   }
-  return <div className="notice server-notice demo-notice">
-    <span><strong>Демо</strong> · Цены условные. Поездки сохраняются только в этом браузере.</span>
-    <a href="./api/">Кабинет API</a>
-    <button className="secondary" onClick={reset}>Сбросить демо</button>
+  return <>
+    <button className="clear-local-data" onClick={reset}>Очистить данные</button>
     {error && <span role="alert">{error}</span>}
-  </div>
+  </>
 }
 
 function PrivateLayout() {
@@ -72,8 +71,9 @@ function PrivateLayout() {
         <button className="secondary logout" onClick={logout}><Icon name="logout" /> Выйти</button>
       </div>
     </nav></header>
+    <DemoBanner />
     <main className="site-main">
-      {isPages ? <DemoNotice /> : isMockApi && <p className="notice server-notice"><Icon name="info" />
+      {!isPages && isMockApi && <p className="notice server-notice"><Icon name="info" />
         Локальное демо. Варианты и цены условные. Данные хранятся до перезапуска сервера.
       </p>}
       {unavailable && <p className="notice server-notice" role="status"><Icon name="info" />
@@ -81,7 +81,13 @@ function PrivateLayout() {
       </p>}
       <Outlet key={isPages ? token : undefined} context={isPages && account?.id !== token ? null : account} />
     </main>
-    <footer className="site-footer"><span>TripFlow</span><span>Планируйте поездки вместе</span></footer>
+    <footer className="site-footer">
+      <span>TripFlow</span><span>Планируйте поездки вместе</span>
+      {isPages && <>
+        <a href="https://github.com/AndZas/TripFlow/blob/main/Frontend/src/mock/GEONAMES.md">Города © GeoNames</a>
+        <ClearLocalData />
+      </>}
+    </footer>
   </>
 }
 

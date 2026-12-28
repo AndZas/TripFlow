@@ -1,3 +1,4 @@
+import { samplePlaces } from './places'
 import { demoCards } from '../pages/dashboard/model/demo'
 import type {
   Attraction, Budget, CandidateView, Card, GenerationInput, GenerationTarget, Hotel, PlannedCard,
@@ -135,9 +136,8 @@ const landmarks: Record<string, string[]> = {
 }
 
 function placesFor(city: string) {
-  const names = landmarks[city]
+  const names = landmarks[city] ?? samplePlaces(city)
   if (city === 'ru-moscow') return mockAttractions
-  if (!names) return []
   return mockAttractions.map(({ category, price }, index) => ({
     ...candidateInfo(city + '-' + index, names[index]), category,
     price: price && { ...price, kind: 'estimate' as const },

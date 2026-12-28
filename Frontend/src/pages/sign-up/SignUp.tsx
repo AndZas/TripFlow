@@ -19,7 +19,7 @@ export function SignUp() {
     try {
       const session = await api<{ accessToken: string }>('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ email: String(fields.get('email')).trim(), password: fields.get('password') }),
+        body: JSON.stringify({ email: String(fields.get('email')).trim(), password: isPages ? undefined : fields.get('password') }),
       })
       setToken(session.accessToken)
     } catch (error) {
@@ -31,19 +31,19 @@ export function SignUp() {
 
   if (token) return <Navigate to={destination} replace />
 
-  return <AuthLayout title="Регистрация" description={isPages
-    ? 'Придумайте тестовый email и пароль. Аккаунт сохранится только в этом браузере.'
-    : isMockApi
-      ? 'Для локального демо придумайте тестовый email и пароль.'
-      : 'Создайте аккаунт, чтобы планировать поездки с друзьями.'}
+  return <AuthLayout title="Регистрация" description={!isPages && isMockApi
+    ? 'Для локального демо придумайте тестовый email и пароль.'
+    : 'Создайте аккаунт, чтобы планировать поездки с друзьями.'}
     alternate={<>Уже есть аккаунт? <Link to="/sign-in" state={state}>Войти</Link></>}>
     <form onSubmit={submit}>
-      <label>Email<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
+      <label>Email<input type="email" name="email" autoComplete="username" pattern={isPages ? ".+@.+[.].+" : undefined} maxLength={254} required /></label>
       <label>
         Пароль
-        <input type="password" name="password" autoComplete="new-password" minLength={10}
-          maxLength={128} aria-describedby="password-hint" required />
-        <small id="password-hint">От 10 до 128 символов.</small>
+        {isPages ? <input type="password" autoComplete="off" /> : <>
+          <input type="password" name="password" autoComplete="new-password" minLength={10}
+            maxLength={128} aria-describedby="password-hint" required />
+          <small id="password-hint">От 10 до 128 символов.</small>
+        </>}
       </label>
       {error && <p role="alert">{error}</p>}
       <button disabled={pending}>{pending ? 'Создаём аккаунт…' : 'Зарегистрироваться'}</button>

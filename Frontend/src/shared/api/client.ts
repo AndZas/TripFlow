@@ -1,6 +1,6 @@
 export const isPages = import.meta.env.MODE === 'pages'
 export const isMockApi = isPages || import.meta.env.MODE === 'mock'
-const sessionKey = isPages ? 'tripflow.pages.actor' : isMockApi ? 'tripflow.mockAccessToken' : 'tripflow.accessToken'
+const sessionKey = isPages ? 'tripflow.pages.profile' : isMockApi ? 'tripflow.mockAccessToken' : 'tripflow.accessToken'
 let accessToken = sessionStorage.getItem(sessionKey)
 const sessionEvents = new EventTarget()
 

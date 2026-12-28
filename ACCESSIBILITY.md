@@ -7,7 +7,7 @@ Our goal is for travelers to complete a trip from city selection to voting using
 - Use **Tab** to move forward and **Shift + Tab** to move back.
 - Type part of a city name. Use **↑** and **↓** to browse suggestions, **Enter** to choose a city and **Escape** to dismiss the list.
 - In the plan and expenses view, use the close button or **Escape** to return to the cards.
-- On the [planner sign-in page](https://andzas.github.io/TripFlow/), tab to **Анна** or **Максим** and press **Enter** to try a sample profile.
+- On the [planner sign-in page](https://andzas.github.io/TripFlow/), type a test email and press **Enter**. The password field is optional.
 
 ## What we have tested
 

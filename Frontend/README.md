@@ -14,9 +14,9 @@
 
 <a href="../docs/images/places.png"><img align="right" src="../docs/art/cards/editor.svg" width="365" alt="Museum and free park selected for two people"></a>
 
-[Open TripFlow](https://andzas.github.io/TripFlow/) and choose Anna (**Анна**) or register with test credentials. Open the Moscow demo board or create your own. Create an invitation link and paste it into a new tab in the same browser. Choose Max (**Максим**) and join. Tabs share IndexedDB but sign in separately. Reset clears all local test accounts and plans.
+[Open TripFlow](https://andzas.github.io/TripFlow/) and enter a test email. Sign-in and registration open the same local profile for the same address. Leave the password blank. Open the Moscow demo board or create your own. Create an invitation link and paste it into a new tab in the same browser. Enter a different test email and join. Tabs share IndexedDB but sign in separately. Reset clears all local test accounts and plans.
 
-The illustration uses $1 = 100 RUB for readability. The app displays rubles. This mode uses four sample cities and makes no requests to C#, FastAPI or providers. The [v1.3.1 ZIP](https://github.com/AndZas/TripFlow/releases/latest) includes a complete search for Moscow. Local Node demos keep changes in memory until the process exits.
+The illustration uses $1 = 100 RUB for readability. The app displays rubles. Search accepts local and Latin names from the [GeoNames index](src/mock/GEONAMES.md) and the four built-in cities. The selected city and coordinates stay on the card. There are no calls to C#, FastAPI or providers. The [v1.3.1 ZIP](https://github.com/AndZas/TripFlow/releases/latest) includes a complete search for Moscow. Local Node demos keep changes in memory until the process exits.
 
 <br clear="both">
 

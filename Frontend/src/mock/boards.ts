@@ -1,5 +1,5 @@
 import catalog from '../../../data/destinations.json'
-import type { DashboardDetails, TripInput } from '../pages/dashboard/model/types'
+import type { DashboardDetails, Destination, TripInput } from '../pages/dashboard/model/types'
 import { cardView, changeCard, createCard, createDemoCards, startBudget, startGeneration,
   updateTrip, type StoredCard } from './card'
 
@@ -27,10 +27,11 @@ function isDate(value: string) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
 }
 
-function tripInput(body: Fields): TripInput {
+function tripInput(body: Fields, destination?: Destination): TripInput {
   const { destinationId, startDate, endDate, travelers, budgetRub, preferences } = body
   const errors: Errors = {}
-  if (typeof destinationId !== 'string' || !catalog.destinations.some(city => city.id === destinationId)) {
+  const known = destination?.id === destinationId || catalog.destinations.some(city => city.id === destinationId)
+  if (typeof destinationId !== 'string' || !known) {
     errors.destinationId = ['Выберите город из справочника.']
   }
   if (typeof startDate !== 'string' || !isDate(startDate)) errors.startDate = ['Укажите дату начала.']
@@ -85,7 +86,7 @@ function reply(status: number, data?: unknown, location?: string) {
 }
 
 export function handleBoard({ boards }: Workspace, accountId: string, method: string, url: string,
-  body: Fields, immediate = false) {
+  body: Fields, immediate = false, destination?: Destination) {
   const [path, queryString] = url.split('?')
   const route = method + ' ' + path
   if (route === 'GET /destinations/search') {
@@ -137,7 +138,8 @@ export function handleBoard({ boards }: Workspace, accountId: string, method: st
     return reply(200, { token: board.invite })
   }
   if (suffix === '/cards' && method === 'POST') {
-    const card = createCard(accountId, tripInput(body))
+    const card = createCard(accountId, tripInput(body, destination))
+    if (destination) card.destination = destination
     board.cards.push(card)
     return reply(201, cardView(card, accountId), '/api' + path + '/' + card.id)
   }
@@ -169,7 +171,8 @@ export function handleBoard({ boards }: Workspace, accountId: string, method: st
     return reply(204)
   }
   if (action === '' && method === 'PUT') {
-    updateTrip(card, tripInput(body))
+    updateTrip(card, tripInput(body, destination))
+    if (destination) card.destination = destination
     return respondWithCard()
   }
   if (action === '/publish' && method === 'POST') {

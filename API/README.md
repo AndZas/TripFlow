@@ -18,13 +18,13 @@
 
 <a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/cards/console-card.svg" width="365" alt="Excerpt from a completed budget task"></a>
 
-1. [Open the portal](https://andzas.github.io/TripFlow/api/) and choose **Войти как владелец**. Open the builder (**Конструктор**), choose Moscow from the suggestions and click **Подобрать отели и места**. Select the Boulevard House hotel and a museum, then calculate the daily expenses.
+1. [Open the portal](https://andzas.github.io/TripFlow/api/) and sign in with any sample email. Leave the password blank. Open the builder (**Конструктор**), choose Moscow from the suggestions and click **Подобрать отели и места**. Select the Boulevard House hotel and a museum, then calculate the daily expenses.
 2. Expand the JSON panel and open the request in the console. Change `budgetRub`, send POST and check GET. If the task is `pending`, retry in two seconds.
 3. Edit the budget again and reuse the ID. Expect `409`. Generate a fresh ID to start a new task. Find it in the task log.
 
 <br clear="both">
 
-The [browser simulator](src/pages/README.md) runs the Russian portal UI with four cities, local keyword rules and sample prices. Its keys, users and task history belong to the current tab. The [live service](https://tripflow-api-x1p5.onrender.com/portal) uses FastAPI, Pydantic, HTTPX and SQLite or PostgreSQL. It may sleep between requests. [Check service health](https://tripflow-api-x1p5.onrender.com/health).
+The [browser simulator](src/pages/README.md) runs the Russian portal UI with a local city index, keyword rules and sample prices. Its keys, users and task history belong to the current tab. The [live service](https://tripflow-api-x1p5.onrender.com/portal) uses FastAPI, Pydantic, HTTPX and SQLite or PostgreSQL. It may sleep between requests. [Check service health](https://tripflow-api-x1p5.onrender.com/health).
 
 ## Why a retry is safe
 

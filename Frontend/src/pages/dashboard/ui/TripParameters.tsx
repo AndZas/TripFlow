@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
-import { ApiError, errorMessage, isPages } from '../../../shared/api/client'
+import { ApiError, errorMessage } from '../../../shared/api/client'
 import { searchDestinations } from '../api/dashboard'
 import type { Destination, TripInput } from '../model/types'
 
@@ -137,7 +137,7 @@ function CityPicker({ destinationId, destinations, savedDestination, onChange }:
   const matches = saved ? [saved, ...builtIn] : builtIn
   const options = [...new Map([...matches, ...(current?.items ?? [])].map(city => [city.id, city])).values()]
   const status = search && options.length === 0
-    ? current?.error ?? (current ? (isPages ? 'Выберите Москву, Казань, Санкт-Петербург или Нижний Новгород.' : 'Города не найдены.') : 'Ищем города…') : ''
+    ? current?.error ?? (current ? 'Города не найдены.' : 'Ищем города…') : ''
   const expanded = open && (options.length > 0 || Boolean(status))
   const activeId = expanded && options[activeIndex] ? `${listId}-${activeIndex}` : undefined
 

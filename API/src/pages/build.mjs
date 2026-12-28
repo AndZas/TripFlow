@@ -13,10 +13,7 @@ for (const file of ['demo.js', 'tasks.js', 'catalog.js', 'metrics-demo.js', 'dem
   await copyFile(new URL(file, import.meta.url), new URL(file, output))
 }
 
-await copyFile(new URL('../../../Frontend/src/mock/pagesPassword.js', import.meta.url), new URL('pagesPassword.js', output))
-
 const { destinations } = JSON.parse(await read('../../../../data/destinations.json'))
-await write('cities.js', 'export const cities = ' + JSON.stringify(destinations) + '\n')
 
 // Keep the production portal untouched. Fail the build if a binding changes upstream.
 function bind(text, from, to) {
@@ -29,18 +26,23 @@ const docs = 'https://github.com/AndZas/TripFlow/tree/main/API'
 const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">`
 let html = (await read('index.html')).replaceAll('/portal/assets/', './')
   .replaceAll('href="/docs"', 'href="' + docs + '"').replace('href="/portal"', 'href="./"')
-  .replace('<title>', policy + '\n  <title>Демо · ')
+  .replace('<title>', policy + '\n  <title>')
   .replace('</head>', '  <link rel="stylesheet" href="./demo.css">\n</head>')
 html = bind(html, '<section data-section="metrics">', consolePanel + '<section data-section="metrics">')
 const admin = '<button class="nav-item" id="admin-nav"'
 html = bind(html, admin, `<button class="nav-item" data-view="console" type="button">
   <svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m8 0h8"/></svg>Консоль API</button>\n` + admin)
-html = bind(html, '<form id="access-form" hidden>', `<form id="access-form" hidden>
-        <div class="demo-access">Демо в этой вкладке. Используйте только тестовый email и пароль.</div>`)
-html = bind(html, '<button class="text-button" id="access-switch"', `<button class="button secondary wide" type="button" id="demo-owner">Войти как владелец</button>
-        <button class="text-button" id="access-switch"`)
-html = bind(html, 'Запросить доступ</button>', `Запросить доступ</button>
-        <a class="text-button" href="../">Перейти в TripFlow</a>`)
+html = bind(html, '<div id="builder-city-options"', `<small class="metadata">
+                      <a href="https://github.com/AndZas/TripFlow/blob/main/Frontend/src/mock/GEONAMES.md" target="_blank" rel="noopener">Города © GeoNames</a>
+                    </small>
+                    <div id="builder-city-options"`)
+const banner = '<p class="demo-banner">Это демо. Некоторые функции могут не работать.</p>'
+html = bind(html, '<main id="access" class="access" hidden>', '<main id="access" class="access" hidden>' + banner)
+html = bind(html, '</header>', '</header>' + banner)
+html = bind(html, 'name="email" type="email"', 'name="email" type="email" pattern=".+@.+[.].+"')
+// Retain the field for the portal UI, but leave it out of FormData.
+html = bind(html, 'name="password" type="password" autocomplete="current-password" maxlength="128" required',
+  'id="password" type="password" autocomplete="off"')
 await write('index.html', html)
 
 let portal = await read('portal.js')
@@ -48,15 +50,18 @@ portal = bind(portal, 'fetch("/portal/data" + path, options)', 'demoRequest(path
 portal = bind(portal, 'window.location.origin', '"Учебный режим · только в этой вкладке"')
 portal = bind(portal, 'Скопируйте значение в конфигурацию сервиса. В кабинете останутся последние символы.',
   'Учебный ключ действует только в консоли демо. Настоящий API его не принимает.')
-portal = bind(portal, 'registration = register;', 'registration = register;\n  $("demo-owner").hidden = register;')
+portal = bind(portal, 'Для нового аккаунта задайте пароль от 12 символов. Для повторной заявки используйте прежний пароль.',
+  'Укажите email, чтобы получить доступ к кабинету разработчика.')
+portal = bind(portal, 'form.elements.password.autocomplete = register ? "new-password" : "current-password";', '')
 portal = bind(portal, 'metrics.open(account.role);', 'metrics.open(account.role);\n  openDemoSession();')
 await write('portal.js', 'import { demoRequest, startDemo, openDemoSession } from "./demo.js";\n' + portal + '\nstartDemo();\n')
 
 const rows = hotels.map(h => `<article id="hotel-${h.id}" class="panel"><h2>${h.name} · ${h.stars} ★</h2>
   <p>${h.room} · ${h.rate} ₽ за номер за ночь · ${h.metro} мин до метро</p></article>`)
-for (const { id, city } of destinations) {
+for (const { id, city } of [...destinations, { id: 'places', city: 'Другие города' }]) {
   rows.push(`<article id="${id}" class="panel"><h2>${city}</h2>` +
-    landmarks[id].map((name, i) => {
+    visits.map(({ category }, i) => {
+      const name = landmarks[id]?.[i] ?? category
       const { amount, group } = visits[i]
       const price = amount == null ? 'цена неизвестна' : group ? 'от ' + amount + ' ₽ за группу'
         : amount ? amount + ' ₽ за человека' : 'вход свободный'

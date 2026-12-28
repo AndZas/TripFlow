@@ -1,14 +1,14 @@
 import { hotels, visits, landmarks, rates } from './catalog.js'
-import { cities } from './cities.js'
+import { cities, findCity, matchCity, samplePlaces } from '../cities.js'
 
 export const destination = ({ city, countryCode, coordinates }) => ({ city, countryCode, ...coordinates })
 export const defaultCity = destination(cities.find(c => c.id === 'ru-moscow'))
 const url = path => new URL(path, location.href).href
 const source = id => url('catalog.html#' + id)
 const nights = trip => (Date.parse(trip.endDate) - Date.parse(trip.startDate)) / 86400000
-const cityOf = trip => cities.find(c => trip.destination
-  ? c.city === trip.destination.city && c.countryCode === trip.destination.countryCode
-  : c.id === trip.destinationId)
+function cityOf({ destination: d, destinationId }) {
+  return d ? matchCity(d.city, d.countryCode, d.latitude, d.longitude) : findCity(destinationId)
+}
 
 export function example(kind, city = defaultCity) {
   const date = days => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
@@ -76,10 +76,10 @@ function recommendations(body, city) {
       sourceUrl: source('hotel-' + h.id), price: trip.travelers * nights(trip) * h.rate }
   }) : visits.map(({ category, amount, group }, i) => {
     const park = city.id === 'ru-moscow' && i === 1
-    return { objectId: city.id + '-place-' + i, category, name: landmarks[city.id][i],
+    return { objectId: city.id + '-place-' + i, category, name: (landmarks[city.id] ?? samplePlaces(city.id))[i],
       address: park ? 'Крымский Вал, Москва' : null,
       coordinates: park ? { latitude: 55.736695, longitude: 37.610455 } : null,
-      imageUrl: park ? url('../demo-media/muzeon.jpg') : null, sourceUrl: source(city.id),
+      imageUrl: park ? url('../demo-media/muzeon.jpg') : null, sourceUrl: source(landmarks[city.id] ? city.id : 'places'),
       price: amount === null ? null : { amountRub: amount, kind: 'estimate',
         basis: group ? 'group_admission' : 'person_admission', isFromPrice: Boolean(group) } }
   })
@@ -133,7 +133,7 @@ function validate(body, operation) {
   const allowed = operation === 'budget' ? ['selectedHotel', 'selectedAttractions']
     : ['targets', 'count', 'maxTotalRub', 'targetHotelTotalRub', 'refinement', 'excludedObjectIds']
   if (Object.keys(body).some(k => !['taskId', 'trip', ...allowed].includes(k))) return 'Лишнее поле в теле запроса.'
-  if (Boolean(trip.destination) === Boolean(trip.destinationId) || !cityOf(trip)) return 'Выберите город из демо-каталога.'
+  if (Boolean(trip.destination) === Boolean(trip.destinationId) || !cityOf(trip)) return 'Выберите город из подсказок.'
   const d = trip.destination
   if (d && (!Number.isFinite(d.latitude) || Math.abs(d.latitude) > 90 ||
     !Number.isFinite(d.longitude) || Math.abs(d.longitude) > 180)) return 'Проверьте координаты.'
@@ -177,7 +177,7 @@ export function execute(tasks, operation, body, authorized, owner) {
   if (!authorized) return error(401, 'INVALID_API_KEY', 'Учебный ключ не выпущен или отозван.')
   const task = tasks.find(t => t.taskId === taskId && t.owner === owner)
   if (poll) {
-    if (!task) return error(404, 'TASK_NOT_FOUND', 'Задача не найдена в этом демо.')
+    if (!task) return error(404, 'TASK_NOT_FOUND', 'Задача не найдена.')
     const state = status(task)
     const pending = state === 'pending'
     return Response.json({ taskId, status: state, result: pending ? null : task.result },

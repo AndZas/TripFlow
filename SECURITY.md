@@ -18,4 +18,4 @@ Remove authorization headers, cookies, invitation links, email addresses and oth
 
 The local demo is for test accounts on one computer. Keep its port private.
 
-The [GitHub Pages planner](https://andzas.github.io/TripFlow/) stores sample trips and test accounts in this browser. The [API portal demo](https://andzas.github.io/TripFlow/api/) keeps its own data in the current tab. Never enter real passwords or keys in either demo. Use sample data and reset the demo when you finish on a shared computer.
+The [GitHub Pages planner](https://andzas.github.io/TripFlow/) stores sample trips and profiles in this browser. Anyone using this browser profile can reopen a trip by entering the same email. Both Pages interfaces ignore the password field. The [API portal demo](https://andzas.github.io/TripFlow/api/) keeps its own data in the current tab. Never enter real passwords or keys in either demo. Use sample data and reset the demo when you finish on a shared computer.

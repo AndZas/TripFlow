@@ -1,12 +1,8 @@
 import catalog from '../../../data/destinations.json'
-import { demoCredentials } from '../shared/api/demoCredentials'
-import { pagesPassword } from './pagesPassword.js'
 import { createWorkspace, handleBoard, openDemoBoard, Problem, type Workspace } from './boards'
 
-type Profile = { id: string; email: string; passwordHash: string }
-type LocalWorkspace = Workspace & { profiles?: Map<string, Profile> }
-
-const samples = ['anna', 'max'].map(id => ({ id, email: id + '@tripflow.test' }))
+type Profile = { id: string; email: string }
+type LocalWorkspace = Workspace & { profiles?: Map<string, Profile>; emailOnly?: boolean }
 
 // A single IndexedDB transaction serializes edits from multiple tabs. Maps and
 // Sets survive structured cloning. Browser searches finish before the commit.
@@ -47,25 +43,27 @@ export function resetDemo() {
   })
 }
 
-async function authenticate(register: boolean, email: string, password: string) {
-  const sample = samples.find(p => p.email === email)
-  if (register) {
-    if (sample) throw new Problem(409)
-    if (!/^[^\s@]+@[^\s@]+$/.test(email) || email.length > 254 || password.length < 10 || password.length > 128)
-      throw new Problem(400)
-    const id = crypto.randomUUID()
-    const passwordHash = await pagesPassword(password, id)
-    return transaction(true, workspace => {
-      const profiles = workspace.profiles ??= new Map()
-      if (profiles.has(email)) throw new Problem(409)
-      profiles.set(email, { id, email, passwordHash })
-      return Response.json({ accessToken: id }, { status: 201 })
-    })
-  }
-  if (sample && password === demoCredentials.password) return Response.json({ accessToken: sample.id })
-  const profile = await transaction(false, workspace => workspace.profiles?.get(email))
-  if (!profile || await pagesPassword(password, profile.id) !== profile.passwordHash) throw new Problem(401)
-  return Response.json({ accessToken: profile.id })
+function signIn(email: string) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Problem(400)
+  return transaction(true, workspace => {
+    const profiles = workspace.profiles ??= new Map()
+    if (!workspace.emailOnly) {
+      // Migrate old boards and remove stored password verifiers on the first sign-in.
+      for (const [key, { id, email }] of profiles) profiles.set(key, { id, email })
+      for (const board of workspace.boards.values()) {
+        for (const id of board.members) {
+          if (id === 'anna' || id === 'max') {
+            const email = id + '@tripflow.test'
+            profiles.set(email, { id, email })
+          }
+        }
+      }
+      workspace.emailOnly = true
+    }
+    const profile = profiles.get(email) ?? { id: crypto.randomUUID(), email }
+    profiles.set(email, profile)
+    return Response.json({ accessToken: profile.id })
+  })
 }
 
 export async function browserRequest(path: string, options: RequestInit, actor: string | null): Promise<Response> {
@@ -76,12 +74,19 @@ export async function browserRequest(path: string, options: RequestInit, actor: 
   try {
     const body = typeof options.body === 'string' ? JSON.parse(options.body) : {}
     if (method === 'POST' && (path === '/auth/login' || path === '/auth/register')) {
-      return await authenticate(path === '/auth/register', body.email.trim().toLowerCase(), body.password)
+      return await signIn(body.email.trim().toLowerCase())
     }
+    if (path.startsWith('/destinations/search?')) {
+      const query = new URLSearchParams(path.split('?')[1]).get('q') ?? ''
+      const { searchCities } = await import('./pagesCities')
+      options.signal?.throwIfAborted()
+      return Response.json(searchCities(query))
+    }
+    const destination = typeof body.destinationId === 'string'
+      ? (await import('./pagesCities')).findCity(body.destinationId) : undefined
     const result = await transaction(method !== 'GET', workspace => {
       options.signal?.throwIfAborted()
-      const profile = samples.find(p => p.id === actor)
-        ?? Array.from(workspace.profiles?.values() ?? []).find(p => p.id === actor)
+      const profile = Array.from(workspace.profiles?.values() ?? []).find(p => p.id === actor)
       if (!actor || !profile) throw new Problem(401)
       if (path === '/auth/me') return { status: 200, data: { id: actor, email: profile.email } }
       if (path === '/auth/logout') return { status: 204 }
@@ -89,7 +94,7 @@ export async function browserRequest(path: string, options: RequestInit, actor: 
         const board = openDemoBoard(workspace, actor)
         return { status: 200, data: { accessToken: actor, dashboardId: board.id } }
       }
-      return handleBoard(workspace, actor, method, path, body, true)
+      return handleBoard(workspace, actor, method, path, body, true, destination)
     })
     return result.status === 204 ? new Response(null, { status: 204 })
       : Response.json(result.data, { status: result.status })

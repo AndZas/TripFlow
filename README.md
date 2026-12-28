@@ -26,7 +26,7 @@
 
 **Five nights or a weekend?** Anna has $750 for two people. Max would rather spend a weekend by the river. They can put both ideas on the same board and see who prefers which.
 
-[Sign in to TripFlow](https://andzas.github.io/TripFlow/) as Anna (**Анна**). Open the Moscow demo board and create a trip option. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
+[Sign in to TripFlow](https://andzas.github.io/TripFlow/) with a sample email such as `anna@example.test`. Open the Moscow demo board and create a trip option. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
 
 [Board screenshot](docs/images/votes.png) · [Trip settings](docs/images/parameters.png)
 
@@ -50,14 +50,14 @@ Add the city museum at $6.50 per person and a free walk through Muzeon Park. A g
 
 Five nights mean six days of meals and local travel. With tickets and a 10% reserve, the total comes to **$544**. That leaves **$206**. Travel to the city is separate.
 
-Publish your plan. Create an invitation link and open it in a fresh tab in the same browser. Choose Max (**Максим**), join the board and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
+Publish your plan. Create an invitation link and open it in a fresh tab in the same browser. Enter a second email such as `max@example.test`, join the board and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
 
 [Cost breakdown](docs/images/budget.png) · [Full plan](docs/images/plan.png) · [Mobile](docs/images/mobile.png)
 
 <br clear="both">
 
 > [!NOTE]
-> The [planner](https://andzas.github.io/TripFlow/) and [API portal](https://andzas.github.io/TripFlow/api/) use sample data and a Russian interface. Only use test credentials. The planner supports Moscow, Kazan, Saint Petersburg and Nizhny Novgorod. Two profiles share one browser. Plans stay on this device until you reset the demo or clear site data. Use the [backend](#with-postgresql) to collaborate across devices.
+> The [planner](https://andzas.github.io/TripFlow/) and [API portal](https://andzas.github.io/TripFlow/api/) use sample data and a Russian interface. Email is a local profile name. Leave the password blank. Both interfaces search a [local city index](Frontend/src/mock/GEONAMES.md). Open a new tab in the same browser for each traveler. Plans stay on this device until you reset the demo or clear site data. Use the [backend](#with-postgresql) to collaborate across devices.
 
 ## Inside the API
 
@@ -65,7 +65,7 @@ Publish your plan. Create an invitation link and open it in a fresh tab in the s
 
 C# creates separate tasks for hotels and places. FastAPI checks sources and returns prices. After selection, a third task estimates everyday expenses. C# checks the card version and adds lodging and tickets once.
 
-[Open the API console](https://andzas.github.io/TripFlow/api/#console) and choose **Войти как владелец** to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
+[Open the API console](https://andzas.github.io/TripFlow/api/#console) and enter a test email to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
 
 [API walkthrough](API/README.md) · [HTTP contract](docs/CONTRACT.md) · [Research](docs/history.md)
 

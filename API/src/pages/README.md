@@ -12,15 +12,15 @@
 
 ## Try a free visit
 
-Choose **Войти как владелец** to sign in as the sample owner. To try registration, first request access using test credentials, then sign in as the owner in the same tab and approve the request under **Пользователи**.
+Sign in or request access with a test email. Both forms open the portal immediately. The first email in this tab becomes the owner. Further addresses open developer profiles. Leave the password blank.
 
 Choose Kazan from the suggestions in the builder and set the admission ceiling to **$0** (free entry). Search for places only. Only Black Lake Park qualifies. Open the JSON request in the console, change `maxTotalRub` to `null` and send POST. Check GET after two seconds. The museum can now appear too.
 
 ## What runs locally
 
-- **Builder** uses the four [starter cities](../../../data/destinations.json). Multiply nightly rate by people and nights. Daily expenses include departure day. See the [rate sheet](https://andzas.github.io/TripFlow/api/catalog.html). A few Russian words for metro, breakfast, museums, walks, parks and free entry influence ranking. Complex conditions need the live service.
+- **Builder** searches the four [starter cities](../../../data/destinations.json) and the [local GeoNames index](../../../Frontend/src/mock/GEONAMES.md). Multiply nightly rate by people and nights. Daily expenses include departure day. See the [rate sheet](https://andzas.github.io/TripFlow/api/catalog.html). A few Russian words for metro, breakfast, museums, walks, parks and free entry influence ranking. Complex conditions need the live service.
 - **Console** simulates POST, GET, retries, conflicts and a subset of [input checks](../../../docs/CONTRACT.md). Enable key checking, send a request, issue a demo key, try again and revoke it.
-- **Activity and metrics** include example history and your own actions. You can approve a sample account, change its role or reset the sandbox independently of the planner.
+- **Activity and metrics** include example history and your own actions. The owner can change a developer’s role. Clearing portal data leaves the planner intact.
 
 ## How the simulator reuses the portal
 
