@@ -1,4 +1,4 @@
-import catalog from '../../../shared/data/destinations.json'
+import catalog from '../../../data/destinations.json'
 import type { DashboardDetails, TripInput } from '../src/pages/dashboard/model/types'
 import { cardView, changeCard, createCard, createDemoCards, startBudget, startGeneration,
   updateTrip, type StoredCard } from './card'

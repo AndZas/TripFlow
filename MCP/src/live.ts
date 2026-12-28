@@ -45,6 +45,6 @@ export function liveToken() {
   try {
     return session.parse(JSON.parse(readFileSync(file, 'utf8'))).accessToken
   } catch {
-    throw new Error('Войдите на сайт через node login.mjs в каталоге MCP. Пароль агенту не передавайте.')
+    throw new Error('Войдите на сайт через node src/login.mjs в каталоге MCP. Пароль агенту не передавайте.')
   }
 }

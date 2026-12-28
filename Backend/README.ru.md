@@ -18,14 +18,14 @@ ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, п
 
 ## Может ли старый ответ изменить новый план?
 
-<a href="PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile-ru.svg"><img width="100%" src="../docs/art/route-backend-ru.svg" alt="Проверка доступа, запись задачи, опрос Python и сверка версии и ID"></picture></a>
+<a href="src/PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile-ru.svg"><img width="100%" src="../docs/art/route-backend-ru.svg" alt="Проверка доступа, запись задачи, опрос Python и сверка версии и ID"></picture></a>
 
 Анна выбрала отель в **версии 3** и поменяла даты до получения сметы. Проследим за запросом на сервере.
 
-1. [Dashboards](Dashboards.cs) проверяет участие в доске и авторство. Другой участник может голосовать за опубликованный план. Сохранить отель в карточке Анны может только она.
-2. [CardPlanning](CardPlanning.cs) фиксирует тело запроса, ID задачи, срок ожидания и текущую версию. [PostgresStore](PostgresStore.cs) сохраняет их в базе. После перезапуска сервер продолжит ту же задачу.
-3. [PythonTaskWorker](PythonTaskWorker.cs) раз в секунду проверяет незавершённые задачи. Время следующей попытки определяет, какие из них пора обработать. Для принятой задачи сервер отправляет GET по адресу из `Location`. Если подтверждение потерялось, можно повторить POST с прежним телом и ID.
-4. [PythonIntegration](PythonIntegration.cs) сверяет версию карточки и активный ID в нужной очереди. Только подходящий результат сметы попадает в [PlanningBudget.Calculate](PlanningModels.cs).
+1. [Dashboards](src/Dashboards.cs) проверяет участие в доске и авторство. Другой участник может голосовать за опубликованный план. Сохранить отель в карточке Анны может только она.
+2. [CardPlanning](src/CardPlanning.cs) фиксирует тело запроса, ID задачи, срок ожидания и текущую версию. [PostgresStore](src/PostgresStore.cs) сохраняет их в базе. После перезапуска сервер продолжит ту же задачу.
+3. [PythonTaskWorker](src/PythonTaskWorker.cs) раз в секунду проверяет незавершённые задачи. Время следующей попытки определяет, какие из них пора обработать. Для принятой задачи сервер отправляет GET по адресу из `Location`. Если подтверждение потерялось, можно повторить POST с прежним телом и ID.
+4. [PythonIntegration](src/PythonIntegration.cs) сверяет версию карточки и активный ID в нужной очереди. Только подходящий результат сметы попадает в [PlanningBudget.Calculate](src/PlanningModels.cs).
 
 | Когда пришёл ответ | Что произойдёт |
 |---|---|
@@ -39,12 +39,12 @@ ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, п
 
 | Действие | Где искать реализацию |
 |---|---|
-| Вход, выдача и завершение сессии | [Accounts.cs](Accounts.cs) |
-| Проверка членства, приглашение, публикация и голосование | [Dashboards.cs](Dashboards.cs) |
-| Подсказки городов и координаты | [DestinationSearch.cs](DestinationSearch.cs) |
-| Сохранение выбора и итоговая стоимость | [CardPlanning.cs](CardPlanning.cs) |
-| Отправка запроса и проверка результата | [PythonIntegration.cs](PythonIntegration.cs) · [PythonTaskWorker.cs](PythonTaskWorker.cs) |
-| Доступ к PostgreSQL и изменения схемы | [PostgresStore.cs](PostgresStore.cs) · [Миграции](Migrations/) |
+| Вход, выдача и завершение сессии | [Accounts.cs](src/Accounts.cs) |
+| Проверка членства, приглашение, публикация и голосование | [Dashboards.cs](src/Dashboards.cs) |
+| Подсказки городов и координаты | [DestinationSearch.cs](src/DestinationSearch.cs) |
+| Сохранение выбора и итоговая стоимость | [CardPlanning.cs](src/CardPlanning.cs) |
+| Отправка запроса и проверка результата | [PythonIntegration.cs](src/PythonIntegration.cs) · [PythonTaskWorker.cs](src/PythonTaskWorker.cs) |
+| Доступ к PostgreSQL и изменения схемы | [PostgresStore.cs](src/PostgresStore.cs) · [Миграции](src/Migrations/) |
 
 ## Запуск для показа через Docker
 
@@ -66,7 +66,7 @@ Compose запускает PostgreSQL и Backend в режиме `Development` �
 
 ```powershell
 docker compose up -d --wait postgres
-dotnet run --project .\TripFlow.Backend.csproj -- --urls http://127.0.0.1:5080 --environment Development
+dotnet run --project .\src\TripFlow.Backend.csproj -- --urls http://127.0.0.1:5080 --environment Development
 ```
 
 ## Локальный PostgreSQL через Docker Desktop
@@ -194,7 +194,7 @@ Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 
 Для поиска новых городов укажите `GEOAPIFY_API_KEY` в `Backend/.env` или окружении. Общий справочник доступен и без ключа. Если поиск недоступен, маршрут подсказок возвращает совпадения из общего справочника или `503`, когда совпадений нет. Backend сохраняет подсказки с постоянными идентификаторами, а карточка хранит снимок выбранного направления в поле `destination`. Старые карточки Москвы читаются по `destinationId`. [Документация Geoapify](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/)
 
-Маршруты относятся к карточке (`{card} = /api/dashboards/{dashboardId}/cards/{cardId}`). Автор запускает подбор и смету и меняет выбор. Маршруты ниже описывают интерфейс C# для React. Состояние соединения с Python описано отдельно. Чтение карточки использует общие правила видимости. [Сценарии](../API/docs/SCENARIOS.md) · [JSON-схемы](../API/docs/BACKEND-HANDOFF.md)
+Маршруты относятся к карточке (`{card} = /api/dashboards/{dashboardId}/cards/{cardId}`). Автор запускает подбор и смету и меняет выбор. Маршруты ниже описывают интерфейс C# для React. Состояние соединения с Python описано отдельно. Чтение карточки использует общие правила видимости. [Сценарии](../docs/api/SCENARIOS.md) · [JSON-схемы](../docs/api/BACKEND-HANDOFF.md)
 
 | Запрос | Тело и результат |
 |---|---|
@@ -212,9 +212,9 @@ Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 
 ### Связь с Python
 
-Укажите выпущенный в кабинете ключ в `Backend/.env` как `API_TRIPFLOW=<ключ>`. При запуске из каталога `Backend/` его подхватывают `dotnet run` и Docker Compose. При необходимости ключ можно передать через переменную окружения `PythonApi__ApiKey`, которая имеет приоритет. [Инструкция по кабинету](../API/docs/PORTAL.md)
+Укажите выпущенный в кабинете ключ в `Backend/.env` как `API_TRIPFLOW=<ключ>`. При запуске из каталога `Backend/` его подхватывают `dotnet run` и Docker Compose. При необходимости ключ можно передать через переменную окружения `PythonApi__ApiKey`, которая имеет приоритет. [Инструкция по кабинету](../docs/api/PORTAL.md)
 
-Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Python](../API/docs/BACKEND-HANDOFF.md)
+Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Python](../docs/api/BACKEND-HANDOFF.md)
 
 Backend создаёт отдельный `taskId` для каждой категории подбора и сметы. После `202 Accepted` фоновая служба читает `Location` с тем же `X-API-Key`, учитывает `Retry-After` и применяет `result` к актуальной версии карточки. Статусы читаются через `GET {card}`. При запуске обеих категорий ответ C# возвращает `202`, если Python принял хотя бы одну. Состояние каждой видно в её списке.
 
@@ -227,7 +227,7 @@ C# добавляет стоимость отеля и известных пос
 Запустите сборку и проверку из корня репозитория.
 
 ```powershell
-dotnet build Backend/TripFlow.Backend.csproj
+dotnet build Backend/src/TripFlow.Backend.csproj
 node --test Backend/tests/planning.test.mjs
 ```
 
@@ -237,6 +237,6 @@ node --test Backend/tests/planning.test.mjs
 
 <div align="center">
 
-🧭 [Карта проекта](../README.ru.md#как-связаны-сервисы) &nbsp; [React](../Frontend/TripFlow/README.ru.md) · **C#** · [FastAPI](../API/README.ru.md) · [MCP](../MCP/README.ru.md) · [JSON](../shared/README.ru.md)
+[Карта проекта](../README.ru.md#как-связаны-сервисы) &nbsp; [React](../Frontend/README.ru.md) · **C#** · [FastAPI](../API/README.ru.md) · [MCP](../MCP/README.ru.md) · [JSON](../data/README.ru.md)
 
 </div>

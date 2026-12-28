@@ -1,4 +1,4 @@
-import catalog from '../../../shared/data/destinations.json'
+import catalog from '../../../data/destinations.json'
 import { createWorkspace, handleBoard, openDemoBoard, Problem, type Workspace } from './boards'
 
 // A single IndexedDB transaction serializes edits from multiple tabs. Maps and

@@ -1,8 +1,8 @@
 **
-!Backend/*.cs
-!Backend/Migrations/
-!Backend/Migrations/*.cs
-!Backend/TripFlow.Backend.csproj
+!Backend/src/*.cs
+!Backend/src/Migrations/
+!Backend/src/Migrations/*.cs
+!Backend/src/TripFlow.Backend.csproj
 !Frontend/TripFlow/package.json
 !Frontend/TripFlow/package-lock.json
 !Frontend/TripFlow/index.html
@@ -14,4 +14,4 @@
 !Frontend/TripFlow/public/**
 !Frontend/TripFlow/mock/
 !Frontend/TripFlow/mock/*.ts
-!shared/data/destinations.json
+!data/destinations.json

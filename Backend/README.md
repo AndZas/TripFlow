@@ -18,14 +18,14 @@ The author can publish before searching. When a card changes from version 3 to 4
 
 ## Can a slow reply change a newer plan?
 
-<a href="PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile.svg"><img width="100%" src="../docs/art/route-backend.svg" alt="Check board access, persist a task, poll Python and match the version and task ID"></picture></a>
+<a href="src/PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile.svg"><img width="100%" src="../docs/art/route-backend.svg" alt="Check board access, persist a task, poll Python and match the version and task ID"></picture></a>
 
 Imagine Anna saves a hotel on **v3** and changes the dates before the estimate arrives. Follow the write through the backend.
 
-1. [Dashboards](Dashboards.cs) checks membership and authorship. Another traveler can vote on a published plan. Only Anna can save her hotel choice.
-2. [CardPlanning](CardPlanning.cs) records the request, task ID, deadline and current version. [PostgresStore](PostgresStore.cs) persists them so a process restart can resume the same task.
-3. [PythonTaskWorker](PythonTaskWorker.cs) checks for unfinished work once a second. The next attempt time determines which tasks are due. An accepted task uses GET on the returned `Location`. An unconfirmed submission can reuse the original POST and ID.
-4. [PythonIntegration](PythonIntegration.cs) checks both the card version and the active task ID for the affected queue. Only a matching budget reaches [PlanningBudget.Calculate](PlanningModels.cs).
+1. [Dashboards](src/Dashboards.cs) checks membership and authorship. Another traveler can vote on a published plan. Only Anna can save her hotel choice.
+2. [CardPlanning](src/CardPlanning.cs) records the request, task ID, deadline and current version. [PostgresStore](src/PostgresStore.cs) persists them so a process restart can resume the same task.
+3. [PythonTaskWorker](src/PythonTaskWorker.cs) checks for unfinished work once a second. The next attempt time determines which tasks are due. An accepted task uses GET on the returned `Location`. An unconfirmed submission can reuse the original POST and ID.
+4. [PythonIntegration](src/PythonIntegration.cs) checks both the card version and the active task ID for the affected queue. Only a matching budget reaches [PlanningBudget.Calculate](src/PlanningModels.cs).
 
 | When the reply arrives | What happens |
 |---|---|
@@ -39,16 +39,16 @@ Imagine Anna saves a hotel on **v3** and changes the dates before the estimate a
 
 | Responsibility | Code |
 |---|---|
-| Accounts and sessions | [Accounts.cs](Accounts.cs) |
-| Membership, invitations, publishing and voting | [Dashboards.cs](Dashboards.cs) |
-| Destinations | [DestinationSearch.cs](DestinationSearch.cs) |
-| Selections and totals | [CardPlanning.cs](CardPlanning.cs) |
-| Python requests and polling | [Integration](PythonIntegration.cs) · [Worker](PythonTaskWorker.cs) |
-| PostgreSQL | [Store](PostgresStore.cs) · [Migrations](Migrations/) |
+| Accounts and sessions | [Accounts.cs](src/Accounts.cs) |
+| Membership, invitations, publishing and voting | [Dashboards.cs](src/Dashboards.cs) |
+| Destinations | [DestinationSearch.cs](src/DestinationSearch.cs) |
+| Selections and totals | [CardPlanning.cs](src/CardPlanning.cs) |
+| Python requests and polling | [Integration](src/PythonIntegration.cs) · [Worker](src/PythonTaskWorker.cs) |
+| PostgreSQL | [Store](src/PostgresStore.cs) · [Migrations](src/Migrations/) |
 
 ## Docker
 
-Clone the entire repository for [shared data](../shared/README.md). Start Docker Desktop with Linux containers. In `Backend/.env` set `TRIPFLOW_POSTGRES_PASSWORD` to a local password. From `Backend/` run the following.
+Clone the entire repository for [shared data](../data/README.md). Start Docker Desktop with Linux containers. In `Backend/.env` set `TRIPFLOW_POSTGRES_PASSWORD` to a local password. From `Backend/` run the following.
 
 ```powershell
 docker compose up --build -d
@@ -62,7 +62,7 @@ With .NET 10 SDK installed, start only PostgreSQL in Docker and run C# from `Bac
 
 ```powershell
 docker compose up -d --wait postgres
-dotnet run --project .\TripFlow.Backend.csproj -- --urls http://127.0.0.1:5080 --environment Development
+dotnet run --project .\src\TripFlow.Backend.csproj -- --urls http://127.0.0.1:5080 --environment Development
 ```
 
 ### PostgreSQL
@@ -170,14 +170,14 @@ Set `API_TRIPFLOW` in `Backend/.env` to a key issued by the [portal](../API/READ
 
 Each search category and estimate has its own `taskId`. C# sends `trip.destination` with country, city and coordinates. After `202` it polls `Location` using the same `X-API-Key`, respects `Retry-After` and checks the card version. Lost responses use the saved POST body and ID or resume GET. A restart resumes outstanding tasks, including earlier requests using `destinationId`. If a legacy task is missing, start another. Timeout defaults to 300 seconds via `PythonApi__TaskTimeoutSeconds` and reports `TASK_TIMEOUT`.
 
-C# adds lodging and admissions to Python’s expenses and rounds the per-person amount up. Missing overnight accommodation, unknown tickets or starting prices make the total a lower bound with `remainingRub: null`. [Request and response examples](../API/docs/BACKEND-HANDOFF.md)
+C# adds lodging and admissions to Python’s expenses and rounds the per-person amount up. Missing overnight accommodation, unknown tickets or starting prices make the total a lower bound with `remainingRub: null`. [Request and response examples](../docs/api/BACKEND-HANDOFF.md)
 
 ## Integration test
 
 Run from the root with Node.js, Docker and the .NET SDK. The test starts isolated PostgreSQL with local substitutes for Geoapify and Python. It covers authorization, saved cities, retries, restarts, partial batches, recalculation and historical snapshots.
 
 ```powershell
-dotnet build Backend/TripFlow.Backend.csproj
+dotnet build Backend/src/TripFlow.Backend.csproj
 node --test Backend/tests/planning.test.mjs
 ```
 
@@ -203,6 +203,6 @@ The [Blueprint](render.yaml) builds React and C# together and provisions Postgre
 
 <div align="center">
 
-🧭 [Code map](../README.md#code-map) &nbsp; [React](../Frontend/TripFlow/README.md) · **C#** · [FastAPI](../API/README.md) · [MCP](../MCP/README.md) · [JSON](../shared/README.md)
+[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · **C#** · [FastAPI](../API/README.md) · [MCP](../MCP/README.md) · [JSON](../data/README.md)
 
 </div>

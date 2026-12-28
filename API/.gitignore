@@ -46,3 +46,8 @@ secrets/
 *.sqlite3
 *.sqlite-*
 *.sqlite3-*
+
+# Local-only workspaces left over from archived prototypes
+/experiments/
+/research/
+/demo/

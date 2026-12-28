@@ -17,8 +17,7 @@ from .hotel_tools import SearchInterrupted, request_web_tool
 from .preference_model import AnalysisError, StrictModel
 
 
-REFERENCE = (Path(__file__).resolve().parents[1] / "research" / "data-coverage-russia-2026-10-28"
-             / "rosstat-budget-reference-2026-09.json")
+REFERENCE = Path(__file__).resolve().parents[2] / "data" / "rosstat-budget-reference-2026-09.json"
 METRICS = {
     "3606": ("food", "meal"), "3601": ("food", "meal"), "3607": ("food", "meal"),
     "9222": ("transport", "ride"), "9212": ("transport", "ride"),

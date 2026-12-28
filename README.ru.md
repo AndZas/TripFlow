@@ -65,7 +65,7 @@ C# отправляет отдельные задачи на отели и ме�
 
 [Откройте консоль API](https://andzas.github.io/TripFlow/api/#console), измените JSON и попробуйте повторить запрос с прежним ID. Симулятор работает в вашей вкладке.
 
-[Руководство API](API/README.ru.md) · [Контракт](API/docs/CONTRACT.md) · [Исследования](API/docs/RESEARCH.md)
+[Руководство API](API/README.ru.md) · [Контракт](docs/api/CONTRACT.md) · [Исследования](docs/history.md)
 
 <br clear="both">
 
@@ -77,7 +77,7 @@ C# отправляет отдельные задачи на отели и ме�
 
 Из **120 000 ₽** остаётся **42 900 ₽**. Откройте доску, замените отель и посмотрите, как изменится остаток. Решение о публикации остаётся за вами.
 
-[Сценарий агента](MCP/demo.mjs) · [Подключить агента](MCP/README.ru.md#подключение-агента)
+[Сценарий агента](MCP/src/demo.mjs) · [Подключить агента](MCP/README.ru.md#подключение-агента)
 
 <br clear="both">
 
@@ -87,7 +87,7 @@ C# отправляет отдельные задачи на отели и ме�
 
 **Почему в плане иногда написано «от»?** Добавьте к музею и парку галерею без цены билета. Бесплатный парк добавляет ровно ноль, а билет в галерею ещё нужно уточнить. У прежнего плана останется минимум **54 400 ₽**, но свободный остаток уже неизвестен.
 
-[Проверить в демо](https://andzas.github.io/TripFlow/demo/) · [Как считаются билеты](Backend/README.ru.md#подбор-и-смета) · [Открыть справочник](shared/README.ru.md)
+[Проверить в демо](https://andzas.github.io/TripFlow/demo/) · [Как считаются билеты](Backend/README.ru.md#подбор-и-смета) · [Открыть справочник](data/README.ru.md)
 
 ## Автономные сборки
 
@@ -128,7 +128,7 @@ npm ci
 npm run dev:backend
 ```
 
-Проверьте [состояние C#](http://127.0.0.1:5080/api/health), откройте адрес Vite и зарегистрируйтесь. Для живого подбора укажите в `Backend/.env` ключ `API_TRIPFLOW` от [кабинета Python](API/docs/PORTAL.md#получение-api-ключа). Для расширенного поиска городов нужен `GEOAPIFY_API_KEY`. После изменения настроек пересоздайте контейнер backend. [Подробности интеграции](Backend/README.ru.md#связь-с-python) · [Запуск FastAPI](API/README.ru.md#локальный-запуск)
+Проверьте [состояние C#](http://127.0.0.1:5080/api/health), откройте адрес Vite и зарегистрируйтесь. Для живого подбора укажите в `Backend/.env` ключ `API_TRIPFLOW` от [кабинета Python](docs/api/PORTAL.md#получение-api-ключа). Для расширенного поиска городов нужен `GEOAPIFY_API_KEY`. После изменения настроек пересоздайте контейнер backend. [Подробности интеграции](Backend/README.ru.md#связь-с-python) · [Запуск FastAPI](API/README.ru.md#локальный-запуск)
 
 <details>
 <summary>Внешние стенды и размещение</summary>
@@ -144,11 +144,11 @@ npm run dev:backend
 
 | Компонент | Что внутри |
 |---|---|
-| <a href="Frontend/TripFlow/README.ru.md"><img width="130" src="docs/art/tag-frontend.svg" alt="Frontend"></a> | React 19, TypeScript, Vite, пошаговый редактор и автономная сборка |
+| <a href="Frontend/README.ru.md"><img width="130" src="docs/art/tag-frontend.svg" alt="Frontend"></a> | React 19, TypeScript, Vite, пошаговый редактор и автономная сборка |
 | <a href="Backend/README.ru.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="Backend"></a> | Аккаунты, приглашения, права, голоса, версии карточки, фоновый опрос API и итоговая смета |
 | <a href="API/README.ru.md"><img width="130" src="docs/art/tag-python.svg" alt="Python API"></a> | Разбор пожеланий, поиск с проверкой источников, оценка расходов, повторное использование результатов и кабинет разработчика |
 | <a href="MCP/README.ru.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Управление поездкой из агента, локальная демонстрация и подключение к C# |
-| <a href="shared/README.ru.md"><img width="130" src="docs/art/tag-data.svg" alt="Общие данные"></a> | Стартовый справочник городов с координатами |
+| <a href="data/README.ru.md"><img width="130" src="docs/art/tag-data.svg" alt="Общие данные"></a> | Стартовый справочник городов с координатами |
 
 <details><summary>Схема обмена</summary>
 
@@ -178,8 +178,8 @@ flowchart LR
 
 [Вклад участников](https://github.com/AndZas/TripFlow/graphs/contributors) · [Как помочь](CONTRIBUTING.md) · [Общение](CODE_OF_CONDUCT.md) · [Доступность](ACCESSIBILITY.md) · [Безопасность](SECURITY.md)
 
-[Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](API/docs/RESEARCH.md) · [Лицензия MIT](LICENSE)
+[Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](docs/history.md) · [Лицензия MIT](LICENSE)
 
-Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](API/docs/EXTERNAL_APIS.md).
+Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](docs/api/EXTERNAL_APIS.md).
 
 [↑ К началу обзора](#одна-поездка-два-плана)

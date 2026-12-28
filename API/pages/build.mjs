@@ -13,7 +13,7 @@ for (const file of ['demo.js', 'tasks.js', 'catalog.js', 'metrics-demo.js', 'dem
   await copyFile(new URL(file, import.meta.url), new URL(file, output))
 }
 
-const { destinations } = JSON.parse(await read('../../../shared/data/destinations.json'))
+const { destinations } = JSON.parse(await read('../../../data/destinations.json'))
 await write('cities.js', 'export const cities = ' + JSON.stringify(destinations) + '\n')
 
 // Keep the production portal untouched. Fail the build if a binding changes upstream.

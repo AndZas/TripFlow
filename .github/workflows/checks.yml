@@ -36,6 +36,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet build Backend/TripFlow.Backend.csproj
+      - run: dotnet build Backend/src/TripFlow.Backend.csproj
       - run: docker pull postgres:18
       - run: node --test Backend/tests/planning.test.mjs

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
-import catalog from '../../../shared/data/destinations.json'
+import catalog from '../../../data/destinations.json'
 import { demoCredentials } from '../src/shared/api/demoCredentials'
 import type { Account } from '../src/shared/api/account'
 import { createWorkspace, handleBoard, openDemoBoard, Problem, text, type Fields } from './boards'

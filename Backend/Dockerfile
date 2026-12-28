@@ -1,13 +1,13 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend-build
 WORKDIR /src
 
-COPY Backend/TripFlow.Backend.csproj Backend/
-COPY shared/data/destinations.json shared/data/
-RUN dotnet restore Backend/TripFlow.Backend.csproj
+COPY Backend/src/TripFlow.Backend.csproj Backend/src/
+COPY data/destinations.json data/
+RUN dotnet restore Backend/src/TripFlow.Backend.csproj
 
-COPY Backend/*.cs Backend/
-COPY Backend/Migrations/*.cs Backend/Migrations/
-RUN dotnet publish Backend/TripFlow.Backend.csproj -c Release --no-restore -o /out -p:UseAppHost=false
+COPY Backend/src/*.cs Backend/src/
+COPY Backend/src/Migrations/*.cs Backend/src/Migrations/
+RUN dotnet publish Backend/src/TripFlow.Backend.csproj -c Release --no-restore -o /out -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS backend-runtime
 WORKDIR /app
@@ -25,7 +25,7 @@ COPY Frontend/TripFlow/index.html Frontend/TripFlow/tsconfig.json Frontend/TripF
 COPY Frontend/TripFlow/src/ src/
 COPY Frontend/TripFlow/public/ public/
 COPY Frontend/TripFlow/mock/ mock/
-COPY shared/data/destinations.json /src/shared/data/destinations.json
+COPY data/destinations.json /src/data/destinations.json
 RUN npm run build
 
 FROM backend-runtime AS site

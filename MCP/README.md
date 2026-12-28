@@ -8,7 +8,7 @@
 
 </div>
 
-The agent discovers methods with `search` and calls them with `execute`. Open the resulting trip on the regular dashboard. When the [Amvera instance](TEACHER.md) is available, `--live` uses the published backend and a session stored in the home directory. The Python key stays on the server.
+The agent discovers methods with `search` and calls them with `execute`. Open the resulting trip on the regular dashboard. When the [Amvera instance](../docs/mcp/TEACHER.md) is available, `--live` uses the published backend and a session stored in the home directory. The Python key stays on the server.
 
 ## From a prompt to a private draft
 
@@ -17,11 +17,11 @@ The agent discovers methods with `search` and calls them with `execute`. Open th
 1. **Discover.** The client connects over stdio. [search](src/server.ts) filters the available signatures. Try `{"query":"select"}` to find the two selection methods without changing a trip.
 2. **Execute.** [The worker](src/worker.ts) runs the supplied async function in QuickJS. The host looks up each method, validates arguments against [its schema](src/tripflow.ts) and makes the HTTP request. The script receives JSON.
 3. **Keep the IDs.** Use the board ID and the new card ID for every subsequent call. `waitForResults` reads hotels, places and the budget for up to 12 seconds by default, or 20 seconds if requested. If any are still pending, wait again on that card.
-4. **Review.** [demo.mjs](demo.mjs) filters out stale and unpriced rooms, sorts the rest by group price and saves the first two places. It leaves publication to the author.
+4. **Review.** [demo.mjs](src/demo.mjs) filters out stale and unpriced rooms, sorts the rest by group price and saves the first two places. It leaves publication to the author.
 
 ### Check the example by hand
 
-<a href="demo.mjs"><img align="right" src="../docs/art/agent-card.svg" width="365" alt="July 10–15, three guests, $771 total and $429 left"></a>
+<a href="src/demo.mjs"><img align="right" src="../docs/art/agent-card.svg" width="365" alt="July 10–15, three guests, $771 total and $429 left"></a>
 
 Three travelers need **15 room-nights** and **18 traveler-days**. At the [demo rates](../Frontend/TripFlow/mock/card.ts), lodging costs $352.50. Museum tickets add $19.50 and the park is free.
 
@@ -38,7 +38,7 @@ npm ci --prefix MCP
 npm ci --prefix Frontend/TripFlow
 ```
 
-1. Double-click [Show-TripFlow.cmd](Show-TripFlow.cmd) or run `node MCP/demo.mjs` from the repository root. Leave the window open. The [client](demo.mjs) starts Vite if port 5173 is free and connects over stdio. An occupied port should already serve TripFlow.
+1. Double-click [Show-TripFlow.cmd](scripts/Show-TripFlow.cmd) or run `node MCP/src/demo.mjs` from the repository root. Leave the window open. The [client](src/demo.mjs) starts Vite if port 5173 is free and connects over stdio. An occupied port should already serve TripFlow.
 2. Each run creates a July 10–15, 2027 draft for three, updates preferences, selects the cheapest hotel with a known price and picks two places.
 3. Open or refresh the [demo board](http://127.0.0.1:5173/dashboards/demo). Open the plan and expenses for the $1,200 draft. Expect $771 in the equivalent ruble amount. Stopping Vite clears local drafts.
 
@@ -86,6 +86,6 @@ From `MCP/` run `npm run check` and `npm test` with mocked HTTP responses. Use `
 
 <div align="center">
 
-🧭 [Code map](../README.md#code-map) &nbsp; [React](../Frontend/TripFlow/README.md) · [C#](../Backend/README.md) · [FastAPI](../API/README.md) · **MCP** · [JSON](../shared/README.md)
+[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · [C#](../Backend/README.md) · [FastAPI](../API/README.md) · **MCP** · [JSON](../data/README.md)
 
 </div>

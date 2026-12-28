@@ -120,7 +120,7 @@ export async function setup(t) {
   }
   // Use the same application and automatic migrations as a regular local run.
   async function start({ webRoot } = {}) {
-    child = spawn('dotnet', ['Backend/bin/Debug/net10.0/TripFlow.Backend.dll', ...(webRoot ? ['--webroot', webRoot] : [])], {
+    child = spawn('dotnet', ['Backend/src/bin/Debug/net10.0/TripFlow.Backend.dll', ...(webRoot ? ['--webroot', webRoot] : [])], {
       cwd: repository,
       windowsHide: true,
       env: {

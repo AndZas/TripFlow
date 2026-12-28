@@ -52,7 +52,7 @@ async def recover_hotels(tasks: TaskStore) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    destinations_file = API_DIR.parent / "shared" / "data" / "destinations.json"
+    destinations_file = API_DIR.parent / "data" / "destinations.json"
     destinations = json.loads(destinations_file.read_text(encoding="utf-8"))["destinations"]
     app.state.destinations = destinations
     legacy = {row["id"]: Destination(city=row["city"], countryCode=row["countryCode"], **row["coordinates"])

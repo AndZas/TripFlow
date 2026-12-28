@@ -1,6 +1,6 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Live portal](https://tripflow-api-x1p5.onrender.com/portal) · [OpenAPI](https://tripflow-api-x1p5.onrender.com/openapi.json) · [Contract](docs/CONTRACT.md)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Live portal](https://tripflow-api-x1p5.onrender.com/portal) · [OpenAPI](https://tripflow-api-x1p5.onrender.com/openapi.json) · [Contract](../docs/api/CONTRACT.md)
 
 <a href="https://andzas.github.io/TripFlow/api/"><img width="100%" src="../docs/art/api.svg" alt="TripFlow API"></a>
 
@@ -61,7 +61,7 @@ The hotel request reached the server, but the client lost the response. Should i
 
 ### What counts as a hotel price?
 
-<a href="docs/images/results.png"><img align="right" src="../docs/art/rate.svg" width="365" alt="Group cost compared with the target and ceiling"></a>
+<a href="../docs/api/images/results.png"><img align="right" src="../docs/art/rate.svg" width="365" alt="Group cost compared with the target and ceiling"></a>
 
 Two travelers staying three nights need six room-nights under TripFlow’s one-room-per-person rule. At $42.20 per night the quote is **$253.20**.
 
@@ -84,7 +84,7 @@ The [places pipeline](tripflow_api/attractions.py) combines [web search](tripflo
 | `amountRub: 0` | Confirmed free entry |
 | `price: null` | Unknown. The trip total is a lower bound. |
 
-A zero ceiling admits confirmed free places only. A positive ceiling can include an unknown ticket price. [Ticket schema](docs/BACKEND-HANDOFF.md#admissionpricequote) · [Place detail](docs/images/places.png)
+A zero ceiling admits confirmed free places only. A positive ceiling can include an unknown ticket price. [Ticket schema](../docs/api/BACKEND-HANDOFF.md#admissionpricequote) · [Place detail](../docs/api/images/places.png)
 
 ## Developer portal
 
@@ -96,11 +96,11 @@ The [portal](https://tripflow-api-x1p5.onrender.com/portal) has its own integrat
 4. Select or skip lodging, mark places and calculate the estimate. The builder also supports an estimate before any selections.
 5. Inspect the JSON panel and find the task ID in the task log.
 
-The builder uses a session. For an external client, issue a key from the access key panel. Copy the full key once and store it on your server. Reissuing invalidates the previous key. [Roles and access](docs/PORTAL.md#заявки-и-роли) · [Storage](tripflow_api/portal_store.py)
+The builder uses a session. For an external client, issue a key from the access key panel. Copy the full key once and store it on your server. Reissuing invalidates the previous key. [Roles and access](../docs/api/PORTAL.md#заявки-и-роли) · [Storage](tripflow_api/portal_store.py)
 
 ## Expense estimate
 
-<a href="docs/images/budget.png"><img align="right" src="../docs/art/breakdown.svg" width="365" alt="$505.66 in additional expenses"></a>
+<a href="../docs/api/images/budget.png"><img align="right" src="../docs/art/breakdown.svg" width="365" alt="$505.66 in additional expenses"></a>
 
 Two people spend May 10–13 in Moscow. The stay lasts **three nights**. Daily costs cover **four days**. A group budget of $960.01 gives a 10% reserve of **$96.01**, rounded up to the next whole ruble.
 
@@ -108,11 +108,11 @@ The four expense fields total **$505.66**. C# adds lodging at $253.20 and any kn
 
 <br clear="both">
 
-Confirmed breakfast affects food costs from the day after check-in. DeepSeek proposes spending patterns and [Python](tripflow_api/budget.py) checks rates and calculates amounts. Missing required evidence produces `failed` and `expenses: null`. [Budget request](docs/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора) · [Response](docs/BACKEND-HANDOFF.md#4-итоговый-результат-бюджета)
+Confirmed breakfast affects food costs from the day after check-in. DeepSeek proposes spending patterns and [Python](tripflow_api/budget.py) checks rates and calculates amounts. Missing required evidence produces `failed` and `expenses: null`. [Budget request](../docs/api/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора) · [Response](../docs/api/BACKEND-HANDOFF.md#4-итоговый-результат-бюджета)
 
 ## Task lifecycle
 
-<a href="docs/BACKEND-HANDOFF.md"><img align="right" src="../docs/art/request.svg" width="365" alt="Submit a search, then poll its task"></a>
+<a href="../docs/api/BACKEND-HANDOFF.md"><img align="right" src="../docs/art/request.svg" width="365" alt="Submit a search, then poll its task"></a>
 
 Use `X-API-Key` for all three routes. Persist each ID and request body before sending. Start a separate task for each category, then a third task after selection.
 
@@ -166,7 +166,7 @@ A GET can return a pending task.
 
 When `completed`, read `result.results.hotels`. Keep available items on `partial`. For places use another ID, change `targets` to `attractions`, remove `targetHotelTotalRub` and set an appropriate per-visit ceiling for the group.
 
-[Full response](docs/BACKEND-HANDOFF.md#2-итоговый-результат-подбора) · [Selection payload](docs/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора)
+[Full response](../docs/api/BACKEND-HANDOFF.md#2-итоговый-результат-подбора) · [Selection payload](../docs/api/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора)
 
 ### Completed budget
 
@@ -202,7 +202,7 @@ The outer status tells you when to read the result. Check the inner status to se
 | Need more options | Send a new ID, the full refinement and all previously shown IDs in this category. |
 | Measuring reuse | Repeat the same inputs with a new ID in the same account. Polling the original ID reads its saved result. |
 
-Profile B can reuse complete hotel batches for 30 minutes and some incomplete ones for two minutes. Successful nonempty place searches and completed estimates use a 30-minute window. Verified city rates can last six hours. [Cache policy](docs/EXTERNAL_APIS.md#когда-используется-кэш) · [Tests](tests/test_search_optimization.py)
+Profile B can reuse complete hotel batches for 30 minutes and some incomplete ones for two minutes. Successful nonempty place searches and completed estimates use a 30-minute window. Verified city rates can last six hours. [Cache policy](../docs/api/EXTERNAL_APIS.md#когда-используется-кэш) · [Tests](tests/test_search_optimization.py)
 
 ## Swagger walkthrough
 
@@ -263,7 +263,7 @@ with httpx.Client(
         print("Keep polling at", path)
 ~~~
 
-Restarting this snippet creates a fresh ID. The [C# client](../Backend/README.md#python-integration) persists each ID with the card version and applies a result once. [Sequence diagram](docs/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы)
+Restarting this snippet creates a fresh ID. The [C# client](../Backend/README.md#python-integration) persists each ID with the card version and applies a result once. [Sequence diagram](../docs/api/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы)
 
 ## Local setup
 
@@ -294,7 +294,7 @@ Wait for `healthy`. Open the [portal](http://127.0.0.1:8000/portal), [Swagger](h
 
 ## Metrics
 
-<a href="docs/images/events.png"><img align="right" src="../docs/art/metrics.svg" width="365" alt="Three places returned with six of twelve fields populated"></a>
+<a href="../docs/api/images/events.png"><img align="right" src="../docs/art/metrics.svg" width="365" alt="Three places returned with six of twelve fields populated"></a>
 
 The sample search returned **3 of 3** places. Two include an address, coordinates and a photo. None has a price. That gives **6 of 12 fields** and 50% coverage, even though the count reached 100%.
 
@@ -302,7 +302,7 @@ Filter anomalies by city and operation, then match the ID in the task log. The c
 
 <br clear="both">
 
-[Metrics guide](docs/PORTAL.md#метрики-и-отклонения) · [Implementation](tripflow_api/portal_metrics.py) · [Task log](docs/images/tasks.png)
+[Metrics guide](../docs/api/PORTAL.md#метрики-и-отклонения) · [Implementation](tripflow_api/portal_metrics.py) · [Task log](../docs/api/images/tasks.png)
 
 ### Troubleshooting
 
@@ -331,7 +331,7 @@ For PostgreSQL, supply `TRIPFLOW_TEST_DATABASE_URL` for a separate database with
 
 ## Render
 
-The [Dockerfile](Dockerfile) needs the repository root as its build context to include [shared cities](../shared/data/destinations.json). Set branch `deploy/api`, Docker runtime, empty root directory, Dockerfile path `API/Dockerfile`, build context `.` and health path `/health`. Use the internal PostgreSQL URL as `DATABASE_URL`. Set provider keys and first-owner credentials in the service environment.
+The [Dockerfile](Dockerfile) needs the repository root as its build context to include [shared cities](../data/destinations.json). Set branch `deploy/api`, Docker runtime, empty root directory, Dockerfile path `API/Dockerfile`, build context `.` and health path `/health`. Use the internal PostgreSQL URL as `DATABASE_URL`. Set provider keys and first-owner credentials in the service environment.
 
 ## Release
 
@@ -342,18 +342,18 @@ The [Dockerfile](Dockerfile) needs the repository root as its build context to i
 
 ## Research and implementation
 
-The [catalog survey](docs/research/data-source-survey/README.md) found coordinates and addresses for 100 Geoapify entries, websites for 27 and photos for three. None supplied numeric room rates or availability. This is why the service verifies location and prices independently. The [DeepSeek trial](docs/research/deepseek-web-trip/report.md) compares search limits and actual usage across two runs.
+The [catalog survey](https://github.com/AndZas/TripFlow/tree/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/data-source-survey/README.md) found coordinates and addresses for 100 Geoapify entries, websites for 27 and photos for three. None supplied numeric room rates or availability. This is why the service verifies location and prices independently. The [DeepSeek trial](https://github.com/AndZas/TripFlow/tree/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/deepseek-web-trip/report.md) compares search limits and actual usage across two runs.
 
-Detailed technical notes are in Russian. [Architecture](docs/ARCHITECTURE.md) · [Contract](docs/CONTRACT.md) · [Examples](docs/BACKEND-HANDOFF.md) · [Scenarios](docs/SCENARIOS.md) · [Provider limits](docs/EXTERNAL_APIS.md) · [Research](docs/RESEARCH.md)
+Detailed technical notes are in Russian. [Architecture](../docs/api/ARCHITECTURE.md) · [Contract](../docs/api/CONTRACT.md) · [Examples](../docs/api/BACKEND-HANDOFF.md) · [Scenarios](../docs/api/SCENARIOS.md) · [Provider limits](../docs/api/EXTERNAL_APIS.md) · [Research](../docs/history.md)
 
 ## Portal gallery
 
 Open an individual capture from the test environment. Prices and counters are illustrative. TripFlow does not book rooms or tickets.
 
-- **Access**　[Sign in](docs/images/login.png) · [Account](docs/images/access.png) · [Keys](docs/images/keys.png)
-- **Builder**　[Trip](docs/images/example.png) · [Filters](docs/images/builder.png) · [Mobile](docs/images/mobile.png) · [Hotels](docs/images/results.png) · [Places](docs/images/places.png) · [Budget](docs/images/budget.png)
-- **Requests**　[Console](docs/images/api-console.png) · [Swagger](docs/images/swagger.png) · [POST](docs/images/swagger-request.png)
-- **Monitoring**　[Tasks](docs/images/tasks.png) · [Metrics](docs/images/metrics.png) · [Anomalies](docs/images/events.png)
+- **Access**　[Sign in](../docs/api/images/login.png) · [Account](../docs/api/images/access.png) · [Keys](../docs/api/images/keys.png)
+- **Builder**　[Trip](../docs/api/images/example.png) · [Filters](../docs/api/images/builder.png) · [Mobile](../docs/api/images/mobile.png) · [Hotels](../docs/api/images/results.png) · [Places](../docs/api/images/places.png) · [Budget](../docs/api/images/budget.png)
+- **Requests**　[Console](../docs/api/images/api-console.png) · [Swagger](../docs/api/images/swagger.png) · [POST](../docs/api/images/swagger-request.png)
+- **Monitoring**　[Tasks](../docs/api/images/tasks.png) · [Metrics](../docs/api/images/metrics.png) · [Anomalies](../docs/api/images/events.png)
 
 [↑ Back to demo](#browser-demo)
 
@@ -361,6 +361,6 @@ Open an individual capture from the test environment. Prices and counters are il
 
 <div align="center">
 
-🧭 [Code map](../README.md#code-map) &nbsp; [React](../Frontend/TripFlow/README.md) · [C#](../Backend/README.md) · **FastAPI** · [MCP](../MCP/README.md) · [JSON](../shared/README.md)
+[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · [C#](../Backend/README.md) · **FastAPI** · [MCP](../MCP/README.md) · [JSON](../data/README.md)
 
 </div>

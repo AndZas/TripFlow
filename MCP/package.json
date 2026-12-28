@@ -9,11 +9,11 @@
   "scripts": {
     "start": "node src/server.ts",
     "live": "node src/server.ts --live",
-    "login": "node login.mjs",
-    "check:live": "node check-live.mjs",
+    "login": "node src/login.mjs",
+    "check:live": "node src/check-live.mjs",
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "demo": "node demo.mjs"
+    "demo": "node src/demo.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

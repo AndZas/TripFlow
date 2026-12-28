@@ -5,8 +5,7 @@ on:
     paths:
       - docs/**
       - Frontend/TripFlow/**
-      - shared/data/destinations.json
-      - API/docs/images/results.png
+      - data/destinations.json
       - API/pages/**
       - API/tripflow_api/portal_assets/**
       - .github/workflows/pages.yml
@@ -33,7 +32,7 @@ jobs:
         run: |
           site=Frontend/TripFlow/pages-dist
           cp -r docs/index.html docs/images "$site/"
-          cp API/docs/images/results.png "$site/images/api.png"
+          cp docs/api/images/results.png "$site/images/api.png"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: Frontend/TripFlow/pages-dist

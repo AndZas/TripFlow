@@ -30,7 +30,7 @@ async function request(path: string, method: string, signal: AbortSignal, token?
   }
   const result = await response.json().catch(() => null)
   if (!response.ok) {
-    if (live && response.status === 401) throw new Error('HTTP 401. Повторите вход через node login.mjs')
+    if (live && response.status === 401) throw new Error('HTTP 401. Повторите вход через node src/login.mjs')
     const detail = result?.errors ?? result?.detail ?? result?.title ?? response.statusText
     throw new Error('TripFlow HTTP ' + response.status + ' ' + JSON.stringify(detail).slice(0, 1500))
   }

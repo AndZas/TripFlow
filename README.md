@@ -67,7 +67,7 @@ C# creates separate tasks for hotels and places. FastAPI checks sources and retu
 
 [Open the API console](https://andzas.github.io/TripFlow/api/#console) to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
 
-[API walkthrough](API/README.md) · [HTTP contract](API/docs/CONTRACT.md) · [Research](API/docs/RESEARCH.md)
+[API walkthrough](API/README.md) · [HTTP contract](docs/api/CONTRACT.md) · [Research](docs/history.md)
 
 <br clear="both">
 
@@ -79,7 +79,7 @@ C# creates separate tasks for hotels and places. FastAPI checks sources and retu
 
 That leaves **$429** of the **$1,200** budget. Open the board, swap the hotel and see what changes. You decide when to publish.
 
-[Read the script](MCP/demo.mjs) · [Connect an agent](MCP/README.md#agent-setup)
+[Read the script](MCP/src/demo.mjs) · [Connect an agent](MCP/README.md#agent-setup)
 
 <br clear="both">
 
@@ -89,7 +89,7 @@ That leaves **$429** of the **$1,200** budget. Open the board, swap the hotel an
 
 **Why does the total sometimes say “at least”?** Add the gallery to Anna’s museum and park visit. A free park adds exactly zero. The gallery has no published ticket price. The group still needs at least **$544**, but the planner can no longer promise how much money will be left.
 
-[Try it on the board](https://andzas.github.io/TripFlow/demo/) · [How tickets count](Backend/README.md#search-and-estimates) · [Browse the city catalog](shared/README.md)
+[Try it on the board](https://andzas.github.io/TripFlow/demo/) · [How tickets count](Backend/README.md#search-and-estimates) · [Browse the city catalog](data/README.md)
 
 ## Take it offline
 
@@ -137,11 +137,11 @@ Check [backend health](http://127.0.0.1:5080/api/health), open the Vite URL and 
 
 | Component | Responsibility |
 |---|---|
-| <a href="Frontend/TripFlow/README.md"><img width="130" src="docs/art/tag-frontend.svg" alt="React client"></a> | Trip editor, board, comparisons and voting |
+| <a href="Frontend/README.md"><img width="130" src="docs/art/tag-frontend.svg" alt="React client"></a> | Trip editor, board, comparisons and voting |
 | <a href="Backend/README.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="ASP.NET Core"></a> | Accounts, invitations, access rules, votes, task polling and final totals |
 | <a href="API/README.md"><img width="130" src="docs/art/tag-python.svg" alt="FastAPI"></a> | Preference parsing, search, price evidence, expense estimates and metrics |
 | <a href="MCP/README.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Create a draft and plan a trip from an agent |
-| <a href="shared/README.md"><img width="130" src="docs/art/tag-data.svg" alt="Shared data"></a> | Four starter cities and their coordinates |
+| <a href="data/README.md"><img width="130" src="docs/art/tag-data.svg" alt="Shared data"></a> | Four starter cities and their coordinates |
 
 <details><summary>Service diagram</summary>
 
@@ -171,8 +171,8 @@ We built TripFlow as a university project in a team of three. Our shared test wa
 
 [Commit history](https://github.com/AndZas/TripFlow/graphs/contributors) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Accessibility](ACCESSIBILITY.md) · [Security](SECURITY.md)
 
-[Early requirements](docs/mvp-functional-requirements.md) · [Research notes](API/docs/RESEARCH.md) · [MIT license](LICENSE)
+[Early requirements](docs/mvp-functional-requirements.md) · [Research notes](docs/history.md) · [MIT license](LICENSE)
 
-Room photos come from the teaching prototype. Muzeon Park photo by [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). See [third-party data terms](API/docs/EXTERNAL_APIS.md).
+Room photos come from the teaching prototype. Muzeon Park photo by [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). See [third-party data terms](docs/api/EXTERNAL_APIS.md).
 
 [↑ Back to the tour](#one-trip-two-plans)
