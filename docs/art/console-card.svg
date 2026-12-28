@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
 <title>JSON console</title>
-<rect x="8" y="3" width="424" height="279" rx="29" fill="#e7ebff" />
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#abb6ff"/>
+<stop offset=".54" stop-color="#ecf4ff"/>
+<stop offset="1" stop-color="#93d7e4"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)" />
 <rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff" />
 <rect x="41" y="35" width="358" height="216" rx="14" fill="#101e3f" />
 <circle cx="64" cy="58" r="5" fill="#ff8852" />

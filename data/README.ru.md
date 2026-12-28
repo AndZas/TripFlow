@@ -1,10 +1,10 @@
 <div align="center">
 
-[English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Список городов](destinations.json)
+[English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Список городов](destinations.json) · [Ставки](#от-ставки-до-ячейки-таблицы)
 
 <a href="../README.ru.md"><img width="100%" src="../docs/art/cities.svg" alt="TripFlow · Shared data"></a>
 
-**Четыре города для клиента, C# и Python.**
+**Четыре стартовых города и ставки для расчёта ежедневных расходов.**
 
 </div>
 
@@ -41,6 +41,16 @@
 {"city":"Москва","countryCode":"RU","latitude":55.75204,"longitude":37.61781}
 ```
 
+## Почему два источника дают один город
+
+<a href="../Backend/src/DestinationSearch.cs"><img align="left" src="../docs/art/lookup-ru.svg" width="350" alt="Название, страна и отдельная проверка каждой координаты"></a>
+
+[Первый справочник](https://github.com/AndZas/TripFlow/commit/ea37226f82fec4eb5b741fd46152cc6a59a5a420) дал карточкам постоянные ID. [Расширенный поиск](https://github.com/AndZas/TripFlow/commit/bb01119de696cc304b7a604e1f6571bd948d337e) добавил внешние подсказки. Внешний источник может отметить центр того же города парой улиц дальше.
+
+[C#](../Backend/src/DestinationSearch.cs) сверяет страну и название, затем каждую координату отдельно. Разница ровно **0,1°** уже не проходит строгую проверку. Так два одноимённых города могут остаться разными вариантами. Порог задан в градусах.
+
+<br clear="both">
+
 ## Проверка подсказок
 
 Откройте [Swagger](../Backend/README.ru.md#проверка-через-swagger) с локальным сервером C#. Запрос `GET /api/destinations` доступен без входа. Для поиска войдите в тестовый аккаунт.
@@ -54,6 +64,18 @@
 
 Чтобы убрать повтор города из внешней выдачи, сервер сверяет страну и название. Разница по каждой координате должна быть меньше 0,1°. Повторную подсказку с сохранённым внешним ID сервер читает из PostgreSQL.
 
+## От ставки до ячейки таблицы
+
+<a href="rosstat-budget-reference-2026-09.json"><img align="right" src="../docs/art/reference-ru.svg" width="350" alt="Обед в Москве, показатель 3606 из ячейки EG84"></a>
+
+В [срезе за сентябрь 2026 года](rosstat-budget-reference-2026-09.json) 373 строки территорий. [Поиск ставок](../API/tripflow_api/budget_rates.py) сопоставляет Москву с официальным названием. Для обеда показатель `3606` указывает на столбец `EG`. Москва занимает строку `84`. В ставке остаются лист, ячейка, период и ссылка на источник.
+
+Подходят только положительные суммы из однозначно найденной строки. Городские значения имеют приоритет над региональными. Для оценки по стране есть [отдельные коэффициенты](../API/tripflow_api/price_levels.json). У демо свои [фиксированные ставки](../Frontend/TripFlow/mock/card.ts).
+
+В метаданных исходной выгрузки указано, что при загрузке пропустили проверку сертификата. Перед обновлением независимо сверьте исходную таблицу.
+
+<br clear="both">
+
 ## Как добавить город
 
 Добавьте запись с уникальным ID, двухбуквенным кодом страны и числовыми координатами. Выполните `python -m json.tool data/destinations.json` из корня. Проверьте порядок широты и долготы, пересоберите клиент и C#, перезапустите Python и создайте пробную карточку.
@@ -64,6 +86,8 @@
 
 <div align="center">
 
-[Карта проекта](../README.ru.md#как-связаны-сервисы) &nbsp; [React](../Frontend/README.ru.md) · [C#](../Backend/README.ru.md) · [FastAPI](../API/README.ru.md) · [MCP](../MCP/README.ru.md) · **JSON**
+[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.md)
+
+<a href="../Frontend/README.ru.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.ru.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../API/README.ru.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../MCP/README.ru.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a>
 
 </div>

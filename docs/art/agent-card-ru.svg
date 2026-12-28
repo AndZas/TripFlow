@@ -1,37 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
-<title>Черновик агента</title>
-<rect x="8" y="3" width="424" height="279" rx="29" fill="#ebe6ff" />
-<circle cx="352" cy="74" r="53" fill="#d7cafa" />
-<rect x="35" y="33" width="370" height="229" rx="19" fill="#d4c8f7" />
-<rect x="31" y="26" width="374" height="228" rx="19" fill="#fffef9" />
-<rect x="50" y="45" width="103" height="34" rx="17" fill="#162951" />
-<text x="102" y="68" font-size="17" fill="#d9f6a0" font-weight="700" text-anchor="middle">АГЕНТ</text>
-<g transform="translate(330 91) scale(.86)" >
-<path d="M0 -47v21" fill="none" stroke="#162951" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="0" cy="-47" r="8" fill="#ff765d" stroke="#162951" stroke-width="5"/>
-<rect x="-56" y="-10" width="112" height="29" rx="8" fill="#ffd159" stroke="#162951" stroke-width="5"/>
-<rect x="-44" y="-30" width="88" height="68" rx="17" fill="#aadaff" stroke="#162951" stroke-width="5"/>
-<rect x="-33" y="-17" width="66" height="42" rx="13" fill="#162951" stroke="#162951" stroke-width="5"/>
-<g transform="translate(0 1)" >
-<circle cx="-15" cy="0" r="4" fill="#d9f6a0" />
-<circle cx="15" cy="0" r="4" fill="#d9f6a0" />
-<path d="M-6 5q6 8 12 0" fill="none" stroke="#d9f6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="-23" cy="7" r="4" fill="#ffb298" />
-<circle cx="23" cy="7" r="4" fill="#ffb298" />
+<title>Черновик поездки</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#b7a5ed"/>
+<stop offset=".54" stop-color="#f6edff"/>
+<stop offset="1" stop-color="#b3c9f8"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)"/>
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff"/>
+<g transform="translate(51 38) scale(0.8)">
+<path d="M5 8l12 12L5 32M21 32h15" stroke="#4b3085" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
+<text x="97" y="62" font-size="17" fill="#4b3085" font-weight="700" >MCP  /  ЧЕРНОВИК</text>
+<g transform="translate(357 42) scale(0.63)">
+<path d="M6 16h28v21H6ZM11 15v-4a9 9 0 0 1 18 0v4M20 24v5" stroke="#4b3085" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<g transform="translate(259 58) scale(1)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
-</g>
-<g transform="translate(377 128) scale(0.75)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
-</g>
-<text x="53" y="115" font-size="29" fill="#162951" font-weight="700" >Москва</text>
-<text x="53" y="144" font-size="19" fill="#52677c" font-weight="500" >10–15 июля  ·  3 гостя</text>
-<rect x="51" y="165" width="334" height="69" rx="13" fill="#422079" />
-<text x="69" y="194" font-size="17" fill="#e5d6ff" font-weight="600" >Смета</text>
-<text x="69" y="219" font-size="24" fill="#fffef9" font-weight="700" >77 100 ₽</text>
-<path d="M219 179V219" fill="none" stroke="#ae93dc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="238" y="194" font-size="17" fill="#e5d6ff" font-weight="600" >Остаток</text>
-<text x="238" y="219" font-size="24" fill="#fffef9" font-weight="700" >42 900 ₽</text>
+<path d="M50 82H390" stroke="#d4cce9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 6"/>
+<text x="51" y="120" font-size="29" fill="#112344" font-weight="600" >Москва</text>
+<text x="51" y="149" font-size="20" fill="#51627c" font-weight="500" >10–15 июля   /   3 гостя</text>
+<rect x="50" y="170" width="340" height="73" rx="11" fill="#3f2a74"/>
+<text x="68" y="197" font-size="17" fill="#e7dfff" font-weight="600" >Смета</text>
+<text x="68" y="227" font-size="24" fill="#ffffff" font-weight="600" >77 100 ₽</text>
+<text x="367" y="197" font-size="17" fill="#e7dfff" font-weight="600" text-anchor="end">Остаток</text>
+<text x="367" y="227" font-size="24" fill="#ffffff" font-weight="700" text-anchor="end">42 900 ₽</text>
 </svg>

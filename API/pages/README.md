@@ -20,6 +20,16 @@ Choose Kazan in the builder and set the admission ceiling to **$0** (free entry)
 - **Console** simulates POST, GET, retries, conflicts and a subset of [input checks](../../docs/api/CONTRACT.md). Enable key checking, send a request, issue a demo key, try again and revoke it.
 - **Activity and metrics** include example history and your own actions. You can approve a sample account, change its role or reset the sandbox independently of the planner.
 
+## How the simulator reuses the portal
+
+<a href="build.mjs"><img align="right" src="../../docs/art/sandbox-http.svg" width="350" alt="The portal calls a browser task store"></a>
+
+The [static portal](https://github.com/AndZas/TripFlow/commit/d12f7abfc868b404e2d0bcfff832cce9dc7d2108) shares the editor and metrics UI with FastAPI. [build.mjs](build.mjs) copies the original assets and checks that every replacement matches exactly once. A renamed binding stops the build, which makes drift visible.
+
+[demo.js](demo.js) handles calls inside the page. [tasks.js](tasks.js) supplies task states so you can practice polling without sending a request to a provider.
+
+<br clear="both">
+
 ## Build and test
 
 Follow the [static build steps](../../Frontend/README.md#static-preview) with Node.js 24 and Chrome. [build.mjs](build.mjs) assembles the [portal assets](../tripflow_api/portal_assets/), replaces the network handler with [demo.js](demo.js) in the assembled copy and generates a price sheet from [catalog.js](catalog.js). Photos come from the neighboring `demo/demo-media/` directory.

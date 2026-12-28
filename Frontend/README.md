@@ -1,6 +1,6 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Backend](../Backend/README.md) · [Builds](#builds)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Backend](../Backend/README.md) · [Editor](#what-happens-when-you-pick-a-hotel) · [Setup](#local-setup) · [Builds](#builds)
 
 <a href="../README.md"><img width="100%" src="../docs/art/web.svg" alt="TripFlow React"></a>
 
@@ -41,6 +41,16 @@ The illustration uses $1 = 100 RUB for readability. The app displays rubles. Thi
 
 **Try a day trip.** Set both dates to the same day. Pick the free park, then add a place without a ticket price. Compare the minimum with the earlier total. The [demo calculator](TripFlow/mock/card.ts) counts one day of meals and transport and zero nights.
 
+## Why a city needs an ID
+
+<a href="TripFlow/src/pages/dashboard/ui/TripParameters.tsx"><img align="left" src="../docs/art/autocomplete.svg" width="350" alt="A Moscow suggestion resolves to ru-moscow"></a>
+
+Type part of a name in [TripParameters](TripFlow/src/pages/dashboard/ui/TripParameters.tsx). Local matches appear immediately. After **250 ms**, the client asks for suggestions. A new search cancels the previous timer and request. The component also compares the response query to the current text.
+
+[Inline suggestions](https://github.com/AndZas/TripFlow/commit/6c2fd07a20dfbf695d250d8c1a6116fed843c1d6) keep the selected city visible even if a later search omits it. Results merge by ID. Selecting a row gives the form a stable `destinationId`. Free text alone cannot identify the city.
+
+<br clear="both">
+
 ## Local setup
 
 Clone the whole repository for [shared data](../data/README.md). In `Frontend/TripFlow` with Node.js 24, run `npm ci` once.
@@ -52,6 +62,16 @@ Clone the whole repository for [shared data](../data/README.md). In `Frontend/Tr
 | `npm run build:demo` | Portable server memory | Run `node portable-dist/server.mjs` and open the printed address |
 
 Vite proxies `/api` to `http://127.0.0.1:5080`. Override `TRIPFLOW_BACKEND_URL` before starting Vite. Keep provider keys on the backend. Client environment values can be read in the browser.
+
+## What if a slow response arrives last?
+
+<a href="TripFlow/src/pages/dashboard/ui/Dashboard.tsx"><img align="right" src="../docs/art/versions.svg" width="350" alt="A vote survives a new card version"></a>
+
+Anna changes hotels while Max has the board open. [Dashboard.updateCard](TripFlow/src/pages/dashboard/ui/Dashboard.tsx) ignores a response for an older version and drops responses for cards already deleted in this view.
+
+A vote can return a shorter card than the editor. On an **equal version**, React keeps the previous recommendations, selection and budget when absent from the reply. A newer version replaces the card. This prevents a vote from erasing the details and a late poll from restoring the old hotel.
+
+<br clear="both">
 
 ## Two-user check
 
@@ -70,6 +90,16 @@ Vite proxies `/api` to `http://127.0.0.1:5080`. Override `TRIPFLOW_BACKEND_URL` 
 | [PlanSummary.tsx](TripFlow/src/pages/dashboard/ui/PlanSummary.tsx) | Hotel, totals and lower bounds |
 | [boards.ts](TripFlow/mock/boards.ts) · [card.ts](TripFlow/mock/card.ts) | Demo behavior and pricing |
 | [api.ts](TripFlow/mock/api.ts) · [browser.ts](TripFlow/mock/browser.ts) | Node adapter and Pages storage |
+
+## One editor, three builds
+
+<a href="TripFlow/portable/build.mjs"><img align="left" src="../docs/art/bundles.svg" width="350" alt="dist, portable-dist and pages-dist"></a>
+
+The connected app ships as static files in [C# wwwroot](../Backend/Dockerfile). The [portable build](https://github.com/AndZas/TripFlow/commit/05d1a0006c5678292d4235cce79a546309902b57) bundles the Node server separately from the browser app. The server serves both the site and its local API on one loopback port.
+
+[Pages](https://github.com/AndZas/TripFlow/commit/394c851ad01909601e44f63db31847473f28e5b0) has no Node process. [browser.ts](TripFlow/mock/browser.ts) reads and writes a workspace in one IndexedDB transaction. Tabs share board data but keep separate identities. Both demo adapters call [the same board functions](TripFlow/mock/boards.ts).
+
+<br clear="both">
 
 ## Builds
 
@@ -99,6 +129,8 @@ Open the [planner](http://127.0.0.1:8000/demo/) and [API sandbox](http://127.0.0
 
 <div align="center">
 
-[Code map](../README.md#code-map) &nbsp; **React** · [C#](../Backend/README.md) · [FastAPI](../API/README.md) · [MCP](../MCP/README.md) · [JSON](../data/README.md)
+[Code map](../README.md#code-map) · [Documentation](../docs/README.md)
+
+<a href="../Backend/README.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../API/README.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../MCP/README.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a> <a href="../data/README.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 
 </div>

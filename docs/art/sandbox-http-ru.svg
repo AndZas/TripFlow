@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
+<title>ЛОКАЛЬНАЯ КОНСОЛЬ</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#abb6ff"/>
+<stop offset=".54" stop-color="#ecf4ff"/>
+<stop offset="1" stop-color="#93d7e4"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)"/>
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff"/>
+<text x="51" y="63" font-size="17" fill="#2446a0" font-weight="700" letter-spacing="1.25">ЛОКАЛЬНАЯ КОНСОЛЬ</text>
+<g transform="translate(361 42) scale(0.62)">
+<path d="M2 5h36v30H2ZM2 14h36M8 9h1M13 9h1M9 21h17M9 27h10" stroke="#2446a0" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(50 87) scale(1)">
+<rect x="0" y="0" width="340" height="45" rx="9" fill="#f2f5f8"/>
+<text x="14" y="29" font-size="18" fill="#51627c" font-weight="500" >Интерфейс</text>
+<text x="326" y="29" font-size="19" fill="#2446a0" font-weight="700" text-anchor="end">portal.js</text>
+</g>
+<g transform="translate(50 139) scale(1)">
+<rect x="0" y="0" width="340" height="45" rx="9" fill="#dee7ff"/>
+<text x="14" y="29" font-size="18" fill="#51627c" font-weight="500" >Задачи</text>
+<text x="326" y="29" font-size="19" fill="#2446a0" font-weight="700" text-anchor="end">tasks.js</text>
+</g>
+<g transform="translate(50 191) scale(1)">
+<rect x="0" y="0" width="340" height="45" rx="9" fill="#f2f5f8"/>
+<text x="14" y="29" font-size="18" fill="#51627c" font-weight="500" >Журнал</text>
+<text x="326" y="29" font-size="19" fill="#2446a0" font-weight="700" text-anchor="end">sessionStorage</text>
+</g>
+</svg>

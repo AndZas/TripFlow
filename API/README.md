@@ -86,6 +86,16 @@ The [places pipeline](tripflow_api/attractions.py) combines [web search](tripflo
 
 A zero ceiling admits confirmed free places only. A positive ceiling can include an unknown ticket price. [Ticket schema](../docs/api/BACKEND-HANDOFF.md#admissionpricequote) · [Place detail](../docs/api/images/places.png)
 
+## Who owns a running hotel search?
+
+<a href="tripflow_api/tasks.py"><img align="left" src="../docs/art/lease.svg" width="350" alt="An 18-second lease renews every six seconds"></a>
+
+[Hotel search](https://github.com/AndZas/TripFlow/commit/5972a44f31ca4d388f719605eda69aaaeb312b04) can outlive an HTTP connection. [TaskStore](tripflow_api/tasks.py) claims one of **three** database slots and marks the task with the same temporary token. It renews both records every six seconds. Only the current holder can write a result.
+
+If a process stops, the lease expires after 18 seconds without renewal. [Recovery](tripflow_api/main.py) scans every two seconds for eligible work. Another worker can continue within the original [58-second time limit](tripflow_api/hotel_tools.py). Restarting the process does not reset that clock.
+
+<br clear="both">
+
 ## Developer portal
 
 The [portal](https://tripflow-api-x1p5.onrender.com/portal) has its own integration accounts. One account can handle tasks for many travelers in the C# app.
@@ -126,6 +136,9 @@ Use `X-API-Key` for all three routes. Persist each ID and request body before se
 
 Send this body to `POST /v1/recommendations`. Use current dates and a unique ID. Both `refinement` and `excludedObjectIds` are required even on the first request.
 
+<details>
+<summary>Sample hotel request</summary>
+
 ```json
 {
   "taskId": "moscow-hotels-001",
@@ -146,6 +159,8 @@ Send this body to `POST /v1/recommendations`. Use current dates and a unique ID.
   "excludedObjectIds": []
 }
 ```
+
+</details>
 
 The server saves the task. Follow the relative `Location` on the same origin after the interval in seconds.
 
@@ -172,6 +187,9 @@ When `completed`, read `result.results.hotels`. Keep available items on `partial
 
 Copy `trip` to `POST /v1/budget` and pass each selected `objectId` and `price`. Poll the new task to receive the four amounts.
 
+<details>
+<summary>Completed estimate in JSON</summary>
+
 ```json
 {
   "taskId": "moscow-budget-001",
@@ -190,6 +208,8 @@ Copy `trip` to `POST /v1/budget` and pass each selected `objectId` and `price`. 
 }
 ```
 
+</details>
+
 The outer status tells you when to read the result. Check the inner status to see whether the estimate succeeded. On failure record `result.error` and keep the total unknown.
 
 ### Retries and cache
@@ -204,6 +224,16 @@ The outer status tells you when to read the result. Check the inner status to se
 
 Profile B can reuse complete hotel batches for 30 minutes and some incomplete ones for two minutes. Successful nonempty place searches and completed estimates use a 30-minute window. Verified city rates can last six hours. [Cache policy](../docs/api/EXTERNAL_APIS.md#когда-используется-кэш) · [Tests](tests/test_search_optimization.py)
 
+## Compare a retry with a cache hit
+
+<a href="tests/test_polling.py"><img align="right" src="../docs/art/scope.svg" width="350" alt="The same payload returns 202 while a changed budget conflicts"></a>
+
+A second POST with the same ID tests **identity**. There is only one stored task. Changing the budget under that ID conflicts before the service starts another search.
+
+To test **reuse**, send two IDs with matching inputs under one account. Inspect the task log for reused work. A fast GET alone proves little. [Persistent place results](https://github.com/AndZas/TripFlow/commit/d1e3d2847f3423d8b8f2357c16f648a6ecbd4c20) can survive a restart, while [the cache tests](tests/test_search_optimization.py) cover when reuse is allowed.
+
+<br clear="both">
+
 ## Swagger walkthrough
 
 Opening the schema is free of provider calls. Executing a real search or estimate can consume quota. Use the [simulator](https://andzas.github.io/TripFlow/api/#console) to practice without keys.
@@ -217,6 +247,9 @@ Opening the schema is free of provider calls. Executing a real search or estimat
 ## Python client
 
 Use Python 3.13 and [HTTPX](requirements.txt). Set `TRIPFLOW_API_KEY` in the client environment. For local testing, set `TRIPFLOW_BASE_URL=http://127.0.0.1:8000` and issue a key locally.
+
+<details>
+<summary>Python client with polling and a timeout</summary>
 
 ~~~python
 import os
@@ -263,7 +296,19 @@ with httpx.Client(
         print("Keep polling at", path)
 ~~~
 
+</details>
+
 Restarting this snippet creates a fresh ID. The [C# client](../Backend/README.md#python-integration) persists each ID with the card version and applies a result once. [Sequence diagram](../docs/api/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы)
+
+## Where the task lives
+
+<a href="tripflow_api/database.py"><img align="left" src="../docs/art/api-store.svg" width="350" alt="SQLite locally or PostgreSQL on Render, keyed by client and task"></a>
+
+The [database adapter](tripflow_api/database.py) lets the same task store run on a laptop and on a hosted instance. Without `DATABASE_URL` the local service uses `.state/tasks.sqlite3`. On Render, [startup](tripflow_api/main.py) requires a persistent PostgreSQL connection.
+
+The Python store owns provider work, diagnostics and portal accounts. The [application database](../Backend/src/PostgresStore.cs) owns people, boards and votes. A portal key identifies an integration account. It cannot grant membership on a board.
+
+<br clear="both">
 
 ## Local setup
 
@@ -342,7 +387,7 @@ The [Dockerfile](Dockerfile) needs the repository root as its build context to i
 
 ## Research and implementation
 
-The [catalog survey](https://github.com/AndZas/TripFlow/tree/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/data-source-survey/README.md) found coordinates and addresses for 100 Geoapify entries, websites for 27 and photos for three. None supplied numeric room rates or availability. This is why the service verifies location and prices independently. The [DeepSeek trial](https://github.com/AndZas/TripFlow/tree/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/deepseek-web-trip/report.md) compares search limits and actual usage across two runs.
+The [catalog survey](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/data-source-survey/README.md) found coordinates and addresses for 100 Geoapify entries, websites for 27 and photos for three. None supplied numeric room rates or availability. This is why the service verifies location and prices independently. The [DeepSeek trial](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/deepseek-web-trip/report.md) compares search limits and actual usage across two runs.
 
 Detailed technical notes are in Russian. [Architecture](../docs/api/ARCHITECTURE.md) · [Contract](../docs/api/CONTRACT.md) · [Examples](../docs/api/BACKEND-HANDOFF.md) · [Scenarios](../docs/api/SCENARIOS.md) · [Provider limits](../docs/api/EXTERNAL_APIS.md) · [Research](../docs/history.md)
 
@@ -361,6 +406,8 @@ Open an individual capture from the test environment. Prices and counters are il
 
 <div align="center">
 
-[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · [C#](../Backend/README.md) · **FastAPI** · [MCP](../MCP/README.md) · [JSON](../data/README.md)
+[Code map](../README.md#code-map) · [Documentation](../docs/README.md)
+
+<a href="../Frontend/README.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../MCP/README.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a> <a href="../data/README.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 
 </div>

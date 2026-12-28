@@ -1,142 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="320" viewBox="0 0 1080 320" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="234" viewBox="0 0 1080 234" font-family="Arial, Helvetica, sans-serif">
 <title>Agent → Find methods → Run a script → Private draft</title>
 <defs>
-<clipPath id="frame">
-<rect width="1080" height="320" rx="30"/>
-</clipPath>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#b7a5ed"/>
+<stop offset=".54" stop-color="#f6edff"/>
+<stop offset="1" stop-color="#b3c9f8"/>
+</linearGradient>
 </defs>
-<g clip-path="url(#frame)">
-<rect x="0" y="0" width="1080" height="320" rx="0" fill="#efe9ff" />
-<g transform="translate(50 47)" >
-<circle cx="0" cy="0" r="79" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
-<circle cx="0" cy="0" r="103" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
-<circle cx="0" cy="0" r="127" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
-<circle cx="0" cy="0" r="151" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
-<circle cx="0" cy="0" r="175" fill="none" stroke="#162951" opacity=".06" stroke-width="2"/>
+<rect x="0" y="0" width="1080" height="234" rx="26" fill="url(#wash)"/>
+<rect x="20" y="20" width="1040" height="194" rx="16" fill="#ffffff"/>
+<g transform="translate(20 20) scale(1)">
+<rect x="26" y="24" width="57" height="54" rx="13" fill="#e7dfff"/>
+<g transform="translate(38 35) scale(0.81)">
+<path d="M5 8l12 12L5 32M21 32h15" stroke="#4b3085" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<circle cx="1060" cy="12" r="100" fill="#b6a4ff" opacity=".5"/>
-<g transform="translate(217 52)" opacity=".78">
-<path d="M-34 0a14 14 0 0 1 17 -16a18 18 0 0 1 36 2a14 14 0 0 1 20 14Z" fill="#fffef9" />
+<text x="231" y="60" font-size="22" fill="#4b3085" font-weight="700" text-anchor="end">01</text>
+<text x="26" y="123" font-size="26" fill="#112344" font-weight="700" >Agent</text>
+<text x="26" y="158" font-size="21" fill="#51627c" font-weight="500" >stdio</text>
 </g>
-<g transform="translate(594 34)" opacity=".78">
-<path d="M-34 0a14 14 0 0 1 17 -16a18 18 0 0 1 36 2a14 14 0 0 1 20 14Z" fill="#fffef9" />
+<g transform="translate(280 20) scale(1)">
+<rect x="26" y="24" width="57" height="54" rx="13" fill="#e7dfff"/>
+<g transform="translate(38 35) scale(0.81)">
+<path d="M30 16a14 14 0 1 1 -28 0 14 14 0 1 1 28 0M26 26l12 12" stroke="#4b3085" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<g transform="translate(971 75)" opacity=".78">
-<path d="M-34 0a14 14 0 0 1 17 -16a18 18 0 0 1 36 2a14 14 0 0 1 20 14Z" fill="#fffef9" />
+<text x="231" y="60" font-size="22" fill="#4b3085" font-weight="700" text-anchor="end">02</text>
+<text x="26" y="123" font-size="26" fill="#112344" font-weight="700" >Find methods</text>
+<text x="26" y="158" font-size="21" fill="#51627c" font-weight="500" >search</text>
+<path d="M0 10V69M0 124V184" stroke="#b8c5cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 7"/>
+<path d="M-14 97H13M4 88L13 97 4 106" stroke="#4b3085" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<path d="M0 164Q90 92 213 155T446 157T712 144T950 150L1080 90V320H0Z" fill="#ddceff" />
-<path d="M0 191Q129 124 287 175T593 168T911 169T1230 168V320H0Z" fill="#fffef9" />
-<g transform="translate(48 152) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
+<g transform="translate(540 20) scale(1)">
+<rect x="26" y="24" width="57" height="54" rx="13" fill="#e7dfff"/>
+<g transform="translate(38 35) scale(0.81)">
+<path d="M12 9L2 20 12 31M28 9L38 20 28 31M24 3L16 37" stroke="#4b3085" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<g transform="translate(206 74) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ff765d" />
+<text x="231" y="60" font-size="22" fill="#4b3085" font-weight="700" text-anchor="end">03</text>
+<text x="26" y="123" font-size="26" fill="#112344" font-weight="700" >Run a script</text>
+<text x="26" y="158" font-size="21" fill="#51627c" font-weight="500" >execute · QuickJS</text>
+<path d="M0 10V69M0 124V184" stroke="#b8c5cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 7"/>
+<path d="M-14 97H13M4 88L13 97 4 106" stroke="#4b3085" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<g transform="translate(364 122) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
+<g transform="translate(800 20) scale(1)">
+<rect x="26" y="24" width="57" height="54" rx="13" fill="#e7dfff"/>
+<g transform="translate(38 35) scale(0.81)">
+<path d="M6 16h28v21H6ZM11 15v-4a9 9 0 0 1 18 0v4M20 24v5" stroke="#4b3085" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
-<g transform="translate(522 57) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
-</g>
-<g transform="translate(680 138) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ff765d" />
-</g>
-<g transform="translate(838 39) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
-</g>
-<g transform="translate(996 99) scale(0.78)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
-</g>
-<g transform="translate(271 110)" >
-<path d="M-46 6 Q0 -27 43 2" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 10"/>
-<path d="M35 -12L46 4 28 7" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<g transform="translate(539 111)" >
-<path d="M-46 6 Q0 -27 43 2" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 10"/>
-<path d="M35 -12L46 4 28 7" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<g transform="translate(807 110)" >
-<path d="M-46 6 Q0 -27 43 2" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 10"/>
-<path d="M35 -12L46 4 28 7" fill="none" stroke="#162951" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<g transform="translate(138 113)" >
-<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
-<circle cx="0" cy="0" r="72" fill="#ffd159" stroke="#fffef9" stroke-width="8"/>
-<g transform="scale(.93)" >
-<path d="M0 -47v21" fill="none" stroke="#162951" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="0" cy="-47" r="8" fill="#ff765d" stroke="#162951" stroke-width="5"/>
-<rect x="-56" y="-10" width="112" height="29" rx="8" fill="#ffd159" stroke="#162951" stroke-width="5"/>
-<rect x="-44" y="-30" width="88" height="68" rx="17" fill="#aadaff" stroke="#162951" stroke-width="5"/>
-<rect x="-33" y="-17" width="66" height="42" rx="13" fill="#162951" stroke="#162951" stroke-width="5"/>
-<g transform="translate(0 1)" >
-<circle cx="-15" cy="0" r="4" fill="#d9f6a0" />
-<circle cx="15" cy="0" r="4" fill="#d9f6a0" />
-<path d="M-6 5q6 8 12 0" fill="none" stroke="#d9f6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="-23" cy="7" r="4" fill="#ffb298" />
-<circle cx="23" cy="7" r="4" fill="#ffb298" />
-</g>
-</g>
-<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
-<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">1</text>
-</g>
-<text x="138" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Agent</text>
-<text x="138" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">stdio</text>
-<g transform="translate(406 99)" >
-<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
-<circle cx="0" cy="0" r="72" fill="#aadaff" stroke="#fffef9" stroke-width="8"/>
-<g transform="scale(.93)" >
-<g transform="rotate(-45)" >
-<path d="M0 18V58" fill="none" stroke="#162951" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M0 18V56" fill="none" stroke="#ff765d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="0" cy="-14" r="33" fill="#aadaff" stroke="#162951" stroke-width="5"/>
-<path d="M-18 -15a18 18 0 0 1 18 -17" fill="none" stroke="#fffef9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<g transform="translate(-43 -31) scale(1)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
-</g>
-<g transform="translate(36 -12) scale(0.7)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#46c3aa" />
-</g>
-</g>
-<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
-<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">2</text>
-</g>
-<text x="406" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Find methods</text>
-<text x="406" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">search</text>
-<g transform="translate(674 113)" >
-<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
-<circle cx="0" cy="0" r="72" fill="#b6a4ff" stroke="#fffef9" stroke-width="8"/>
-<g transform="scale(.93)" >
-<rect x="-52" y="-39" width="104" height="78" rx="11" fill="#162951" stroke="#162951" stroke-width="5"/>
-<path d="M-21 -12L-34 0 -21 12M21 -12L34 0 21 12M7 -21L-7 21" fill="none" stroke="#d9f6a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-<g transform="translate(46 -36) scale(1)" >
-<path d="M0 -16 Q3 -3 13 0 Q3 2 0 16 Q-3 3 -13 0 Q-3 -3 0 -16" fill="#ffd159" />
-</g>
-</g>
-<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
-<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">3</text>
-</g>
-<text x="674" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Run a script</text>
-<text x="674" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">execute · QuickJS</text>
-<g transform="translate(942 99)" >
-<circle cx="0" cy="6" r="74" fill="#162951" opacity=".14"/>
-<circle cx="0" cy="0" r="72" fill="#d9f6a0" stroke="#fffef9" stroke-width="8"/>
-<g transform="scale(.93)" >
-<g transform="rotate(-7)" >
-<rect x="-38" y="-48" width="76" height="96" rx="10" fill="#fffef9" stroke="#162951" stroke-width="5"/>
-<path d="M-22 -8h44M-22 8h29M-22 24h18" fill="none" stroke="#162951" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="-25" y="-33" width="40" height="12" rx="5" fill="#46c3aa" />
-</g>
-<g transform="translate(30 20) scale(.53)" >
-<path d="M-24 0V-15a24 24 0 0 1 48 0V0" fill="none" stroke="#162951" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="-38" y="-4" width="76" height="52" rx="10" fill="#ffd159" stroke="#162951" stroke-width="7"/>
-<circle cx="0" cy="20" r="9" fill="#162951" />
-</g>
-</g>
-<circle cx="-53" cy="51" r="21" fill="#162951" stroke="#fffef9" stroke-width="4"/>
-<text x="-53" y="58" font-size="20" fill="#fffef9" font-weight="700" text-anchor="middle">4</text>
-</g>
-<text x="942" y="242" font-size="27" fill="#162951" font-weight="700" text-anchor="middle">Private draft</text>
-<text x="942" y="275" font-size="21" fill="#485973" font-weight="700" text-anchor="middle">TripFlow board</text>
+<text x="231" y="60" font-size="22" fill="#4b3085" font-weight="700" text-anchor="end">04</text>
+<text x="26" y="123" font-size="26" fill="#112344" font-weight="700" >Private draft</text>
+<text x="26" y="158" font-size="21" fill="#51627c" font-weight="500" >TripFlow board</text>
+<path d="M0 10V69M0 124V184" stroke="#b8c5cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 7"/>
+<path d="M-14 97H13M4 88L13 97 4 106" stroke="#4b3085" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </g>
 </svg>

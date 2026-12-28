@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="285" viewBox="0 0 440 285" font-family="Arial, Helvetica, sans-serif">
 <title>One vote across two versions</title>
-<rect x="8" y="3" width="424" height="279" rx="29" fill="#fff0d6" />
-<circle cx="383" cy="71" r="48" fill="#f3d9b3" />
-<rect x="33" y="28" width="380" height="239" rx="20" fill="#f3d9b3" />
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#f6af88"/>
+<stop offset=".54" stop-color="#fff1d8"/>
+<stop offset="1" stop-color="#dfc3aa"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)" />
 <rect x="28" y="22" width="384" height="239" rx="20" fill="#ffffff" />
 <text x="50" y="60" font-size="16" fill="#142747" font-weight="700" letter-spacing="1.5">MAX’S VOTE</text>
 <rect x="276" y="38" width="113" height="34" rx="17" fill="#ffe7ed" />

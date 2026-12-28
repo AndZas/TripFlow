@@ -42,6 +42,16 @@ npm ci --prefix Frontend/TripFlow
 2. Each run creates a July 10–15, 2027 draft for three, updates preferences, selects the cheapest hotel with a known price and picks two places.
 3. Open or refresh the [demo board](http://127.0.0.1:5173/dashboards/demo). Open the plan and expenses for the $1,200 draft. Expect $771 in the equivalent ruble amount. Stopping Vite clears local drafts.
 
+## Why expose only two tools?
+
+<a href="src/worker.ts"><img align="left" src="../docs/art/sandbox.svg" width="350" alt="24 method calls, 45 seconds and 32 MiB per invocation"></a>
+
+[Code Mode](https://github.com/AndZas/TripFlow/commit/86e915025d30b8b24aff10c79be85951bf138a53) lets the agent discover a small set of signatures, then combine several operations in one script. A hotel comparison can filter prices inside the worker and return a single row.
+
+[server.ts](src/server.ts) starts a worker with an empty environment and passes it the method names. [worker.ts](src/worker.ts) sends each call over a numbered JSON message. The host checks arguments, adds credentials and returns a value or error. The **24-call limit** counts method calls. One method can make multiple HTTP requests.
+
+<br clear="both">
+
 ## Agent setup
 
 From the repository root in PowerShell, with Node.js on PATH, register the server and open a fresh chat.
@@ -66,7 +76,17 @@ async () => {
 }
 ```
 
-Each invocation runs QuickJS in a worker with 24 operations, 45 seconds and a 32 MiB heap. The guest receives TripFlow methods over JSON without direct access to Node.js, files, tokens or arbitrary URLs. Return only the fields you need. Changes apply immediately. Check state before retrying. Concurrent edits can overwrite one another because a partial edit reads and replaces the whole parameter set.
+Return only the fields you need. The script runs in QuickJS without direct access to Node.js, files, tokens or arbitrary URLs.
+
+## What happens if a script stops?
+
+<a href="src/tripflow.ts"><img align="right" src="../docs/art/agent-write.svg" width="350" alt="updateCard reads current trip details, merges fields and sends PUT"></a>
+
+[updateCard](src/tripflow.ts) accepts a patch, but the backend expects a complete trip. The host reads the card, merges the supplied fields and sends PUT. Two editors can overwrite each other between those calls.
+
+Writes take effect as they finish. After a timeout, call `getCard` with the saved IDs before retrying. If search is pending, continue with `waitForResults`. If creation returned no ID, read the board first to avoid a second draft. [Test cases](tests/server.test.mjs)
+
+<br clear="both">
 
 ## Connect to C#
 
@@ -74,7 +94,7 @@ Each invocation runs QuickJS in a worker with 24 operations, 45 seconds and a 32
 
 | Variable | Value |
 |---|---|
-| `TRIPFLOW_DEMO` | Remove or set to `0`. A value of `1` forces the demo and ignores the C# token. |
+| `TRIPFLOW_DEMO` | Remove or set to `0`. Without `--live`, `1` selects the demo and ignores the C# token. |
 | `TRIPFLOW_BACKEND_URL` | C# origin without `/api`, default `http://127.0.0.1:5080`. Use HTTPS remotely. |
 | `TRIPFLOW_ACCESS_TOKEN` | Raw `accessToken` from `POST /api/auth/login` for one test account. Renew and restart MCP on expiry. |
 
@@ -86,6 +106,8 @@ From `MCP/` run `npm run check` and `npm test` with mocked HTTP responses. Use `
 
 <div align="center">
 
-[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · [C#](../Backend/README.md) · [FastAPI](../API/README.md) · **MCP** · [JSON](../data/README.md)
+[Code map](../README.md#code-map) · [Documentation](../docs/README.md)
+
+<a href="../Frontend/README.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../API/README.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../data/README.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 
 </div>

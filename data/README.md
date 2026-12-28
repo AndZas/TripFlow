@@ -1,10 +1,10 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [City list](destinations.json)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [City list](destinations.json) · [Rates](#trace-a-rate-back-to-a-spreadsheet)
 
 <a href="../README.md"><img width="100%" src="../docs/art/cities.svg" alt="TripFlow · Shared data"></a>
 
-**Four cities shared by the client, C# and Python.**
+**Four starter cities and the source of TripFlow’s daily rates.**
 
 </div>
 
@@ -41,6 +41,16 @@ C# saves the selected destination and flattens coordinates into `trip.destinatio
 {"city":"Москва","countryCode":"RU","latitude":55.75204,"longitude":37.61781}
 ```
 
+## Why two sources can return one city
+
+<a href="../Backend/src/DestinationSearch.cs"><img align="left" src="../docs/art/lookup.svg" width="350" alt="City, country and separate coordinate thresholds"></a>
+
+The [first catalog](https://github.com/AndZas/TripFlow/commit/ea37226f82fec4eb5b741fd46152cc6a59a5a420) provided IDs that could be stored on cards. [City search](https://github.com/AndZas/TripFlow/commit/bb01119de696cc304b7a604e1f6571bd948d337e) added external suggestions. A provider might place its pin a few streets away from the bundled one.
+
+[C#](../Backend/src/DestinationSearch.cs) compares the country code and name, then checks each coordinate separately. A difference of exactly **0.1°** fails the strict comparison. Two cities that share a name can therefore remain distinct. The threshold applies to latitude and longitude separately.
+
+<br clear="both">
+
 ## Test autocomplete
 
 Open [Swagger](../Backend/README.md#swagger) on a local C# instance. `GET /api/destinations` is public. Sign in with a test account for search.
@@ -54,6 +64,18 @@ Open [Swagger](../Backend/README.md#swagger) on a local C# instance. `GET /api/d
 
 To suppress a duplicate provider result, the server checks country and city name. Both latitude and longitude must differ from the local entry by less than 0.1°. A previously saved provider ID reuses the suggestion stored in PostgreSQL.
 
+## Trace a rate back to a spreadsheet
+
+<a href="rosstat-budget-reference-2026-09.json"><img align="right" src="../docs/art/reference.svg" width="350" alt="Moscow lunch metric 3606 comes from cell EG84"></a>
+
+The [September 2026 snapshot](rosstat-budget-reference-2026-09.json) holds 373 territory rows. [Budget rates](../API/tripflow_api/budget_rates.py) maps Moscow to the official territory name. For lunch, metric `3606` points to column `EG`. Moscow is row `84`. The resulting quote keeps the sheet, cell, period and source URL.
+
+Only positive amounts from a unique matching row qualify. For a matched city, local values take precedence over regional ones. [National estimates](../API/tripflow_api/price_levels.json) use separate price factors. The demo has its own [fixed rates](../Frontend/TripFlow/mock/card.ts).
+
+The snapshot records a certificate verification exception during the original download. Verify the source workbook independently before refreshing it.
+
+<br clear="both">
+
 ## Add a city
 
 Add a row with a unique ID, a two-letter country code and numeric coordinates. Run `python -m json.tool data/destinations.json` from the repository root. Check latitude and longitude order, rebuild the client and C# app, restart Python and create a test card.
@@ -64,6 +86,8 @@ Keep existing IDs stable. Check [React](../Frontend/README.md), [C# search](../B
 
 <div align="center">
 
-[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · [C#](../Backend/README.md) · [FastAPI](../API/README.md) · [MCP](../MCP/README.md) · **JSON**
+[Code map](../README.md#code-map) · [Documentation](../docs/README.md)
+
+<a href="../Frontend/README.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../API/README.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../MCP/README.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a>
 
 </div>

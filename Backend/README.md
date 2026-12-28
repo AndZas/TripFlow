@@ -46,6 +46,18 @@ Imagine Anna saves a hotel on **v3** and changes the dates before the estimate a
 | Python requests and polling | [Integration](src/PythonIntegration.cs) · [Worker](src/PythonTaskWorker.cs) |
 | PostgreSQL | [Store](src/PostgresStore.cs) · [Migrations](src/Migrations/) |
 
+## How writes stay consistent
+
+<a href="src/PostgresStore.cs"><img align="left" src="../docs/art/writes.svg" width="350" alt="Repeatable reads and a transaction lock for writes"></a>
+
+The [move to PostgreSQL](https://github.com/AndZas/TripFlow/commit/5df536ab136f84905dfac84df656ad2eabd82f3e) put card updates and background results in the same store. [PostgresStore](src/PostgresStore.cs) opens a fresh EF Core context per operation. Reads use `RepeatableRead` without tracking, so several queries see one snapshot.
+
+Writes take the same transaction-level advisory lock. Only a **2xx** result saves and commits changes. This makes competing writes predictable, but even unrelated boards wait for one another. The worker performs the network call outside the write transaction.
+
+[Program.cs](src/Program.cs) applies [migrations](src/Migrations/) on startup. They upgrade existing databases as well as creating new ones.
+
+<br clear="both">
+
 ## Docker
 
 Clone the entire repository for [shared data](../data/README.md). Start Docker Desktop with Linux containers. In `Backend/.env` set `TRIPFLOW_POSTGRES_PASSWORD` to a local password. From `Backend/` run the following.
@@ -115,9 +127,12 @@ Swagger writes to the app database. HTTP clients use `Content-Type: application/
 
 </details>
 
-### Publish a card from PowerShell
+### Try a second account
 
-Use a fresh test account. The same calls work against the local Development instance.
+Use a fresh test account with the local Development instance. Run the script once, then join the board by invitation as a second traveler to test voting.
+
+<details>
+<summary>Create and publish a card from PowerShell</summary>
 
 ```powershell
 $api = 'http://127.0.0.1:5080/api'
@@ -138,11 +153,23 @@ $card = Invoke-RestMethod $cards -Method Post -Headers $auth -ContentType 'appli
 Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 ```
 
+</details>
+
 Confirm a vote with the current `version` as `cardVersion`. A stale version gets `409`. PostgreSQL stores Python request snapshots, results, selections and estimates in `jsonb` columns.
 
 ### Deletion
 
 Both card and board DELETE calls take no body and return `204 No Content` on success. A card deletion removes its votes. Deleting a board permanently removes all cards including drafts, votes, memberships and invitations. An expired session gets `401`, insufficient privileges get `403` and hidden or missing resources get `404`.
+
+## What counts as a known price?
+
+<a href="src/PlanningModels.cs"><img align="right" src="../docs/art/admission.svg" width="350" alt="Two individual tickets and one starting price for the group"></a>
+
+[PlanningBudget](src/PlanningModels.cs) reads the selection from the saved request. Two individual tickets at $6.50 add **$13**. A group tour starting at $21 adds another $21 once. Together, admission costs **at least $34**. The illustration uses $1 = 100 RUB.
+
+Both prices exist, so `complete` can be true with lodging accounted for. The starting price still sets `isLowerBound` and hides the balance. A missing ticket price also clears `complete`. [Check the response model](src/Storage.cs).
+
+<br clear="both">
 
 ## Search and estimates
 
@@ -171,6 +198,16 @@ Set `API_TRIPFLOW` in `Backend/.env` to a key issued by the [portal](../API/READ
 Each search category and estimate has its own `taskId`. C# sends `trip.destination` with country, city and coordinates. After `202` it polls `Location` using the same `X-API-Key`, respects `Retry-After` and checks the card version. Lost responses use the saved POST body and ID or resume GET. A restart resumes outstanding tasks, including earlier requests using `destinationId`. If a legacy task is missing, start another. Timeout defaults to 300 seconds via `PythonApi__TaskTimeoutSeconds` and reports `TASK_TIMEOUT`.
 
 C# adds lodging and admissions to Python’s expenses and rounds the per-person amount up. Missing overnight accommodation, unknown tickets or starting prices make the total a lower bound with `remainingRub: null`. [Request and response examples](../docs/api/BACKEND-HANDOFF.md)
+
+## Recovering after a restart
+
+<a href="src/PythonTaskWorker.cs"><img align="left" src="../docs/art/retry.svg" width="350" alt="Resume an accepted job by its saved location"></a>
+
+Closing a tab cancels the browser’s wait. [The worker](src/PythonTaskWorker.cs) continues until the service stops or the deadline expires. Within one process, calls for the same task share a running attempt.
+
+[Database recovery](https://github.com/AndZas/TripFlow/commit/b632c16ea5ccf5935dadc28d58345d3efe8f91d5) covers a different failure. If PostgreSQL is temporarily unavailable, the worker backs off and scans persisted tasks again. After an interrupted write it checks the current version and task ID before accepting a result. The original deadline still applies.
+
+<br clear="both">
 
 ## Integration test
 
@@ -203,6 +240,8 @@ The [Blueprint](render.yaml) builds React and C# together and provisions Postgre
 
 <div align="center">
 
-[Code map](../README.md#code-map) &nbsp; [React](../Frontend/README.md) · **C#** · [FastAPI](../API/README.md) · [MCP](../MCP/README.md) · [JSON](../data/README.md)
+[Code map](../README.md#code-map) · [Documentation](../docs/README.md)
+
+<a href="../Frontend/README.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../API/README.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../MCP/README.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a> <a href="../data/README.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 
 </div>

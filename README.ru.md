@@ -148,7 +148,7 @@ npm run dev:backend
 | <a href="Backend/README.ru.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="Backend"></a> | Аккаунты, приглашения, права, голоса, версии карточки, фоновый опрос API и итоговая смета |
 | <a href="API/README.ru.md"><img width="130" src="docs/art/tag-python.svg" alt="Python API"></a> | Разбор пожеланий, поиск с проверкой источников, оценка расходов, повторное использование результатов и кабинет разработчика |
 | <a href="MCP/README.ru.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Управление поездкой из агента, локальная демонстрация и подключение к C# |
-| <a href="data/README.ru.md"><img width="130" src="docs/art/tag-data.svg" alt="Общие данные"></a> | Стартовый справочник городов с координатами |
+| <a href="data/README.ru.md"><img width="130" src="docs/art/tag-data.svg" alt="Общие данные"></a> | Города, координаты и справочные ставки ежедневных расходов |
 
 <details><summary>Схема обмена</summary>
 
@@ -178,7 +178,7 @@ flowchart LR
 
 [Вклад участников](https://github.com/AndZas/TripFlow/graphs/contributors) · [Как помочь](CONTRIBUTING.md) · [Общение](CODE_OF_CONDUCT.md) · [Доступность](ACCESSIBILITY.md) · [Безопасность](SECURITY.md)
 
-[Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](docs/history.md) · [Лицензия MIT](LICENSE)
+[Документация](docs/README.md) · [Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](docs/history.md) · [Лицензия MIT](LICENSE)
 
 Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](docs/api/EXTERNAL_APIS.md).
 

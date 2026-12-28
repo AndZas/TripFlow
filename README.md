@@ -141,7 +141,7 @@ Check [backend health](http://127.0.0.1:5080/api/health), open the Vite URL and 
 | <a href="Backend/README.md"><img width="130" src="docs/art/tag-dotnet.svg" alt="ASP.NET Core"></a> | Accounts, invitations, access rules, votes, task polling and final totals |
 | <a href="API/README.md"><img width="130" src="docs/art/tag-python.svg" alt="FastAPI"></a> | Preference parsing, search, price evidence, expense estimates and metrics |
 | <a href="MCP/README.md"><img width="130" src="docs/art/tag-agent.svg" alt="MCP"></a> | Create a draft and plan a trip from an agent |
-| <a href="data/README.md"><img width="130" src="docs/art/tag-data.svg" alt="Shared data"></a> | Four starter cities and their coordinates |
+| <a href="data/README.md"><img width="130" src="docs/art/tag-data.svg" alt="Shared data"></a> | Starter cities, coordinates and reference rates for daily expenses |
 
 <details><summary>Service diagram</summary>
 
@@ -171,7 +171,7 @@ We built TripFlow as a university project in a team of three. Our shared test wa
 
 [Commit history](https://github.com/AndZas/TripFlow/graphs/contributors) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Accessibility](ACCESSIBILITY.md) · [Security](SECURITY.md)
 
-[Early requirements](docs/mvp-functional-requirements.md) · [Research notes](docs/history.md) · [MIT license](LICENSE)
+[Documentation](docs/README.md) · [Early requirements](docs/mvp-functional-requirements.md) · [Research notes](docs/history.md) · [MIT license](LICENSE)
 
 Room photos come from the teaching prototype. Muzeon Park photo by [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). See [third-party data terms](docs/api/EXTERNAL_APIS.md).
 
