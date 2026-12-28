@@ -18,7 +18,7 @@
 
 <a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/cards/console-card.svg" width="365" alt="Excerpt from a completed budget task"></a>
 
-1. [Open the builder](https://andzas.github.io/TripFlow/api/). The sample trip to Moscow is ready. Select the Boulevard House hotel and a museum, then calculate the daily expenses.
+1. [Open the portal](https://andzas.github.io/TripFlow/api/) and choose **Войти как владелец**. Open the builder (**Конструктор**), choose Moscow from the suggestions and click **Подобрать отели и места**. Select the Boulevard House hotel and a museum, then calculate the daily expenses.
 2. Expand the JSON panel and open the request in the console. Change `budgetRub`, send POST and check GET. If the task is `pending`, retry in two seconds.
 3. Edit the budget again and reuse the ID. Expect `409`. Generate a fresh ID to start a new task. Find it in the task log.
 

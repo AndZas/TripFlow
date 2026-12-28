@@ -1,12 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { errorMessage, getToken, isPages, setToken } from '../../../shared/api/client'
+import { errorMessage, isPages } from '../../../shared/api/client'
 import { Icon } from '../../../shared/ui/Icon'
 import { createInvite } from '../api/dashboard'
 
 export function InviteControls({ dashboardId }: { dashboardId: string }) {
-  const navigate = useNavigate()
-  const other = getToken() === 'anna' ? 'max' : 'anna'
   const [link, setLink] = useState('')
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
@@ -18,12 +15,8 @@ export function InviteControls({ dashboardId }: { dashboardId: string }) {
     setMessage('')
     try {
       const { token } = await createInvite(dashboardId)
-      if (isPages) {
-        setToken(other)
-        navigate('/join/' + token)
-        return
-      }
-      setLink(new URL('/join/' + encodeURIComponent(token), location.origin).href)
+      const path = '/join/' + encodeURIComponent(token)
+      setLink(new URL(isPages ? '#' + path : path, location.href).href)
     } catch (error) {
       setError(errorMessage(error))
     } finally {
@@ -40,23 +33,12 @@ export function InviteControls({ dashboardId }: { dashboardId: string }) {
     }
   }
 
-  if (isPages) return <section className="panel trip-invite">
-    <span className="icon-tile"><Icon name="link" /></span>
-    <div className="invite-copy">
-      <h3>Посмотрите поездку глазами друга</h3>
-      <p>Откройте приглашение за второго участника. Вернуться можно через меню с именем.</p>
-    </div>
-    <button className="secondary" type="button" disabled={pending} onClick={generate}>
-      {other === 'max' ? 'Войти как Максим' : 'Войти как Анна'}
-    </button>
-    {error && <p role="alert">{error}</p>}
-  </section>
-
   return <section className="panel trip-invite">
     <span className="icon-tile"><Icon name="link" /></span>
     <div className="invite-copy">
       <h3>Пригласите попутчиков</h3>
       <p>При создании новой ссылки предыдущая перестаёт действовать.</p>
+      {isPages && <p>Откройте ссылку в новой вкладке этого браузера и войдите за другого участника.</p>}
     </div>
     <button className="secondary" type="button" disabled={pending} onClick={generate}>
       {pending ? 'Создаём ссылку…' : link ? 'Обновить ссылку' : 'Создать ссылку-приглашение'}

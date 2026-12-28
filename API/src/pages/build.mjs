@@ -13,6 +13,8 @@ for (const file of ['demo.js', 'tasks.js', 'catalog.js', 'metrics-demo.js', 'dem
   await copyFile(new URL(file, import.meta.url), new URL(file, output))
 }
 
+await copyFile(new URL('../../../Frontend/src/mock/pagesPassword.js', import.meta.url), new URL('pagesPassword.js', output))
+
 const { destinations } = JSON.parse(await read('../../../../data/destinations.json'))
 await write('cities.js', 'export const cities = ' + JSON.stringify(destinations) + '\n')
 
@@ -33,6 +35,12 @@ html = bind(html, '<section data-section="metrics">', consolePanel + '<section d
 const admin = '<button class="nav-item" id="admin-nav"'
 html = bind(html, admin, `<button class="nav-item" data-view="console" type="button">
   <svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m8 0h8"/></svg>Консоль API</button>\n` + admin)
+html = bind(html, '<form id="access-form" hidden>', `<form id="access-form" hidden>
+        <div class="demo-access">Демо в этой вкладке. Используйте только тестовый email и пароль.</div>`)
+html = bind(html, '<button class="text-button" id="access-switch"', `<button class="button secondary wide" type="button" id="demo-owner">Войти как владелец</button>
+        <button class="text-button" id="access-switch"`)
+html = bind(html, 'Запросить доступ</button>', `Запросить доступ</button>
+        <a class="text-button" href="../">Перейти в TripFlow</a>`)
 await write('index.html', html)
 
 let portal = await read('portal.js')
@@ -40,7 +48,9 @@ portal = bind(portal, 'fetch("/portal/data" + path, options)', 'demoRequest(path
 portal = bind(portal, 'window.location.origin', '"Учебный режим · только в этой вкладке"')
 portal = bind(portal, 'Скопируйте значение в конфигурацию сервиса. В кабинете останутся последние символы.',
   'Учебный ключ действует только в консоли демо. Настоящий API его не принимает.')
-await write('portal.js', 'import { demoRequest, startDemo } from "./demo.js";\n' + portal + '\nstartDemo(builder);\n')
+portal = bind(portal, 'registration = register;', 'registration = register;\n  $("demo-owner").hidden = register;')
+portal = bind(portal, 'metrics.open(account.role);', 'metrics.open(account.role);\n  openDemoSession();')
+await write('portal.js', 'import { demoRequest, startDemo, openDemoSession } from "./demo.js";\n' + portal + '\nstartDemo();\n')
 
 const rows = hotels.map(h => `<article id="hotel-${h.id}" class="panel"><h2>${h.name} · ${h.stars} ★</h2>
   <p>${h.room} · ${h.rate} ₽ за номер за ночь · ${h.metro} мин до метро</p></article>`)

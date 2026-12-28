@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { isPages } from '../api/client'
 import { Brand } from './Icon'
 
 export function AuthLayout({ title, description, children, alternate }: {
@@ -22,6 +23,7 @@ export function AuthLayout({ title, description, children, alternate }: {
         <p className="auth-description">{description}</p>
         {children}
         <p className="auth-alternate">{alternate}</p>
+        {isPages && <p className="auth-alternate"><a href="./api/">Кабинет разработчика API</a></p>}
       </section>
     </div>
   </main>

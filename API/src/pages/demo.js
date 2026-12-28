@@ -1,10 +1,11 @@
 import { cities } from './cities.js'
-import { analysis, defaultCity, destination, example, execute, makeTask } from './tasks.js'
+import { pagesPassword } from './pagesPassword.js'
+import { analysis, destination, example, execute, makeTask } from './tasks.js'
 import { activity, metrics } from './metrics-demo.js'
 
 const $ = id => document.getElementById(id)
 const select = selector => document.querySelector(selector)
-const storage = 'tripflow-api-pages-v1'
+const storage = 'tripflow-api-pages-v2'
 const now = () => Date.now() / 1000
 
 function seed() {
@@ -42,26 +43,62 @@ function restore() {
   return seed()
 }
 
-const { accounts, tasks, requests } = restore()
-const [me] = accounts
-let opening = true
+const state = restore()
+const { accounts, tasks, requests } = state
+let me = accounts.find(a => a.active && a.id === state.current) ?? null
 
 function save() {
   tasks.splice(150)
   if (requests.length > 1500) requests.splice(0, requests.length - 1500)
   try {
     sessionStorage.setItem(storage, JSON.stringify({
-      accounts, requests, tasks: tasks.map(({ operation, body, createdAt, owner, ms }) =>
+      current: me?.id, accounts, requests, tasks: tasks.map(({ operation, body, createdAt, owner, ms }) =>
         ({ operation, body, createdAt, owner, ms })),
     }))
   } catch { /* Quota or private mode. Keep session state in memory. */ }
 }
 
 function run(operation, body, checkKey = false) {
-  const response = execute(tasks, operation, body, !checkKey || me.keys.api.hint, opening)
+  const response = execute(tasks, operation, body, !checkKey || me.keys.api.hint, me.id)
   requests.push({ at: now(), owner: me.id, poll: operation === 'tasks', error: !response.ok })
   save()
   return response
+}
+
+const accountView = ({ passwordHash, ...account }) => account
+const error = (status, detail) => Response.json({ detail }, { status })
+
+async function access(route, body) {
+  const email = body.email.trim().toLowerCase()
+  const profile = accounts.find(a => a.email === email)
+  const register = route === '/register'
+  if (register && !profile && (body.password.length < 12 || body.password.length > 128))
+    return error(422, 'Введите пароль от 12 до 128 символов.')
+  if (!profile && register) {
+    const id = crypto.randomUUID()
+    const passwordHash = await pagesPassword(body.password, id)
+    accounts.push({ id, email, passwordHash, role: 'developer', status: 'pending', active: false,
+      createdAt: now(), keys: { api: {} } })
+    save()
+    return Response.json({ status: 'pending' })
+  }
+  const matches = profile?.passwordHash
+    ? await pagesPassword(body.password, profile.id) === profile.passwordHash
+    : profile && body.password === 'tripflow-demo'
+  if (register) {
+    if (!matches || !['rejected', 'disabled'].includes(profile.status))
+      return error(409, 'Для этого email уже есть аккаунт. Войдите, чтобы проверить статус.')
+    profile.ownerReview = profile.status === 'disabled' || profile.ownerReview
+    profile.status = 'pending'
+    save()
+    return Response.json({ status: 'pending' })
+  }
+  if (!matches) return error(401, 'Проверьте тестовый email и пароль.')
+  if (!profile.active) return error(403, profile.status === 'pending'
+    ? 'Сначала одобрите заявку в кабинете владельца.' : 'Доступ закрыт. Подайте новую заявку.')
+  me = profile
+  save()
+  return Response.json({ account: accountView(me) })
 }
 
 export function demoRequest(path, { body: raw, signal }) {
@@ -71,7 +108,14 @@ export function demoRequest(path, { body: raw, signal }) {
   const params = new URLSearchParams(query)
   const parts = route.split('/')
   const json = value => Response.json(value)
-  if (route === '/session') return json({ enabled: true, account: me })
+  if (route === '/session') return json({ enabled: true, account: me && accountView(me) })
+  if (route === '/login' || route === '/register') return access(route, body)
+  if (route === '/logout') {
+    me = null
+    save()
+    return json({})
+  }
+  if (!me) return error(401, 'Войдите в кабинет.')
   if (route === '/builder/cities') {
     const q = params.get('q').toLowerCase()
     return json({ status: 'ok', items: cities.filter(c => c.city.toLowerCase().includes(q))
@@ -79,7 +123,7 @@ export function demoRequest(path, { body: raw, signal }) {
   }
   if (parts[1] === 'builder') return run(parts[2], body ?? decodeURIComponent(parts[3]))
   if (route === '/activity') return json(activity(tasks, requests, me.id))
-  if (route === '/metrics') return json(metrics(tasks, requests, params))
+  if (route === '/metrics') return json(metrics(tasks, requests, params, me, accounts))
   if (parts[1] === 'preferences') {
     const task = tasks.find(t => t.taskId === decodeURIComponent(parts[3]) && t.owner === me.id)
     if (task) return json(analysis(task))
@@ -91,15 +135,24 @@ export function demoRequest(path, { body: raw, signal }) {
     save()
     return json({ key })
   }
-  if (route === '/admin/accounts') return json({ accounts })
+  if (parts[1] === 'admin' && me.role === 'developer') return error(403, 'Нет доступа.')
+  if (route === '/admin/accounts') return json({ accounts: accounts.map(accountView) })
   if (route.startsWith('/admin/accounts/')) {
     const person = accounts.find(p => p.id === parts[3])
+    if (!person) return error(404, 'Аккаунт не найден.')
     if (parts[4] === 'activity') return json(activity(tasks, requests, person.id))
+    const review = ['approve', 'reject'].includes(body.action)
+    if (person.role === 'owner' || (me.role !== 'owner' && (!review || person.ownerReview || person.status !== 'pending')))
+      return error(403, 'Нет доступа.')
     if (body.action === 'promote' || body.action === 'demote') {
       person.role = body.action === 'promote' ? 'admin' : 'developer'
     } else {
       person.status = { approve: 'approved', reject: 'rejected', disable: 'disabled' }[body.action]
       person.active = person.status === 'approved'
+      if (!person.active) {
+        person.keys.api = {}
+        person.role = 'developer'
+      }
     }
     save()
     return json({})
@@ -174,42 +227,29 @@ function setupConsole() {
   }
   $('poll').onclick = () => send('tasks', $('task-id').value)
   $('use-key').onchange = updateAuth
+  return preset
+}
+
+// Reset the console on every sign-in so requests never cross profiles.
+const resetConsole = setupConsole()
+
+export function openDemoSession() {
+  $('use-key').checked = false
   updateAuth()
-  preset()
+  resetConsole()
+  if (location.hash === '#console') select('[data-view=console]').click()
 }
 
-function setupBuilder(builder) {
-  const city = $('builder-city')
-  const list = document.createElement('div')
-  list.id = 'demo-cities'
-  city.parentElement.append(list)
-  const choose = value => builder.selectCity(value, value.city + ', Россия')
-  for (const c of cities) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'text-button'
-    button.textContent = c.city
-    button.onclick = () => choose(destination(c))
-    list.append(button)
+export function startDemo() {
+  $('demo-owner').onclick = () => {
+    const form = $('access-form')
+    form.elements.email.value = 'demo@example.test'
+    form.elements.password.value = 'tripflow-demo'
+    form.requestSubmit()
   }
-  select('[data-view=builder]').click()
-  choose(defaultCity)
-  $('builder-form').requestSubmit()
-  opening = false
-  $('builder-form').addEventListener('submit', event => {
-    if (matchMedia('(max-width: 66rem)').matches) {
-      const target = event.submitter?.value === 'budget' ? 'builder-budget' : 'builder-tabs'
-      $(target).scrollIntoView({ block: 'start' })
-    }
-  })
-}
-
-export function startDemo(builder) {
   $('workspace-content').insertAdjacentHTML('afterbegin', `
-    <div class="demo-bar"><span><strong>Демо API</strong>Учебные цены и метрики. Вместо ИИ работают локальные правила.</span>
-    <a href="../">Обзор TripFlow ↗</a></div>`)
-  select('[data-section=builder] .page-heading p').textContent =
-    'Выберите отель и места, рассчитайте смету или измените параметры и запустите новый подбор.'
+    <div class="demo-bar"><span><strong>Демо API</strong>Цены и метрики учебные. Подбор работает без внешних сервисов.</span>
+    <a href="../">TripFlow</a><button type="button" class="text-button" id="reset-demo">Сбросить демо</button></div>`)
   select('[data-section=keys] .page-heading p').textContent =
     'Попробуйте выпуск и отзыв учебного ключа. В консоли можно включить его автоматическую проверку.'
   select('[data-key=api] p').textContent = 'Значение показывается один раз. Для внешних сервисов ключ недействителен.'
@@ -219,15 +259,9 @@ export function startDemo(builder) {
   info.querySelector('a').replaceWith(Object.assign(document.createElement('button'), {
     className: 'button secondary', textContent: 'Открыть консоль API', onclick: () => select('[data-view=console]').click(),
   }))
-  const reset = $('logout')
-  reset.lastChild.textContent = 'Сбросить демо'
-  reset.addEventListener('click', event => {
-    event.stopImmediatePropagation()
+  $('reset-demo').onclick = () => {
     if (!confirm('Сбросить задачи, ключ и пользователей демо API в этой вкладке?')) return
     try { sessionStorage.removeItem(storage) } catch { /* memory-only mode */ }
     location.reload()
-  }, true)
-  setupConsole()
-  setupBuilder(builder)
-  if (location.hash === '#console') select('[data-view=console]').click()
+  }
 }

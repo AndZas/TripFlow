@@ -8,7 +8,7 @@
 
 </div>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/cards/versions.svg" width="365" alt="Max confirms his existing vote after Anna changes hotels"></a>
+<a href="https://andzas.github.io/TripFlow/"><img align="right" src="../docs/art/cards/versions.svg" width="365" alt="Max confirms his existing vote after Anna changes hotels"></a>
 
 The ASP.NET Core Minimal API stores accounts, memberships, cards and votes in PostgreSQL through EF Core. A worker resumes polling accepted Python tasks after a restart.
 

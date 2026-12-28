@@ -72,14 +72,14 @@ function recommendations(body, city) {
   const candidates = hotel ? hotels.map(h => {
     const objectId = city.id + '-' + h.id
     return { objectId, name: h.name, stars: h.stars, address: city.city + ' · ' + h.metro + ' мин до метро',
-      coordinates: null, imageUrl: url('../demo/demo-media/hotel-' + h.id + '.jpg'),
+      coordinates: null, imageUrl: url('../demo-media/hotel-' + h.id + '.jpg'),
       sourceUrl: source('hotel-' + h.id), price: trip.travelers * nights(trip) * h.rate }
   }) : visits.map(({ category, amount, group }, i) => {
     const park = city.id === 'ru-moscow' && i === 1
     return { objectId: city.id + '-place-' + i, category, name: landmarks[city.id][i],
       address: park ? 'Крымский Вал, Москва' : null,
       coordinates: park ? { latitude: 55.736695, longitude: 37.610455 } : null,
-      imageUrl: park ? url('../demo/demo-media/muzeon.jpg') : null, sourceUrl: source(city.id),
+      imageUrl: park ? url('../demo-media/muzeon.jpg') : null, sourceUrl: source(city.id),
       price: amount === null ? null : { amountRub: amount, kind: 'estimate',
         basis: group ? 'group_admission' : 'person_admission', isFromPrice: Boolean(group) } }
   })
@@ -168,14 +168,14 @@ const ordered = (_, value) => value && typeof value === 'object' && !Array.isArr
   ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))) : value
 const fingerprint = body => JSON.stringify(body, ordered)
 
-export function execute(tasks, operation, body, authorized, immediate = false) {
+export function execute(tasks, operation, body, authorized, owner) {
   const poll = operation === 'tasks'
   const taskId = poll ? body : body?.taskId
   const error = (status, code, message) => Response.json({
     taskId: typeof taskId === 'string' ? taskId : null, error: { code, message, fields: {} },
   }, { status })
   if (!authorized) return error(401, 'INVALID_API_KEY', 'Учебный ключ не выпущен или отозван.')
-  const task = tasks.find(t => t.taskId === taskId && t.owner === 'demo')
+  const task = tasks.find(t => t.taskId === taskId && t.owner === owner)
   if (poll) {
     if (!task) return error(404, 'TASK_NOT_FOUND', 'Задача не найдена в этом демо.')
     const state = status(task)
@@ -187,7 +187,7 @@ export function execute(tasks, operation, body, authorized, immediate = false) {
   if (problem) return error(422, 'VALIDATION_ERROR', problem)
   if (task && (task.operation !== operation || fingerprint(task.body) !== fingerprint(body)))
     return error(409, 'TASK_ID_CONFLICT', 'Измените taskId для нового запроса.')
-  if (!task) tasks.unshift(makeTask(operation, body, Date.now() / 1000, 'demo', immediate ? 0 : 900))
+  if (!task) tasks.unshift(makeTask(operation, body, Date.now() / 1000, owner, 900))
   return Response.json({ taskId, status: 'accepted' }, {
     status: 202, headers: { Location: '/v1/tasks/' + encodeURIComponent(taskId), 'Retry-After': '2' },
   })

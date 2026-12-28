@@ -1,12 +1,12 @@
 <div align="center">
 
-[English](README.md) · **Русский** · [Документация](docs/README.ru.md) · [Обзор](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
+[English](README.md) · **Русский** · [Документация](docs/README.ru.md) · [Сайт](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
+<a href="https://andzas.github.io/TripFlow/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
 
 **Предложите поездку, сравните расходы всей группы и проголосуйте за лучший план.**
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="186" src="docs/art/demo-ru.svg" alt="Демо сайта"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="docs/art/portal-ru.svg" alt="Демо API"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="docs/art/zip-ru.svg" alt="Скачать ZIP"></a>
+<a href="https://andzas.github.io/TripFlow/"><img width="186" src="docs/art/demo-ru.svg" alt="Демо сайта"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="docs/art/portal-ru.svg" alt="Демо API"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="docs/art/zip-ru.svg" alt="Скачать ZIP"></a>
 
 [![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![Release](https://img.shields.io/github/v/release/AndZas/TripFlow?color=226554&label=release)](https://github.com/AndZas/TripFlow/releases/latest) [![Contributors](https://img.shields.io/github/contributors/AndZas/TripFlow?color=7553bb)](https://github.com/AndZas/TripFlow/graphs/contributors) [![Issues](https://img.shields.io/github/issues/AndZas/TripFlow?color=ad521e)](https://github.com/AndZas/TripFlow/issues) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](LICENSE)
 
@@ -20,11 +20,11 @@
 
 ## Одна поездка, два плана
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/cards/vote-ru.svg" width="365" alt="Два плана поездки в Москву с бюджетами и голосами"></a>
+<a href="https://andzas.github.io/TripFlow/"><img align="right" src="docs/art/cards/vote-ru.svg" width="365" alt="Два плана поездки в Москву с бюджетами и голосами"></a>
 
 **Пять ночей или выходные?** Анна планирует поездку в Москву с бюджетом 75 000 ₽ на двоих. Максиму больше нравятся выходные у набережной. На общей доске видно, какой вариант поддерживают друзья.
 
-[Откройте доску](https://andzas.github.io/TripFlow/demo/) и нажмите **Создать вариант поездки**. Черновик видит только автор. Для публикации достаточно города, дат, числа путешественников и бюджета.
+[Войдите в TripFlow](https://andzas.github.io/TripFlow/) за Анну. В разделе **Попробовать демо** откройте поездку в Москву и нажмите **Создать вариант поездки**. Черновик видит только автор. Для публикации достаточно города, дат, числа путешественников и бюджета.
 
 [Доска с голосами](docs/images/votes.png) · [Выбор города](docs/images/parameters.png)
 
@@ -48,14 +48,14 @@
 
 Пять ночей означают шесть дней питания и поездок по городу. Вместе с билетами и резервом 10% получается **54 400 ₽**. Остаётся **20 600 ₽**. Дорогу до города считаем отдельно.
 
-Опубликуйте вариант. Нажмите **Войти как Максим → Вступить** и проголосуйте. Если автор обновит план, голос сохранится. Максим сможет подтвердить его или снять.
+Опубликуйте вариант. Создайте ссылку-приглашение и откройте её в новой вкладке того же браузера. Выберите **Максим**, нажмите **Вступить** и проголосуйте. Если автор обновит план, голос сохранится. Максим сможет подтвердить его или снять.
 
 [Смета](docs/images/budget.png) · [План поездки](docs/images/plan.png) · [На телефоне](docs/images/mobile.png)
 
 <br clear="both">
 
 > [!NOTE]
-> Оба [демо](https://andzas.github.io/TripFlow/) используют учебные данные. Доступны Москва, Казань, Санкт-Петербург и Нижний Новгород. Оба участника работают в одном браузере. Поездки сохраняются на устройстве до очистки данных сайта или нажатия **Сбросить демо**. Для разных устройств нужен [backend](#локальный-запуск-с-backend).
+> [Сайт](https://andzas.github.io/TripFlow/) и [кабинет API](https://andzas.github.io/TripFlow/api/) используют учебные данные. Для регистрации придумайте тестовый email и пароль. Доступны Москва, Казань, Санкт-Петербург и Нижний Новгород. Оба участника работают в одном браузере. Поездки сохраняются на устройстве до очистки данных сайта или нажатия **Сбросить демо**. Для разных устройств нужен [backend](#локальный-запуск-с-backend).
 
 ## Как работает API
 
@@ -63,7 +63,7 @@
 
 C# отправляет отдельные задачи на отели и места. FastAPI сверяет источники и возвращает цены. После выбора третья задача оценивает ежедневные расходы. C# добавляет отель и билеты один раз и проверяет версию карточки.
 
-[Откройте консоль API](https://andzas.github.io/TripFlow/api/#console), измените JSON и попробуйте повторить запрос с прежним ID. Симулятор работает в вашей вкладке.
+[Откройте консоль API](https://andzas.github.io/TripFlow/api/#console) и нажмите **Войти как владелец**. Измените JSON и попробуйте повторить запрос с прежним ID. Симулятор работает в вашей вкладке.
 
 [Руководство API](API/README.ru.md) · [Контракт](docs/CONTRACT.md) · [Исследования](docs/history.md)
 
@@ -87,7 +87,7 @@ C# отправляет отдельные задачи на отели и ме�
 
 **Почему в плане иногда написано «от»?** Добавьте к музею и парку галерею без цены билета. Бесплатный парк добавляет ровно ноль, а билет в галерею ещё нужно уточнить. У прежнего плана останется минимум **54 400 ₽**, но свободный остаток уже неизвестен.
 
-[Проверить в демо](https://andzas.github.io/TripFlow/demo/) · [Как считаются билеты](Backend/README.ru.md#подбор-и-смета) · [Открыть справочник](data/README.ru.md)
+[Проверить в демо](https://andzas.github.io/TripFlow/) · [Как считаются билеты](Backend/README.ru.md#подбор-и-смета) · [Открыть справочник](data/README.ru.md)
 
 ## Автономные сборки
 

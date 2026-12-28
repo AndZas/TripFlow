@@ -24,7 +24,7 @@ export function activity(tasks, requests, owner) {
   }
 }
 
-function event(task) {
+function event(task, accounts) {
   const { taskId, kind, body, result, ms, city, owner, createdAt } = task
   const { trip, maxTotalRub, targetHotelTotalRub, excludedObjectIds } = body
   const items = result.results?.[kind].items ?? []
@@ -36,7 +36,7 @@ function event(task) {
   if (Object.values(fields).reduce((a, b) => a + b) < 3 * items.length) reasons.push('sparse')
   if (ms >= 60000) reasons.push('slow')
   return {
-    taskId, kind, city, account: owner + '@example.test', created: createdAt, reasons, ms,
+    taskId, kind, city, account: accounts.find(a => a.id === owner)?.email, created: createdAt, reasons, ms,
     wanted, found: items.length, fields, calls: 0, tokens: 0, model: 0, reported: 0,
     filters: { start: trip.startDate, end: trip.endDate, travelers: trip.travelers, budget: trip.budgetRub,
       limit: maxTotalRub, target: targetHotelTotalRub, excluded: excludedObjectIds?.length,
@@ -55,10 +55,11 @@ function aggregate(items) {
   }
 }
 
-export function metrics(tasks, requests, params) {
-  const { scope, hours, city, kind, reason, offset } = Object.fromEntries(params)
+export function metrics(tasks, requests, params, me, accounts) {
+  const scope = me.role === 'developer' ? 'mine' : params.get('scope')
+  const { hours, city, kind, reason, offset } = Object.fromEntries(params)
   const start = hour(now()) - Number(hours) + 1
-  const included = owner => scope === 'all' || owner === 'demo'
+  const included = owner => scope === 'all' || owner === me.id
   const history = Array.from({ length: Number(hours) }, (_, i) => [(start + i) * 3600, 0, 0, 0])
   for (const r of requests) {
     const row = history[hour(r.at) - start]
@@ -66,7 +67,7 @@ export function metrics(tasks, requests, params) {
     row[r.poll ? 2 : 1]++
     if (r.error) row[3]++
   }
-  const items = tasks.filter(t => included(t.owner) && hour(t.createdAt) >= start && status(t) === 'completed').map(event)
+  const items = tasks.filter(t => included(t.owner) && hour(t.createdAt) >= start && status(t) === 'completed').map(t => event(t, accounts))
   const groups = Object.fromEntries(['hotels', 'attractions', 'budget'].map(key =>
     [key, aggregate(items.filter(i => i.kind === key))]))
   const flags = items.filter(i => i.reasons.length && (!kind || kind === i.kind) && (!reason || i.reasons.includes(reason)))

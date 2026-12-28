@@ -12,7 +12,9 @@
 
 ## Try a free visit
 
-Choose Kazan in the builder and set the admission ceiling to **$0** (free entry). Search for places only. Only Black Lake Park qualifies. Open the JSON request in the console, change `maxTotalRub` to `null` and send POST. Check GET after two seconds. The museum can now appear too.
+Choose **Войти как владелец** to sign in as the sample owner. To try registration, first request access using test credentials, then sign in as the owner in the same tab and approve the request under **Пользователи**.
+
+Choose Kazan from the suggestions in the builder and set the admission ceiling to **$0** (free entry). Search for places only. Only Black Lake Park qualifies. Open the JSON request in the console, change `maxTotalRub` to `null` and send POST. Check GET after two seconds. The museum can now appear too.
 
 ## What runs locally
 
@@ -24,7 +26,7 @@ Choose Kazan in the builder and set the admission ceiling to **$0** (free entry)
 
 <a href="build.mjs"><img align="right" src="../../../docs/art/cards/sandbox-http.svg" width="350" alt="The portal calls a browser task store"></a>
 
-The [static portal](https://github.com/AndZas/TripFlow/commit/d12f7abfc868b404e2d0bcfff832cce9dc7d2108) shares the editor and metrics UI with FastAPI. [build.mjs](build.mjs) copies the original assets and checks that every replacement matches exactly once. A renamed binding stops the build, which makes drift visible.
+The [static portal](https://andzas.github.io/TripFlow/api/) shares the editor and metrics UI with FastAPI. [build.mjs](build.mjs) copies the original assets and checks that every replacement matches exactly once. A renamed binding stops the build, which makes drift visible.
 
 [demo.js](demo.js) handles calls inside the page. [tasks.js](tasks.js) supplies task states so you can practice polling without sending a request to a provider.
 
@@ -32,7 +34,7 @@ The [static portal](https://github.com/AndZas/TripFlow/commit/d12f7abfc868b404e2
 
 ## Build and test
 
-Follow the [static build steps](../../../Frontend/README.md#static-preview) with Node.js 24 and Chrome. [build.mjs](build.mjs) assembles the [portal assets](../tripflow_api/portal_assets/), replaces the network handler with [demo.js](demo.js) in the assembled copy and generates a price sheet from [catalog.js](catalog.js). Photos come from the neighboring `demo/demo-media/` directory.
+Follow the [static build steps](../../../Frontend/README.md#static-preview) with Node.js 24 and Chrome. [build.mjs](build.mjs) assembles the [portal assets](../tripflow_api/portal_assets/), replaces the network handler with [demo.js](demo.js) in the assembled copy and generates a price sheet from [catalog.js](catalog.js). Photos come from the neighboring `demo-media/` directory.
 
 [Tasks](tasks.js) and [metrics](metrics-demo.js) run in the browser. The demo sets `connect-src 'none'`. It keeps up to 150 tasks, 1,500 request entries and sample profiles in tab-scoped `sessionStorage`. If storage is unavailable, state lasts until refresh. Use sample data only. Pages provides no FastAPI endpoint or live credentials.
 

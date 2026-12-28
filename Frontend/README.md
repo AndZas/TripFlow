@@ -6,7 +6,7 @@
 
 **Create a plan, check the group total and publish it to the board.**
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="186" src="../docs/art/demo.svg" alt="Try the planner"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="../docs/art/zip.svg" alt="Download ZIP"></a>
+<a href="https://andzas.github.io/TripFlow/"><img width="186" src="../docs/art/demo.svg" alt="Try the planner"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="../docs/art/zip.svg" alt="Download ZIP"></a>
 
 </div>
 
@@ -14,7 +14,7 @@
 
 <a href="../docs/images/places.png"><img align="right" src="../docs/art/cards/editor.svg" width="365" alt="Museum and free park selected for two people"></a>
 
-[Open the board](https://andzas.github.io/TripFlow/demo/) and choose Anna or Max in the top menu. Use the other traveler’s invitation and join the board. Both profiles use IndexedDB in this browser. Each change runs in one transaction. Reset clears both profiles.
+[Open TripFlow](https://andzas.github.io/TripFlow/) and choose Anna (**Анна**) or register with test credentials. Open the Moscow demo board or create your own. Create an invitation link and paste it into a new tab in the same browser. Choose Max (**Максим**) and join. Tabs share IndexedDB but sign in separately. Reset clears all local test accounts and plans.
 
 The illustration uses $1 = 100 RUB for readability. The app displays rubles. This mode uses four sample cities and makes no requests to C#, FastAPI or providers. The [v1.3.1 ZIP](https://github.com/AndZas/TripFlow/releases/latest) includes a complete search for Moscow. Local Node demos keep changes in memory until the process exits.
 
@@ -35,7 +35,7 @@ The illustration uses $1 = 100 RUB for readability. The app displays rubles. Thi
 
 | Mode | Request path | What survives a reload? |
 |---|---|---|
-| Pages | [browserRequest](src/mock/browser.ts) → IndexedDB | Both profiles’ plans in this browser |
+| Pages | [browserRequest](src/mock/browser.ts) → IndexedDB | All local profiles and plans in this browser |
 | Vite demo or ZIP | `/api` → [Node adapter](src/mock/api.ts) | Boards in the running process |
 | Connected app | `/api` → [C#](../Backend/README.md) → PostgreSQL | Stored trips across server restarts |
 
@@ -97,7 +97,7 @@ A vote can return a shorter card than the editor. On an **equal version**, React
 
 The connected app ships as static files in [C# wwwroot](../Backend/Dockerfile). The [portable build](https://github.com/AndZas/TripFlow/commit/05d1a0006c5678292d4235cce79a546309902b57) bundles the Node server separately from the browser app. The server serves both the site and its local API on one loopback port.
 
-[Pages](https://github.com/AndZas/TripFlow/commit/394c851ad01909601e44f63db31847473f28e5b0) has no Node process. [browser.ts](src/mock/browser.ts) reads and writes a workspace in one IndexedDB transaction. Tabs share board data but keep separate identities. Both demo adapters call [the same board functions](src/mock/boards.ts).
+[Pages](https://andzas.github.io/TripFlow/) has no Node process. [browser.ts](src/mock/browser.ts) reads and writes a workspace in one IndexedDB transaction. Tabs share board data but keep separate identities. Both demo adapters call [the same board functions](src/mock/boards.ts).
 
 <br clear="both">
 
@@ -127,7 +127,7 @@ npm run test:pages
 python -m http.server 8000 --bind 127.0.0.1 --directory pages-dist
 ```
 
-Open the [planner](http://127.0.0.1:8000/demo/) and [API sandbox](http://127.0.0.1:8000/api/). Relative URLs and HashRouter support a subdirectory. [Pages](../.github/workflows/pages.yml) runs [planner tests](tests/pages.test.mjs) and [portal tests](tests/api-pages.test.mjs), adds the overview from `docs/` and publishes from `main`. [Simulator internals](../API/src/pages/README.md)
+Open the [planner](http://127.0.0.1:8000/) and [API sandbox](http://127.0.0.1:8000/api/). Relative URLs and HashRouter support a subdirectory. [Pages](../.github/workflows/pages.yml) runs [planner tests](tests/pages.test.mjs) and [portal tests](tests/api-pages.test.mjs) and publishes both interfaces from `main`. [Simulator internals](../API/src/pages/README.md)
 
 ---
 

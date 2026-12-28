@@ -8,7 +8,7 @@
 
 </div>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/cards/versions-ru.svg" width="365" alt="Максим подтверждает голос после смены отеля"></a>
+<a href="https://andzas.github.io/TripFlow/"><img align="right" src="../docs/art/cards/versions-ru.svg" width="365" alt="Максим подтверждает голос после смены отеля"></a>
 
 ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, приглашения, карточки и голоса. EF Core хранит состояние в PostgreSQL. После перезапуска фоновая служба продолжает опрос принятых задач Python.
 

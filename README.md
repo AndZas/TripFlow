@@ -1,12 +1,12 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [Overview](https://andzas.github.io/TripFlow/) · [Docs](docs/README.md) · [API guide](API/README.md) · [Report an issue](https://github.com/AndZas/TripFlow/issues/new/choose)
+**English** · [Русский](README.ru.md) · [Planner](https://andzas.github.io/TripFlow/) · [Docs](docs/README.md) · [API guide](API/README.md) · [Report an issue](https://github.com/AndZas/TripFlow/issues/new/choose)
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
+<a href="https://andzas.github.io/TripFlow/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
 
 **Plan a trip together. Compare the cost for everyone and vote on the plan you like.**
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="186" src="docs/art/demo.svg" alt="Try the planner"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="docs/art/portal.svg" alt="Explore the API"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="docs/art/zip.svg" alt="Download ZIP"></a>
+<a href="https://andzas.github.io/TripFlow/"><img width="186" src="docs/art/demo.svg" alt="Try the planner"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="docs/art/portal.svg" alt="Explore the API"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest"><img width="186" src="docs/art/zip.svg" alt="Download ZIP"></a>
 
 [![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![Release](https://img.shields.io/github/v/release/AndZas/TripFlow?color=226554&label=release)](https://github.com/AndZas/TripFlow/releases/latest) [![Contributors](https://img.shields.io/github/contributors/AndZas/TripFlow?color=7553bb)](https://github.com/AndZas/TripFlow/graphs/contributors) [![Issues](https://img.shields.io/github/issues/AndZas/TripFlow?color=ad521e)](https://github.com/AndZas/TripFlow/issues) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](LICENSE)
 
@@ -22,11 +22,11 @@
 
 <sub>Illustrative USD amounts throughout this tour use $1 = 100 RUB. The app and API use whole rubles.</sub>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/cards/vote.svg" width="365" alt="Two Moscow plans with group budgets and votes"></a>
+<a href="https://andzas.github.io/TripFlow/"><img align="right" src="docs/art/cards/vote.svg" width="365" alt="Two Moscow plans with group budgets and votes"></a>
 
 **Five nights or a weekend?** Anna has $750 for two people. Max would rather spend a weekend by the river. They can put both ideas on the same board and see who prefers which.
 
-[Open the board](https://andzas.github.io/TripFlow/demo/) and create a trip option to add your own. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
+[Sign in to TripFlow](https://andzas.github.io/TripFlow/) as Anna (**Анна**). Open the Moscow demo board and create a trip option. A draft stays private until you publish it. You only need a city, dates, party size and a budget.
 
 [Board screenshot](docs/images/votes.png) · [Trip settings](docs/images/parameters.png)
 
@@ -50,14 +50,14 @@ Add the city museum at $6.50 per person and a free walk through Muzeon Park. A g
 
 Five nights mean six days of meals and local travel. With tickets and a 10% reserve, the total comes to **$544**. That leaves **$206**. Travel to the city is separate.
 
-Publish your plan. Switch to Max, join the board and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
+Publish your plan. Create an invitation link and open it in a fresh tab in the same browser. Choose Max (**Максим**), join the board and vote. If the author edits the plan, the vote still counts and Max can confirm or withdraw it.
 
 [Cost breakdown](docs/images/budget.png) · [Full plan](docs/images/plan.png) · [Mobile](docs/images/mobile.png)
 
 <br clear="both">
 
 > [!NOTE]
-> Both [browser demos](https://andzas.github.io/TripFlow/) use sample data and a Russian interface. The planner supports Moscow, Kazan, Saint Petersburg and Nizhny Novgorod. Two profiles share one browser. Plans stay on this device until you reset the demo or clear site data. Use the [backend](#with-postgresql) to collaborate across devices.
+> The [planner](https://andzas.github.io/TripFlow/) and [API portal](https://andzas.github.io/TripFlow/api/) use sample data and a Russian interface. Only use test credentials. The planner supports Moscow, Kazan, Saint Petersburg and Nizhny Novgorod. Two profiles share one browser. Plans stay on this device until you reset the demo or clear site data. Use the [backend](#with-postgresql) to collaborate across devices.
 
 ## Inside the API
 
@@ -65,7 +65,7 @@ Publish your plan. Switch to Max, join the board and vote. If the author edits t
 
 C# creates separate tasks for hotels and places. FastAPI checks sources and returns prices. After selection, a third task estimates everyday expenses. C# checks the card version and adds lodging and tickets once.
 
-[Open the API console](https://andzas.github.io/TripFlow/api/#console) to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
+[Open the API console](https://andzas.github.io/TripFlow/api/#console) and choose **Войти как владелец** to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
 
 [API walkthrough](API/README.md) · [HTTP contract](docs/CONTRACT.md) · [Research](docs/history.md)
 
@@ -89,7 +89,7 @@ That leaves **$429** of the **$1,200** budget. Open the board, swap the hotel an
 
 **Why does the total sometimes say “at least”?** Add the gallery to Anna’s museum and park visit. A free park adds exactly zero. The gallery has no published ticket price. The group still needs at least **$544**, but the planner can no longer promise how much money will be left.
 
-[Try it on the board](https://andzas.github.io/TripFlow/demo/) · [How tickets count](Backend/README.md#search-and-estimates) · [Browse the city catalog](data/README.md)
+[Try it on the board](https://andzas.github.io/TripFlow/) · [How tickets count](Backend/README.md#search-and-estimates) · [Browse the city catalog](data/README.md)
 
 ## Take it offline
 

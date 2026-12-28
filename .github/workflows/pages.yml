@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
     paths:
-      - docs/**
       - Frontend/**
       - data/destinations.json
       - API/src/pages/**
@@ -28,13 +27,6 @@ jobs:
           node-version: 24
       - run: npm ci && npm run build:pages && npm run test:pages
         working-directory: Frontend
-      - name: Assemble overview and demo
-        run: |
-          site=Frontend/pages-dist
-          mkdir -p "$site/images"
-          cp docs/index.html "$site/"
-          cp docs/images/*.png "$site/images/"
-          cp docs/images/api/results.png "$site/images/api.png"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: Frontend/pages-dist

@@ -6,7 +6,13 @@ const proxy = { '/api': process.env.TRIPFLOW_BACKEND_URL || 'http://127.0.0.1:50
 
 export default defineConfig(({ command, mode }) => ({
   publicDir: 'src/public',
-  plugins: [react(), command === 'serve' && mode === 'mock' && mockApi()],
+  plugins: [react(), mode === 'pages' && {
+    name: 'pages-offline',
+    transformIndexHtml: () => [{
+      tag: 'meta', injectTo: 'head-prepend',
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: "connect-src 'none'; form-action 'none'; base-uri 'none'" },
+    }],
+  }, command === 'serve' && mode === 'mock' && mockApi()],
   server: mode === 'mock' ? { host: '127.0.0.1' } : { proxy },
   preview: { proxy },
 }))

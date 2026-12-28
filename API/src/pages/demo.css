@@ -16,8 +16,8 @@
 .demo-bar a { font-weight: 600; text-underline-offset: .2em; }
 #sidebar-links { flex-wrap: wrap; }
 .sidebar { overflow-y: auto; }
-#demo-cities { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin-top: .2rem; }
-#demo-cities button { font-size: .82rem; padding: .18rem 0; }
+.demo-access { font-size: .9rem; color: var(--muted); }
+.demo-bar span { flex: 1 1 22rem; }
 .builder-json .text-button { margin-top: .5rem; }
 [data-section=console] .builder-result { align-content: start; }
 [data-section=console] .builder-json { min-width: 0; }
@@ -28,7 +28,6 @@ article:target { outline: 2px solid var(--accent); scroll-margin-top: 1rem; }
 #builder-tabs, #builder-budget { scroll-margin-top: 5rem; }
 @media (max-width: 43rem) {
   .demo-bar { margin-bottom: 1rem; font-size: .83rem; }
-  .header { display: none; }
   .sidebar { max-height: 100dvh; }
   #task-table code { display: block; min-width: 8rem; }
 }

@@ -7,11 +7,11 @@ Our goal is for travelers to complete a trip from city selection to voting using
 - Use **Tab** to move forward and **Shift + Tab** to move back.
 - Type part of a city name. Use **↑** and **↓** to browse suggestions, **Enter** to choose a city and **Escape** to dismiss the list.
 - In the plan and expenses view, use the close button or **Escape** to return to the cards.
-- In the [project overview](https://andzas.github.io/TripFlow/), use the buttons to switch screenshots. The caption describes the selected step. Open the image to enlarge it.
+- On the [planner sign-in page](https://andzas.github.io/TripFlow/), tab to **Анна** or **Максим** and press **Enter** to try a sample profile.
 
 ## What we have tested
 
-In the v1.3.1 local demo on Chrome for Windows, we checked keyboard city selection, joining by invitation as a second traveler and voting at a width of 390 pixels. We checked the overview page at 390 and 1320 pixels.
+In the v1.3.1 local demo on Chrome for Windows, we checked keyboard city selection, joining by invitation as a second traveler and voting at a width of 390 pixels.
 
 Some screenshots contain small text. The [project tour](README.md) and [API guide](API/README.md) also describe the main actions and numbers in text. A full screen reader review, cross-browser testing and a WCAG audit are still outstanding.
 
