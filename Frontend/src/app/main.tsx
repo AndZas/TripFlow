@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BrowserRouter, HashRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import './styles.css'
 import { SignIn } from '../pages/sign-in/SignIn'
@@ -19,7 +19,6 @@ function DemoNotice() {
     try {
       await (await import('../mock/browser')).resetDemo()
       setToken(null)
-      window.location.replace('./')
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Не удалось сбросить демо.')
     }
@@ -35,6 +34,8 @@ function DemoNotice() {
 function PrivateLayout() {
   const token = useSyncExternalStore(subscribeToSession, getToken)
   const location = useLocation()
+  // Only an incoming link needs a return path. On reset the current board no longer exists.
+  const enteredSignedIn = useRef(Boolean(token))
   const [account, setAccount] = useState<Account | null>(null)
   const [unavailable, setUnavailable] = useState(false)
 
@@ -48,7 +49,7 @@ function PrivateLayout() {
       .catch(() => { if (!signal.aborted) setUnavailable(true) })
     return () => controller.abort()
   }, [token])
-  if (!token) return <Navigate to="/sign-in" state={{ from: location.pathname }} replace />
+  if (!token) return <Navigate to="/sign-in" state={isPages && enteredSignedIn.current ? null : { from: location.pathname }} replace />
 
   async function logout() {
     try {

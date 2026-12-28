@@ -76,6 +76,7 @@ test('Pages runs from a subdirectory, persists a trip and separates demo users',
   await click('Сбросить демо')
   await page.getByRole('heading', { name: 'Вход' }).waitFor()
   await page.getByRole('link', { name: 'Зарегистрироваться' }).click()
+  await page.getByRole('heading', { name: 'Регистрация' }).waitFor()
   async function fill(password) {
     await page.getByLabel('Email').fill('traveler@example.test')
     await page.locator('input[name=password]').fill(password)
