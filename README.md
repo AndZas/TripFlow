@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md) · [Overview](https://andzas.github.io/TripFlow/) · [Docs](docs/README.md) · [API guide](API/README.md) · [Report an issue](https://github.com/AndZas/TripFlow/issues/new/choose)
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/tripflow.svg" alt="TripFlow"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
 
 **Plan a trip together. Compare the cost for everyone and vote on the plan you like.**
 

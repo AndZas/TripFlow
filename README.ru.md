@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский** · [Документация](docs/README.ru.md) · [Обзор](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/tripflow.svg" alt="TripFlow"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
 
 **Предложите поездку, сравните расходы всей группы и проголосуйте за лучший план.**
 
