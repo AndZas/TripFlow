@@ -2,13 +2,13 @@
 
 **English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Docker](#docker) · [Swagger](#swagger) · [Python](#python-integration) · [Tests](#integration-test)
 
-<a href="../README.md"><img width="100%" src="../docs/art/backend.svg" alt="TripFlow Backend"></a>
+<a href="../README.md"><img width="100%" src="../docs/art/headers/backend.svg" alt="TripFlow Backend"></a>
 
 **Accounts, shared boards, votes and versioned trip estimates.**
 
 </div>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/versions.svg" width="365" alt="Max confirms his existing vote after Anna changes hotels"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/cards/versions.svg" width="365" alt="Max confirms his existing vote after Anna changes hotels"></a>
 
 The ASP.NET Core Minimal API stores accounts, memberships, cards and votes in PostgreSQL through EF Core. A worker resumes polling accepted Python tasks after a restart.
 
@@ -18,7 +18,7 @@ The author can publish before searching. When a card changes from version 3 to 4
 
 ## Can a slow reply change a newer plan?
 
-<a href="src/PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile.svg"><img width="100%" src="../docs/art/route-backend.svg" alt="Check board access, persist a task, poll Python and match the version and task ID"></picture></a>
+<a href="src/PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-backend-mobile.svg"><img width="100%" src="../docs/art/flows/route-backend.svg" alt="Check board access, persist a task, poll Python and match the version and task ID"></picture></a>
 
 Imagine Anna saves a hotel on **v3** and changes the dates before the estimate arrives. Follow the write through the backend.
 
@@ -48,7 +48,7 @@ Imagine Anna saves a hotel on **v3** and changes the dates before the estimate a
 
 ## How writes stay consistent
 
-<a href="src/PostgresStore.cs"><img align="left" src="../docs/art/writes.svg" width="350" alt="Repeatable reads and a transaction lock for writes"></a>
+<a href="src/PostgresStore.cs"><img align="left" src="../docs/art/cards/writes.svg" width="350" alt="Repeatable reads and a transaction lock for writes"></a>
 
 The [move to PostgreSQL](https://github.com/AndZas/TripFlow/commit/5df536ab136f84905dfac84df656ad2eabd82f3e) put card updates and background results in the same store. [PostgresStore](src/PostgresStore.cs) opens a fresh EF Core context per operation. Reads use `RepeatableRead` without tracking, so several queries see one snapshot.
 
@@ -88,10 +88,14 @@ The database and user are both `tripflow`. PostgreSQL 18 listens at `127.0.0.1:5
 
 ## Swagger
 
+<a href="http://127.0.0.1:5080/swagger"><img align="right" width="350" src="../docs/art/cards/swagger-flow.svg" alt="Check health, sign in, verify the session and create a board"></a>
+
 1. In [Swagger](http://127.0.0.1:5080/swagger) run `GET /api/health`. Expect `200` and `{"status":"ok"}`.
 2. Use `POST /api/auth/register` with a test email and a 10–128 character password. Use `POST /api/auth/login` for an existing account.
 3. Copy `accessToken` into **Authorize** without the `Bearer` prefix. Verify `GET /api/auth/me`.
 4. Create a board with `POST /api/dashboards` and `{"name":"Moscow trip"}`. Read it with `GET /api/dashboards`.
+
+<br clear="both">
 
 Swagger writes to the app database. HTTP clients use `Content-Type: application/json` and `Authorization: Bearer <accessToken>`. Health, starter cities, registration and login are public. Board access requires ownership or membership. Field validation issues appear under `errors`. Sessions expire after 12 hours or logout. The database stores a token hash. For another frontend origin set `Cors__Origins__0`.
 
@@ -163,7 +167,7 @@ Both card and board DELETE calls take no body and return `204 No Content` on suc
 
 ## What counts as a known price?
 
-<a href="src/PlanningModels.cs"><img align="right" src="../docs/art/admission.svg" width="350" alt="Two individual tickets and one starting price for the group"></a>
+<a href="src/PlanningModels.cs"><img align="right" src="../docs/art/cards/admission.svg" width="350" alt="Two individual tickets and one starting price for the group"></a>
 
 [PlanningBudget](src/PlanningModels.cs) reads the selection from the saved request. Two individual tickets at $6.50 add **$13**. A group tour starting at $21 adds another $21 once. Together, admission costs **at least $34**. The illustration uses $1 = 100 RUB.
 
@@ -197,11 +201,11 @@ Set `API_TRIPFLOW` in `Backend/.env` to a key issued by the [portal](../API/READ
 
 Each search category and estimate has its own `taskId`. C# sends `trip.destination` with country, city and coordinates. After `202` it polls `Location` using the same `X-API-Key`, respects `Retry-After` and checks the card version. Lost responses use the saved POST body and ID or resume GET. A restart resumes outstanding tasks, including earlier requests using `destinationId`. If a legacy task is missing, start another. Timeout defaults to 300 seconds via `PythonApi__TaskTimeoutSeconds` and reports `TASK_TIMEOUT`.
 
-C# adds lodging and admissions to Python’s expenses and rounds the per-person amount up. Missing overnight accommodation, unknown tickets or starting prices make the total a lower bound with `remainingRub: null`. [Request and response examples](../docs/api/BACKEND-HANDOFF.md)
+C# adds lodging and admissions to Python’s expenses and rounds the per-person amount up. Missing overnight accommodation, unknown tickets or starting prices make the total a lower bound with `remainingRub: null`. [Request and response examples](../docs/BACKEND-HANDOFF.md)
 
 ## Recovering after a restart
 
-<a href="src/PythonTaskWorker.cs"><img align="left" src="../docs/art/retry.svg" width="350" alt="Resume an accepted job by its saved location"></a>
+<a href="src/PythonTaskWorker.cs"><img align="left" src="../docs/art/cards/retry.svg" width="350" alt="Resume an accepted job by its saved location"></a>
 
 Closing a tab cancels the browser’s wait. [The worker](src/PythonTaskWorker.cs) continues until the service stops or the deadline expires. Within one process, calls for the same task share a running attempt.
 

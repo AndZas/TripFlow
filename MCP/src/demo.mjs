@@ -8,7 +8,7 @@ const origin = 'http://127.0.0.1:5173'
 const running = await fetch(origin + '/api/destinations', { signal: AbortSignal.timeout(2000) })
   .catch(() => null)
 if (!running) {
-  const project = new URL('../../Frontend/TripFlow/', import.meta.url)
+  const project = new URL('../../Frontend/', import.meta.url)
   const { createServer } = createRequire(new URL('package.json', project))('vite')
   const vite = await createServer({
     root: fileURLToPath(project),

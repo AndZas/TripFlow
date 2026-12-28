@@ -2,13 +2,13 @@
 
 [English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Docker](#запуск-для-показа-через-docker) · [Swagger](#проверка-через-swagger) · [Python](#связь-с-python) · [Тесты](#интеграционная-проверка)
 
-<a href="../README.ru.md"><img width="100%" src="../docs/art/backend.svg" alt="TripFlow Backend"></a>
+<a href="../README.ru.md"><img width="100%" src="../docs/art/headers/backend.svg" alt="TripFlow Backend"></a>
 
 **Аккаунты, общие доски, голоса и версии сметы.**
 
 </div>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/versions-ru.svg" width="365" alt="Максим подтверждает голос после смены отеля"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="../docs/art/cards/versions-ru.svg" width="365" alt="Максим подтверждает голос после смены отеля"></a>
 
 ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, приглашения, карточки и голоса. EF Core хранит состояние в PostgreSQL. После перезапуска фоновая служба продолжает опрос принятых задач Python.
 
@@ -18,7 +18,7 @@ ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, п
 
 ## Может ли старый ответ изменить новый план?
 
-<a href="src/PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-backend-mobile-ru.svg"><img width="100%" src="../docs/art/route-backend-ru.svg" alt="Проверка доступа, запись задачи, опрос Python и сверка версии и ID"></picture></a>
+<a href="src/PythonIntegration.cs"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-backend-mobile-ru.svg"><img width="100%" src="../docs/art/flows/route-backend-ru.svg" alt="Проверка доступа, запись задачи, опрос Python и сверка версии и ID"></picture></a>
 
 Анна выбрала отель в **версии 3** и поменяла даты до получения сметы. Проследим за запросом на сервере.
 
@@ -48,7 +48,7 @@ ASP.NET Core Minimal API на .NET 10 отвечает за аккаунты, п
 
 ## Как сервер согласует записи
 
-<a href="src/PostgresStore.cs"><img align="left" src="../docs/art/writes-ru.svg" width="350" alt="Повторяемое чтение и блокировка на время записи"></a>
+<a href="src/PostgresStore.cs"><img align="left" src="../docs/art/cards/writes-ru.svg" width="350" alt="Повторяемое чтение и блокировка на время записи"></a>
 
 После [перехода на PostgreSQL](https://github.com/AndZas/TripFlow/commit/5df536ab136f84905dfac84df656ad2eabd82f3e) правки карточек и ответы фоновых задач попадают в одно хранилище. [PostgresStore](src/PostgresStore.cs) открывает контекст EF Core на каждую операцию. Чтение с `RepeatableRead` без отслеживания изменений даёт единый снимок для нескольких запросов.
 
@@ -123,12 +123,16 @@ docker compose exec postgres psql -U tripflow -d tripflow -c "SELECT 1;"
 
 ## Проверка через Swagger
 
+<a href="http://127.0.0.1:5080/swagger"><img align="right" width="350" src="../docs/art/cards/swagger-flow-ru.svg" alt="Проверка сервера, вход, профиль и создание доски"></a>
+
 Откройте [Swagger UI](http://127.0.0.1:5080/swagger). Страница доступна в режиме `Development`.
 
 1. Разверните `GET /api/health`, нажмите **Try it out**, затем **Execute**. Ответ `200` с `{"status":"ok"}` означает, что Backend работает и база доступна.
 2. Откройте `POST /api/auth/register`. Нажмите **Try it out** и введите тестовые email и пароль, например `{"email":"swagger@example.test","password":"local-example-password"}`. Если аккаунт уже создан, используйте `POST /api/auth/login` с теми же данными.
 3. Скопируйте `accessToken` из ответа. Нажмите **Authorize** и вставьте токен как есть, без префикса `Bearer`.
 4. Вызовите `GET /api/auth/me`, чтобы проверить вход. Затем попробуйте `POST /api/dashboards` с телом `{"name":"Поездка в Москву"}` и посмотрите результат через `GET /api/dashboards`.
+
+<br clear="both">
 
 Запросы из Swagger сохраняются в той же базе, которую использует приложение. При первом запуске после перехода с JSON зарегистрируйте аккаунт заново.
 
@@ -212,7 +216,7 @@ Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 
 ## Когда цена известна?
 
-<a href="src/PlanningModels.cs"><img align="right" src="../docs/art/admission-ru.svg" width="350" alt="Два личных билета и начальная цена для всей группы"></a>
+<a href="src/PlanningModels.cs"><img align="right" src="../docs/art/cards/admission-ru.svg" width="350" alt="Два личных билета и начальная цена для всей группы"></a>
 
 [PlanningBudget](src/PlanningModels.cs) читает выбор из сохранённого запроса. Два личных билета по 650 ₽ добавляют **1 300 ₽**. Экскурсия от 2 100 ₽ за группу учитывается один раз. Для посещений нужно **минимум 3 400 ₽**.
 
@@ -224,7 +228,7 @@ Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 
 Для поиска новых городов укажите `GEOAPIFY_API_KEY` в `Backend/.env` или окружении. Общий справочник доступен и без ключа. Если поиск недоступен, маршрут подсказок возвращает совпадения из общего справочника или `503`, когда совпадений нет. Backend сохраняет подсказки с постоянными идентификаторами, а карточка хранит снимок выбранного направления в поле `destination`. Старые карточки Москвы читаются по `destinationId`. [Документация Geoapify](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/)
 
-Маршруты относятся к карточке (`{card} = /api/dashboards/{dashboardId}/cards/{cardId}`). Автор запускает подбор и смету и меняет выбор. Маршруты ниже описывают интерфейс C# для React. Состояние соединения с Python описано отдельно. Чтение карточки использует общие правила видимости. [Сценарии](../docs/api/SCENARIOS.md) · [JSON-схемы](../docs/api/BACKEND-HANDOFF.md)
+Маршруты относятся к карточке (`{card} = /api/dashboards/{dashboardId}/cards/{cardId}`). Автор запускает подбор и смету и меняет выбор. Маршруты ниже описывают интерфейс C# для React. Состояние соединения с Python описано отдельно. Чтение карточки использует общие правила видимости. [Сценарии](../docs/SCENARIOS.md) · [JSON-схемы](../docs/BACKEND-HANDOFF.md)
 
 | Запрос | Тело и результат |
 |---|---|
@@ -242,9 +246,9 @@ Invoke-RestMethod "$cards/$($card.id)/publish" -Method Post -Headers $auth
 
 ### Связь с Python
 
-Укажите выпущенный в кабинете ключ в `Backend/.env` как `API_TRIPFLOW=<ключ>`. При запуске из каталога `Backend/` его подхватывают `dotnet run` и Docker Compose. При необходимости ключ можно передать через переменную окружения `PythonApi__ApiKey`, которая имеет приоритет. [Инструкция по кабинету](../docs/api/PORTAL.md)
+Укажите выпущенный в кабинете ключ в `Backend/.env` как `API_TRIPFLOW=<ключ>`. При запуске из каталога `Backend/` его подхватывают `dotnet run` и Docker Compose. При необходимости ключ можно передать через переменную окружения `PythonApi__ApiKey`, которая имеет приоритет. [Инструкция по кабинету](../docs/PORTAL.md)
 
-Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Python](../docs/api/BACKEND-HANDOFF.md)
+Backend по умолчанию использует `https://tripflow-api-x1p5.onrender.com`. Адрес можно переопределить через `PythonApi__BaseUrl`. При запуске в режиме `Development` подходит локальный Python, например `http://127.0.0.1:8000`. При отсутствии ключа явный запуск задач возвращает `503`. Новые задачи передают объект `trip.destination` с городом, страной и координатами. Backend продолжает читать сохранённые задачи с `trip.destinationId`. [Контракт Python](../docs/BACKEND-HANDOFF.md)
 
 Backend создаёт отдельный `taskId` для каждой категории подбора и сметы. После `202 Accepted` фоновая служба читает `Location` с тем же `X-API-Key`, учитывает `Retry-After` и применяет `result` к актуальной версии карточки. Статусы читаются через `GET {card}`. При запуске обеих категорий ответ C# возвращает `202`, если Python принял хотя бы одну. Состояние каждой видно в её списке.
 
@@ -254,7 +258,7 @@ C# добавляет стоимость отеля и известных пос
 
 ## Что происходит после перезапуска
 
-<a href="src/PythonTaskWorker.cs"><img align="left" src="../docs/art/retry-ru.svg" width="350" alt="Опрос принятой задачи по сохранённому адресу"></a>
+<a href="src/PythonTaskWorker.cs"><img align="left" src="../docs/art/cards/retry-ru.svg" width="350" alt="Опрос принятой задачи по сохранённому адресу"></a>
 
 Закрытие вкладки прерывает ожидание браузера. [Фоновая служба](src/PythonTaskWorker.cs) продолжает работу до остановки сервера или истечения срока задачи. Внутри процесса параллельные обращения к одному ID используют общую попытку.
 
@@ -277,7 +281,7 @@ node --test Backend/tests/planning.test.mjs
 
 <div align="center">
 
-[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.md)
+[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.ru.md)
 
 <a href="../Frontend/README.ru.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../API/README.ru.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../MCP/README.ru.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a> <a href="../data/README.ru.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 

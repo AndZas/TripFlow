@@ -6,18 +6,18 @@ from unittest.mock import patch
 
 import httpx
 
-from tripflow_api.attractions import page_images
-from tripflow_api.budget import BudgetPlan, complete_meals, estimate, normalize_transport, total_for
-from tripflow_api.budget_cache import budget_fingerprint
-from tripflow_api.budget_rates import national_estimates, rosstat_rates
-from tripflow_api.database import Database
-from tripflow_api.hotel_enrichment import collect_fields, parse_page
-from tripflow_api.hotel_evidence import heading_stars
-from tripflow_api.hotel_market import references
-from tripflow_api.hotel_sources import city_matches
-from tripflow_api.hotel_tools import JOB_SECONDS
-from tripflow_api.schemas import BudgetRequest, Destination
-from tripflow_api.tasks import TaskStore
+from src.tripflow_api.attractions import page_images
+from src.tripflow_api.budget import BudgetPlan, complete_meals, estimate, normalize_transport, total_for
+from src.tripflow_api.budget_cache import budget_fingerprint
+from src.tripflow_api.budget_rates import national_estimates, rosstat_rates
+from src.tripflow_api.database import Database
+from src.tripflow_api.hotel_enrichment import collect_fields, parse_page
+from src.tripflow_api.hotel_evidence import heading_stars
+from src.tripflow_api.hotel_market import references
+from src.tripflow_api.hotel_sources import city_matches
+from src.tripflow_api.hotel_tools import JOB_SECONDS
+from src.tripflow_api.schemas import BudgetRequest, Destination
+from src.tripflow_api.tasks import TaskStore
 from hotel_fixtures import HotelProvider
 
 
@@ -157,7 +157,7 @@ class PlanningRegressions(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(calls), 2)
 
     async def test_profile_b_repeat_and_exclusions(self):
-        from tripflow_api.schemas import RecommendationsRequest
+        from src.tripflow_api.schemas import RecommendationsRequest
         provider = HotelProvider()
         destination = dict(city="Kyoto", countryCode="JP", latitude=35.01, longitude=135.77)
         with patch.dict(os.environ, {"DATABASE_URL": "", "HOTEL_SEARCH_PROFILE": "B",

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>ПОИСК ГОРОДА</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#a8d7ce"/>
+<stop offset=".54" stop-color="#f1f8d7"/>
+<stop offset="1" stop-color="#9bcca9"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)"/>
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff"/>
+<text x="51" y="63" font-size="17" fill="#174d3e" font-weight="700" letter-spacing="1.25">ПОИСК ГОРОДА</text>
+<g transform="translate(361 42) scale(0.62)">
+<path d="M30 16a14 14 0 1 1 -28 0 14 14 0 1 1 28 0M26 26l12 12" stroke="#174d3e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<rect x="50" y="83" width="340" height="47" rx="10" fill="#eef4f1"/>
+<text x="66" y="114" font-size="21" fill="#112344" font-weight="600" >Моск</text>
+<path d="M121 95V118" stroke="#174d3e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<rect x="50" y="139" width="340" height="56" rx="10" fill="#dff5c6"/>
+<g transform="translate(65 155) scale(0.61)">
+<path d="M20 39Q5 23 5 16a15 15 0 1 1 30 0Q35 23 20 39ZM25 16a5 5 0 1 1 -10 0 5 5 0 1 1 10 0" stroke="#174d3e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<text x="102" y="174" font-size="21" fill="#174d3e" font-weight="600" >Москва</text>
+<path d="M346 166l7 7 15 -16" stroke="#174d3e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<text x="54" y="228" font-size="18" fill="#51627c" font-weight="500" >destinationId</text>
+<text x="383" y="228" font-size="20" fill="#174d3e" font-weight="700" text-anchor="end">ru-moscow</text>
+</svg>

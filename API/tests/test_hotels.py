@@ -15,13 +15,13 @@ import httpx
 from fastapi.testclient import TestClient
 
 from hotel_fixtures import CHECK_IN, HotelProvider, NAMES, completion
-from tripflow_api.hotel_evidence import Rate, checked_rate, group_price, rate_applies, rate_quality, source_decimal, source_url
-from tripflow_api.hotel_enrichment import collect_fields, parse_page, read_page
-from tripflow_api.hotel_tools import BudgetStop, HotelTools
-from tripflow_api.hotels import EXTRACT, PLAN, HotelSearch
-from tripflow_api.main import app
-from tripflow_api.preferences import encode
-from tripflow_api.schemas import RecommendationsRequest
+from src.tripflow_api.hotel_evidence import Rate, checked_rate, group_price, rate_applies, rate_quality, source_decimal, source_url
+from src.tripflow_api.hotel_enrichment import collect_fields, parse_page, read_page
+from src.tripflow_api.hotel_tools import BudgetStop, HotelTools
+from src.tripflow_api.hotels import EXTRACT, PLAN, HotelSearch
+from src.tripflow_api.main import app
+from src.tripflow_api.preferences import encode
+from src.tripflow_api.schemas import RecommendationsRequest
 
 
 KYOTO = {"city": "Киото", "countryCode": "JP", "latitude": 35.01, "longitude": 135.77}
@@ -72,7 +72,7 @@ class StageTwoTest(unittest.TestCase):
             return self.provider(request)
 
         original = httpx.AsyncClient
-        resources.enter_context(patch("tripflow_api.main.httpx.AsyncClient", side_effect=lambda **kwargs:
+        resources.enter_context(patch("src.tripflow_api.main.httpx.AsyncClient", side_effect=lambda **kwargs:
                                       original(transport=httpx.MockTransport(transport), **kwargs)))
         self.client = resources.enter_context(TestClient(app, headers={"X-Portal-Request": "1"}))
         account = self.client.post("/portal/data/login", json=self.owner).json()["account"]
@@ -461,7 +461,7 @@ class StageTwoTest(unittest.TestCase):
                     f"<img src='/front.jpg' alt='{name} фасад'>")
             return parse_page(html, url)
         body = recommendation(maxTotalRub=None, trip={**recommendation()["trip"], "destination": dest})
-        with patch("tripflow_api.hotel_enrichment.read_page", side_effect=page) as fetched:
+        with patch("src.tripflow_api.hotel_enrichment.read_page", side_effect=page) as fetched:
             result = self.hotels(body, portal=True)
             item = result["items"][0]
             self.assertEqual((item["address"], item["sourceUrl"], item["imageUrl"]),
@@ -1082,7 +1082,7 @@ class StageTwoTest(unittest.TestCase):
                 "nights": 2, "rooms": 3, "maxRoomNightRub": 8000}
         plan_bytes = len(encode(HotelTools.flash_body(PLAN, plan, 650)).encode("utf-8"))
         one_bytes = len(encode(HotelTools.flash_body(EXTRACT, one, 650)).encode("utf-8"))
-        with patch("tripflow_api.hotel_tools.MAX_FLASH_BYTES", plan_bytes + one_bytes + 140):
+        with patch("src.tripflow_api.hotel_tools.MAX_FLASH_BYTES", plan_bytes + one_bytes + 140):
             first_result = self.hotels(body)
         self.assertEqual((first_result["status"], first_result["hasMore"], len(first_result["items"])), ("partial", None, 1))
         stopped = self.diagnostics(body)
@@ -1135,7 +1135,7 @@ class StageTwoTest(unittest.TestCase):
         plan = {"destination": trip.destination.model_dump(), "conditions": [], "nights": 2, "rooms": 3,
                 "maxRoomNightRub": 8000}
         size = len(encode(HotelTools.flash_body(PLAN, plan, 650)).encode("utf-8"))
-        with patch("tripflow_api.hotel_tools.MAX_FLASH_BYTES", size):
+        with patch("src.tripflow_api.hotel_tools.MAX_FLASH_BYTES", size):
             batch = self.hotels(body)
         self.assertEqual((batch["status"], batch["items"], batch["hasMore"]), ("failed", [], None))
         report = self.diagnostics(body)
@@ -1358,7 +1358,7 @@ class HotelRateTest(unittest.TestCase):
         self.assertEqual(set(collect_fields(profile, hotel, dest, official=True)), {"website", "image"})
 
     def test_rates_currency_header_byn_abbreviation_and_unknown_surcharge(self):
-        from tripflow_api.hotel_evidence import offer_blocks
+        from src.tripflow_api.hotel_evidence import offer_blocks
         header = "Стоимость номера за сутки (BYN)"
         room = "Сингл — одноместный стандартный номер"
         for line in ("BYN 260/сут.", "260 бел. руб. за сутки", "260/сут."):
@@ -1368,9 +1368,9 @@ class HotelRateTest(unittest.TestCase):
                 proof = {"sourceUrl": "https://example.test/rates", "quote": line}
                 self.assertIsNotNone(checked_rate(rate, proof, "BY", offer=offer))
                 self.assertIsNone(checked_rate(rate, proof, "BY", offer=offer + "\nОбязательный сбор"))
-        with patch("tripflow_api.hotel_enrichment.socket.getaddrinfo",
+        with patch("src.tripflow_api.hotel_enrichment.socket.getaddrinfo",
                    return_value=[(2, 1, 6, "", ("127.0.0.1", 443))]), patch(
-                       "tripflow_api.hotel_enrichment.socket.create_connection") as socket_connect:
+                       "src.tripflow_api.hotel_enrichment.socket.create_connection") as socket_connect:
             self.assertIsNone(read_page("https://example.test/"))
             socket_connect.assert_not_called()
 
@@ -1405,7 +1405,7 @@ class HotelRateTest(unittest.TestCase):
         tool = HotelTools(None, None, None, ("account", "task"), "test")
         body = HotelTools.flash_body("Проверить тариф", {"text": "Условия и цена " * 900}, 650)
         size = len(encode(body).encode("utf-8"))
-        with patch("tripflow_api.hotel_tools.MAX_FLASH_BYTES", size), patch("tripflow_api.hotel_tools.MAX_FLASH_OUTPUT", 650):
+        with patch("src.tripflow_api.hotel_tools.MAX_FLASH_BYTES", size), patch("src.tripflow_api.hotel_tools.MAX_FLASH_OUTPUT", 650):
             tool.require_budget("flash", body, [])
             with self.assertRaises(BudgetStop) as over:
                 tool.require_budget("flash", body, [(1, "flash", 1, 0, "earlier", None)])

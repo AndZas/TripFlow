@@ -18,15 +18,13 @@ EXPOSE 8080
 ENTRYPOINT ["dotnet", "TripFlow.Backend.dll"]
 
 FROM node:24-bookworm-slim AS frontend-build
-WORKDIR /src/Frontend/TripFlow
-COPY Frontend/TripFlow/package.json Frontend/TripFlow/package-lock.json ./
+WORKDIR /src/Frontend
+COPY Frontend/package.json Frontend/package-lock.json ./
 RUN npm ci
-COPY Frontend/TripFlow/index.html Frontend/TripFlow/tsconfig.json Frontend/TripFlow/vite.config.ts ./
-COPY Frontend/TripFlow/src/ src/
-COPY Frontend/TripFlow/public/ public/
-COPY Frontend/TripFlow/mock/ mock/
+COPY Frontend/index.html Frontend/tsconfig.json Frontend/vite.config.ts ./
+COPY Frontend/src/ src/
 COPY data/destinations.json /src/data/destinations.json
 RUN npm run build
 
 FROM backend-runtime AS site
-COPY --from=frontend-build /src/Frontend/TripFlow/dist/ wwwroot/
+COPY --from=frontend-build /src/Frontend/dist/ wwwroot/

@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [City list](destinations.json) · [Rates](#trace-a-rate-back-to-a-spreadsheet)
 
-<a href="../README.md"><img width="100%" src="../docs/art/cities.svg" alt="TripFlow · Shared data"></a>
+<a href="../README.md"><img width="100%" src="../docs/art/headers/cities.svg" alt="TripFlow · Shared data"></a>
 
 **Four starter cities and the source of TripFlow’s daily rates.**
 
@@ -12,15 +12,15 @@
 
 ## One city, three representations
 
-<a href="destinations.json"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-city-mobile.svg"><img width="100%" src="../docs/art/route-city.svg" alt="A city name leads to a destination ID and a snapshot with coordinates"></picture></a>
+<a href="destinations.json"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-city-mobile.svg"><img width="100%" src="../docs/art/flows/route-city.svg" alt="A city name leads to a destination ID and a snapshot with coordinates"></picture></a>
 
-1. **Catalog row.** The top-level `destinations` array stores names in Russian. [The demos](../Frontend/TripFlow/mock/boards.ts) import the file. The [.NET project](../Backend/src/TripFlow.Backend.csproj) copies it to the output directory, where [DestinationCatalog](../Backend/src/Storage.cs) reads it.
+1. **Catalog row.** The top-level `destinations` array stores names in Russian. [The demos](../Frontend/src/mock/boards.ts) import the file. The [.NET project](../Backend/src/TripFlow.Backend.csproj) copies it to the output directory, where [DestinationCatalog](../Backend/src/Storage.cs) reads it.
 2. **Card input.** For Moscow, the editor sends `"destinationId": "ru-moscow"` inside `trip`. The backend resolves the ID and saves a snapshot with the card. Keeping that snapshot means a later catalog edit does not move an existing itinerary.
-3. **Python input.** New tasks carry the name, country code and coordinates. [FastAPI startup](../API/tripflow_api/main.py) also builds a lookup for older requests that still use `destinationId`.
+3. **Python input.** New tasks carry the name, country code and coordinates. [FastAPI startup](../API/src/tripflow_api/main.py) also builds a lookup for older requests that still use `destinationId`.
 
 ### Moscow in the shared file
 
-<a href="destinations.json"><img align="right" width="310" src="../docs/art/snapshot.svg" alt="Moscow · 55.75204° N, 37.61781° E"></a>
+<a href="destinations.json"><img align="right" width="310" src="../docs/art/cards/snapshot.svg" alt="Moscow · 55.75204° N, 37.61781° E"></a>
 
 The pin represents the city center. Search uses the city, country code and coordinates. Region names help travelers tell two cities with the same name apart.
 
@@ -43,7 +43,7 @@ C# saves the selected destination and flattens coordinates into `trip.destinatio
 
 ## Why two sources can return one city
 
-<a href="../Backend/src/DestinationSearch.cs"><img align="left" src="../docs/art/lookup.svg" width="350" alt="City, country and separate coordinate thresholds"></a>
+<a href="../Backend/src/DestinationSearch.cs"><img align="left" src="../docs/art/cards/lookup.svg" width="350" alt="City, country and separate coordinate thresholds"></a>
 
 The [first catalog](https://github.com/AndZas/TripFlow/commit/ea37226f82fec4eb5b741fd46152cc6a59a5a420) provided IDs that could be stored on cards. [City search](https://github.com/AndZas/TripFlow/commit/bb01119de696cc304b7a604e1f6571bd948d337e) added external suggestions. A provider might place its pin a few streets away from the bundled one.
 
@@ -66,11 +66,11 @@ To suppress a duplicate provider result, the server checks country and city name
 
 ## Trace a rate back to a spreadsheet
 
-<a href="rosstat-budget-reference-2026-09.json"><img align="right" src="../docs/art/reference.svg" width="350" alt="Moscow lunch metric 3606 comes from cell EG84"></a>
+<a href="rosstat-budget-reference-2026-09.json"><img align="right" src="../docs/art/cards/reference.svg" width="350" alt="Moscow lunch metric 3606 comes from cell EG84"></a>
 
-The [September 2026 snapshot](rosstat-budget-reference-2026-09.json) holds 373 territory rows. [Budget rates](../API/tripflow_api/budget_rates.py) maps Moscow to the official territory name. For lunch, metric `3606` points to column `EG`. Moscow is row `84`. The resulting quote keeps the sheet, cell, period and source URL.
+The [September 2026 snapshot](rosstat-budget-reference-2026-09.json) holds 373 territory rows. [Budget rates](../API/src/tripflow_api/budget_rates.py) maps Moscow to the official territory name. For lunch, metric `3606` points to column `EG`. Moscow is row `84`. The resulting quote keeps the sheet, cell, period and source URL.
 
-Only positive amounts from a unique matching row qualify. For a matched city, local values take precedence over regional ones. [National estimates](../API/tripflow_api/price_levels.json) use separate price factors. The demo has its own [fixed rates](../Frontend/TripFlow/mock/card.ts).
+Only positive amounts from a unique matching row qualify. For a matched city, local values take precedence over regional ones. [National estimates](../API/src/tripflow_api/price_levels.json) use separate price factors. The demo has its own [fixed rates](../Frontend/src/mock/card.ts).
 
 The snapshot records a certificate verification exception during the original download. Verify the source workbook independently before refreshing it.
 
@@ -80,7 +80,7 @@ The snapshot records a certificate verification exception during the original do
 
 Add a row with a unique ID, a two-letter country code and numeric coordinates. Run `python -m json.tool data/destinations.json` from the repository root. Check latitude and longitude order, rebuild the client and C# app, restart Python and create a test card.
 
-Keep existing IDs stable. Check [React](../Frontend/README.md), [C# search](../Backend/src/DestinationSearch.cs) and the [Python portal](../API/README.md#developer-portal). When adding cities, update the [planner examples](../Frontend/TripFlow/mock/card.ts) and [API demo catalog](../API/pages/catalog.js).
+Keep existing IDs stable. Check [React](../Frontend/README.md), [C# search](../Backend/src/DestinationSearch.cs) and the [Python portal](../API/README.md#developer-portal). When adding cities, update the [planner examples](../Frontend/src/mock/card.ts) and [API demo catalog](../API/src/pages/catalog.js).
 
 ---
 

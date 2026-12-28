@@ -16,11 +16,11 @@ import httpx
 from fastapi.testclient import TestClient
 from hotel_fixtures import HotelProvider
 
-from tripflow_api.main import app, budget_examples, recommendation_examples
-from tripflow_api.preference_model import PROMPT_VERSION, AnalysisError, parse_conditions
-from tripflow_api.preference_numbers import Quantity, quantities
-from tripflow_api.preferences import WINDOW_SECONDS
-from tripflow_api.schemas import RecommendationsRequest
+from src.tripflow_api.main import app, budget_examples, recommendation_examples
+from src.tripflow_api.preference_model import PROMPT_VERSION, AnalysisError, parse_conditions
+from src.tripflow_api.preference_numbers import Quantity, quantities
+from src.tripflow_api.preferences import WINDOW_SECONDS
+from src.tripflow_api.schemas import RecommendationsRequest
 
 
 BREAKFAST = "Обязательно завтрак до 7:00"
@@ -299,7 +299,7 @@ class PreferenceApiTest(unittest.TestCase):
         self.resources.callback(self.server.close)
         original = httpx.AsyncClient
         self.server.enter_context(patch.dict(os.environ, {"DEEPSEEK_API_KEY": key}))
-        self.server.enter_context(patch("tripflow_api.main.httpx.AsyncClient", side_effect=lambda **kwargs:
+        self.server.enter_context(patch("src.tripflow_api.main.httpx.AsyncClient", side_effect=lambda **kwargs:
                                        original(transport=httpx.MockTransport(self.transport), **kwargs)))
         self.client = self.server.enter_context(TestClient(app, headers={"X-Portal-Request": "1"}))
         self.account = self.login(self.owner)
@@ -406,7 +406,7 @@ class PreferenceApiTest(unittest.TestCase):
 
     def test_instruction_version_refreshes_cache_without_rewriting_history(self):
         legacy = recommendation()
-        with patch("tripflow_api.preferences.PROMPT_VERSION", "stage1-v6"):
+        with patch("src.tripflow_api.preferences.PROMPT_VERSION", "stage1-v6"):
             legacy_result = self.submit(legacy)
         self.assertEqual(self.submit(legacy), legacy_result)
         history = self.details(legacy["taskId"])["stages"][0]
@@ -597,7 +597,7 @@ class PreferenceApiTest(unittest.TestCase):
         self.assertEqual(self.summary()["attempts"], 1)
         db = app.state.tasks.connection
         now = int(time.time())
-        with patch("tripflow_api.preferences.time.time", return_value=now):
+        with patch("src.tripflow_api.preferences.time.time", return_value=now):
             start = now - WINDOW_SECONDS
             # Database operations must run on the application's thread (SQLite).
             portal = self.client.portal

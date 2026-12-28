@@ -2,17 +2,17 @@
 
 **English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Demo](#demo) · [Agent](#agent-setup) · [C#](#connect-to-c)
 
-<a href="../README.md"><img width="100%" src="../docs/art/mcp.svg" alt="TripFlow MCP"></a>
+<a href="../README.md"><img width="100%" src="../docs/art/headers/mcp.svg" alt="TripFlow MCP"></a>
 
 **Give an agent the tools to build a draft and check the cost.**
 
 </div>
 
-The agent discovers methods with `search` and calls them with `execute`. Open the resulting trip on the regular dashboard. When the [Amvera instance](../docs/mcp/TEACHER.md) is available, `--live` uses the published backend and a session stored in the home directory. The Python key stays on the server.
+The agent discovers methods with `search` and calls them with `execute`. Open the resulting trip on the regular dashboard. When the [Amvera instance](../docs/TEACHER.md) is available, `--live` uses the published backend and a session stored in the home directory. The Python key stays on the server.
 
 ## From a prompt to a private draft
 
-<a href="src/server.ts"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-mcp-mobile.svg"><img width="100%" src="../docs/art/route-mcp.svg" alt="An agent discovers methods, runs JavaScript in QuickJS and saves a private trip draft"></picture></a>
+<a href="src/server.ts"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-mcp-mobile.svg"><img width="100%" src="../docs/art/flows/route-mcp.svg" alt="An agent discovers methods, runs JavaScript in QuickJS and saves a private trip draft"></picture></a>
 
 1. **Discover.** The client connects over stdio. [search](src/server.ts) filters the available signatures. Try `{"query":"select"}` to find the two selection methods without changing a trip.
 2. **Execute.** [The worker](src/worker.ts) runs the supplied async function in QuickJS. The host looks up each method, validates arguments against [its schema](src/tripflow.ts) and makes the HTTP request. The script receives JSON.
@@ -21,9 +21,9 @@ The agent discovers methods with `search` and calls them with `execute`. Open th
 
 ### Check the example by hand
 
-<a href="src/demo.mjs"><img align="right" src="../docs/art/agent-card.svg" width="365" alt="July 10–15, three guests, $771 total and $429 left"></a>
+<a href="src/demo.mjs"><img align="right" src="../docs/art/cards/agent-card.svg" width="365" alt="July 10–15, three guests, $771 total and $429 left"></a>
 
-Three travelers need **15 room-nights** and **18 traveler-days**. At the [demo rates](../Frontend/TripFlow/mock/card.ts), lodging costs $352.50. Museum tickets add $19.50 and the park is free.
+Three travelers need **15 room-nights** and **18 traveler-days**. At the [demo rates](../Frontend/src/mock/card.ts), lodging costs $352.50. Museum tickets add $19.50 and the park is free.
 
 Meals and transit add $279. With a $120 reserve the group spends **$771** of **$1,200**. We use $1 = 100 RUB here. The script returns `totalRub: 77100` and `remainingRub: 42900`.
 
@@ -35,16 +35,16 @@ Use Node.js 24. From the project root install both sets of dependencies. The sou
 
 ```powershell
 npm ci --prefix MCP
-npm ci --prefix Frontend/TripFlow
+npm ci --prefix Frontend
 ```
 
-1. Double-click [Show-TripFlow.cmd](scripts/Show-TripFlow.cmd) or run `node MCP/src/demo.mjs` from the repository root. Leave the window open. The [client](src/demo.mjs) starts Vite if port 5173 is free and connects over stdio. An occupied port should already serve TripFlow.
+1. Double-click [Show-TripFlow.cmd](src/scripts/Show-TripFlow.cmd) or run `node MCP/src/demo.mjs` from the repository root. Leave the window open. The [client](src/demo.mjs) starts Vite if port 5173 is free and connects over stdio. An occupied port should already serve TripFlow.
 2. Each run creates a July 10–15, 2027 draft for three, updates preferences, selects the cheapest hotel with a known price and picks two places.
 3. Open or refresh the [demo board](http://127.0.0.1:5173/dashboards/demo). Open the plan and expenses for the $1,200 draft. Expect $771 in the equivalent ruble amount. Stopping Vite clears local drafts.
 
 ## Why expose only two tools?
 
-<a href="src/worker.ts"><img align="left" src="../docs/art/sandbox.svg" width="350" alt="24 method calls, 45 seconds and 32 MiB per invocation"></a>
+<a href="src/worker.ts"><img align="left" src="../docs/art/cards/sandbox.svg" width="350" alt="24 method calls, 45 seconds and 32 MiB per invocation"></a>
 
 [Code Mode](https://github.com/AndZas/TripFlow/commit/86e915025d30b8b24aff10c79be85951bf138a53) lets the agent discover a small set of signatures, then combine several operations in one script. A hotel comparison can filter prices inside the worker and return a single row.
 
@@ -80,7 +80,7 @@ Return only the fields you need. The script runs in QuickJS without direct acces
 
 ## What happens if a script stops?
 
-<a href="src/tripflow.ts"><img align="right" src="../docs/art/agent-write.svg" width="350" alt="updateCard reads current trip details, merges fields and sends PUT"></a>
+<a href="src/tripflow.ts"><img align="right" src="../docs/art/cards/agent-write.svg" width="350" alt="updateCard reads current trip details, merges fields and sends PUT"></a>
 
 [updateCard](src/tripflow.ts) accepts a patch, but the backend expects a complete trip. The host reads the card, merges the supplied fields and sends PUT. Two editors can overwrite each other between those calls.
 

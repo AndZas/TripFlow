@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>Разбор пожеланий</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#abb6ff"/>
+<stop offset=".54" stop-color="#ecf4ff"/>
+<stop offset="1" stop-color="#93d7e4"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)" />
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff" />
+<text x="50" y="60" font-size="16" fill="#284dc8" font-weight="700" letter-spacing="1.5">ПОЖЕЛАНИЯ</text>
+<rect x="48" y="80" width="345" height="53" rx="14" fill="#101e3f" />
+<text x="61" y="113" font-size="21" fill="#ffffff" font-weight="600" >«Рядом с метро, музеи»</text>
+<path d="M65 138V224H92 M65 170H92" fill="none" stroke="#9baee8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="92" y="151" width="295" height="39" rx="10" fill="#edf1ff" />
+<text x="105" y="177" font-size="19" fill="#284dc8" font-weight="700" >Отель</text>
+<text x="371" y="177" font-size="18" fill="#101e3f" font-weight="500" text-anchor="end">Рядом с метро</text>
+<rect x="92" y="204" width="295" height="39" rx="10" fill="#edf1ff" />
+<text x="105" y="230" font-size="19" fill="#284dc8" font-weight="700" >Места</text>
+<text x="371" y="230" font-size="18" fill="#101e3f" font-weight="500" text-anchor="end">Музеи</text>
+</svg>

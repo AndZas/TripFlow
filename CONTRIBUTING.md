@@ -16,8 +16,8 @@ Start in the repository root unless a row specifies a directory.
 
 | Area | How to check it |
 |---|---|
-| [React](Frontend/README.md) | Run `npm ci --prefix Frontend/TripFlow` and `npm run build --prefix Frontend/TripFlow`. Try the flow on wide and narrow screens and with a keyboard. |
-| [Portable demo](Frontend/README.md#builds) | After installing the frontend dependencies, run `npm run build:demo --prefix Frontend/TripFlow` and `node Frontend/TripFlow/portable-dist/server.mjs`. Test sign-in and a budget estimate offline. |
+| [React](Frontend/README.md) | Run `npm ci --prefix Frontend` and `npm run build --prefix Frontend`. Try the flow on wide and narrow screens and with a keyboard. |
+| [Portable demo](Frontend/README.md#builds) | After installing the frontend dependencies, run `npm run build:demo --prefix Frontend` and `node Frontend/portable-dist/server.mjs`. Test sign-in and a budget estimate offline. |
 | [Backend](Backend/README.md) | Run `dotnet build Backend/src/TripFlow.Backend.csproj` and `node --test Backend/tests/planning.test.mjs`. The integration test needs Docker. |
 | [Python](API/README.md#tests) | In `API/`, run `python -m pip install -r requirements.txt` and `python -m unittest discover -s tests -v`. |
 | [MCP](MCP/README.md) | In `MCP/`, run `npm ci`, `npm run check` and `npm test`. |

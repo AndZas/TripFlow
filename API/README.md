@@ -1,14 +1,14 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Live portal](https://tripflow-api-x1p5.onrender.com/portal) · [OpenAPI](https://tripflow-api-x1p5.onrender.com/openapi.json) · [Contract](../docs/api/CONTRACT.md)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [Live portal](https://tripflow-api-x1p5.onrender.com/portal) · [OpenAPI](https://tripflow-api-x1p5.onrender.com/openapi.json) · [Contract](../docs/CONTRACT.md)
 
-<a href="https://andzas.github.io/TripFlow/api/"><img width="100%" src="../docs/art/api.svg" alt="TripFlow API"></a>
+<a href="https://andzas.github.io/TripFlow/api/"><img width="100%" src="../docs/art/headers/api.svg" alt="TripFlow API"></a>
 
 **Find a room, check its price and estimate the rest of the trip.**
 
 <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="../docs/art/portal.svg" alt="Explore the API"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/#console"><img width="186" src="../docs/art/console.svg" alt="JSON console"></a> &nbsp; <a href="https://tripflow-api-x1p5.onrender.com/docs"><img width="186" src="../docs/art/swagger.svg" alt="Swagger UI"></a>
 
-[![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![FastAPI](https://img.shields.io/badge/FastAPI-1.3.0-3154cb)](tripflow_api/main.py) [![Python](https://img.shields.io/badge/Python-3.13-12685b)](requirements.txt) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](../LICENSE)
+[![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![FastAPI](https://img.shields.io/badge/FastAPI-1.3.0-3154cb)](src/tripflow_api/main.py) [![Python](https://img.shields.io/badge/Python-3.13-12685b)](requirements.txt) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](../LICENSE)
 
 [Try it](#browser-demo) · [Retries](#why-a-retry-is-safe) · [Search](#search-and-evidence) · [HTTP](#task-lifecycle) · [Python](#python-client) · [Setup](#local-setup) · [Metrics](#metrics) · [Tests](#tests) · [Release](#release) · [Gallery](#portal-gallery)
 
@@ -16,7 +16,7 @@
 
 ## Browser demo
 
-<a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/console-card.svg" width="365" alt="Excerpt from a completed budget task"></a>
+<a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/cards/console-card.svg" width="365" alt="Excerpt from a completed budget task"></a>
 
 1. [Open the builder](https://andzas.github.io/TripFlow/api/). The sample trip to Moscow is ready. Select the Boulevard House hotel and a museum, then calculate the daily expenses.
 2. Expand the JSON panel and open the request in the console. Change `budgetRub`, send POST and check GET. If the task is `pending`, retry in two seconds.
@@ -24,17 +24,17 @@
 
 <br clear="both">
 
-The [browser simulator](pages/README.md) runs the Russian portal UI with four cities, local keyword rules and sample prices. Its keys, users and task history belong to the current tab. The [live service](https://tripflow-api-x1p5.onrender.com/portal) uses FastAPI, Pydantic, HTTPX and SQLite or PostgreSQL. It may sleep between requests. [Check service health](https://tripflow-api-x1p5.onrender.com/health).
+The [browser simulator](src/pages/README.md) runs the Russian portal UI with four cities, local keyword rules and sample prices. Its keys, users and task history belong to the current tab. The [live service](https://tripflow-api-x1p5.onrender.com/portal) uses FastAPI, Pydantic, HTTPX and SQLite or PostgreSQL. It may sleep between requests. [Check service health](https://tripflow-api-x1p5.onrender.com/health).
 
 ## Why a retry is safe
 
-<a href="tripflow_api/tasks.py"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-api-mobile.svg"><img width="100%" src="../docs/art/route-api.svg" alt="Validate a request, identify its owner and task, run the correct handler and read the result"></picture></a>
+<a href="src/tripflow_api/tasks.py"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-api-mobile.svg"><img width="100%" src="../docs/art/flows/route-api.svg" alt="Validate a request, identify its owner and task, run the correct handler and read the result"></picture></a>
 
 The hotel request reached the server, but the client lost the response. Should it start over? Follow `moscow-hotels-001` from the [request example](#hotel-request).
 
-1. **Validate.** FastAPI parses the body with Pydantic. [accept_task](tripflow_api/main.py) passes the authenticated client, operation and validated request to the store.
-2. **Claim the ID.** [TaskStore.accept](tripflow_api/tasks.py) inserts the normalized payload under `(client_id, task_id)` in a transaction. If the ID already exists for that client, it compares both the operation and the payload.
-3. **Dispatch once.** Only a new row schedules a background run from that POST. `TaskStore.run` reads the stored handler version and routes the job to `run_hotels`, `run_attractions` or `run_budget`. [Metrics](tripflow_api/portal_metrics.py) follow the same task.
+1. **Validate.** FastAPI parses the body with Pydantic. [accept_task](src/tripflow_api/main.py) passes the authenticated client, operation and validated request to the store.
+2. **Claim the ID.** [TaskStore.accept](src/tripflow_api/tasks.py) inserts the normalized payload under `(client_id, task_id)` in a transaction. If the ID already exists for that client, it compares both the operation and the payload.
+3. **Dispatch once.** Only a new row schedules a background run from that POST. `TaskStore.run` reads the stored handler version and routes the job to `run_hotels`, `run_attractions` or `run_budget`. [Metrics](src/tripflow_api/portal_metrics.py) follow the same task.
 4. **Read back.** Follow `Location` with the same account. While the result is null, wait for `Retry-After`. Once the outer status is `completed`, inspect the requested category or budget to see whether it succeeded.
 
 | Try this in the [console](https://andzas.github.io/TripFlow/api/#console) | Expected response |
@@ -51,17 +51,17 @@ The hotel request reached the server, but the client lost the response. Should i
 
 ### From a sentence to a filter
 
-<a href="tripflow_api/preferences.py"><img align="right" src="../docs/art/filter.svg" width="365" alt="A preference tied to its source phrase"></a>
+<a href="src/tripflow_api/preferences.py"><img align="left" src="../docs/art/cards/filter.svg" width="365" alt="A preference tied to its source phrase"></a>
 
-“We need a room near the metro and want to visit museums.” The [parser](tripflow_api/preferences.py) separates lodging from activities and attaches the original quote to each condition.
+“We need a room near the metro and want to visit museums.” The [parser](src/tripflow_api/preferences.py) separates lodging from activities and attaches the original quote to each condition.
 
-[Numeric checks](tripflow_api/preference_numbers.py) catch mistakes such as interpreting a nightly price as a trip total. A failed check allows one more attempt. The two searches can share a [preference analysis](tripflow_api/preference_model.py) within an account.
+[Numeric checks](src/tripflow_api/preference_numbers.py) catch mistakes such as interpreting a nightly price as a trip total. A failed check allows one more attempt. The two searches can share a [preference analysis](src/tripflow_api/preference_model.py) within an account.
 
 <br clear="both">
 
 ### What counts as a hotel price?
 
-<a href="../docs/api/images/results.png"><img align="right" src="../docs/art/rate.svg" width="365" alt="Group cost compared with the target and ceiling"></a>
+<a href="../docs/images/api/results.png"><img align="right" src="../docs/art/cards/rate.svg" width="365" alt="Group cost compared with the target and ceiling"></a>
 
 Two travelers staying three nights need six room-nights under TripFlow’s one-room-per-person rule. At $42.20 per night the quote is **$253.20**.
 
@@ -71,11 +71,11 @@ A discount or a hostel bed is insufficient evidence for a private room. The serv
 
 <br clear="both">
 
-[Search](tripflow_api/hotels.py) · [Evidence](tripflow_api/hotel_evidence.py) · [Time limits](tripflow_api/hotel_timing.py) · [Comparable rates](tripflow_api/hotel_market.py)
+[Search](src/tripflow_api/hotels.py) · [Evidence](src/tripflow_api/hotel_evidence.py) · [Time limits](src/tripflow_api/hotel_timing.py) · [Comparable rates](src/tripflow_api/hotel_market.py)
 
 ### How much will a visit cost?
 
-The [places pipeline](tripflow_api/attractions.py) combines [web search](tripflow_api/attraction_web.py) and a Geoapify fallback. Each item carries a source. An address, coordinates, image or price may be missing.
+The [places pipeline](src/tripflow_api/attractions.py) combines [web search](src/tripflow_api/attraction_web.py) and a Geoapify fallback. Each item carries a source. An address, coordinates, image or price may be missing.
 
 | Quote | Cost for two |
 |---|---|
@@ -84,15 +84,15 @@ The [places pipeline](tripflow_api/attractions.py) combines [web search](tripflo
 | `amountRub: 0` | Confirmed free entry |
 | `price: null` | Unknown. The trip total is a lower bound. |
 
-A zero ceiling admits confirmed free places only. A positive ceiling can include an unknown ticket price. [Ticket schema](../docs/api/BACKEND-HANDOFF.md#admissionpricequote) · [Place detail](../docs/api/images/places.png)
+A zero ceiling admits confirmed free places only. A positive ceiling can include an unknown ticket price. [Ticket schema](../docs/BACKEND-HANDOFF.md#admissionpricequote) · [Place detail](../docs/images/api/places.png)
 
 ## Who owns a running hotel search?
 
-<a href="tripflow_api/tasks.py"><img align="left" src="../docs/art/lease.svg" width="350" alt="An 18-second lease renews every six seconds"></a>
+<a href="src/tripflow_api/tasks.py"><img align="left" src="../docs/art/cards/lease.svg" width="350" alt="An 18-second lease renews every six seconds"></a>
 
-[Hotel search](https://github.com/AndZas/TripFlow/commit/5972a44f31ca4d388f719605eda69aaaeb312b04) can outlive an HTTP connection. [TaskStore](tripflow_api/tasks.py) claims one of **three** database slots and marks the task with the same temporary token. It renews both records every six seconds. Only the current holder can write a result.
+[Hotel search](https://github.com/AndZas/TripFlow/commit/5972a44f31ca4d388f719605eda69aaaeb312b04) can outlive an HTTP connection. [TaskStore](src/tripflow_api/tasks.py) claims one of **three** database slots and marks the task with the same temporary token. It renews both records every six seconds. Only the current holder can write a result.
 
-If a process stops, the lease expires after 18 seconds without renewal. [Recovery](tripflow_api/main.py) scans every two seconds for eligible work. Another worker can continue within the original [58-second time limit](tripflow_api/hotel_tools.py). Restarting the process does not reset that clock.
+If a process stops, the lease expires after 18 seconds without renewal. [Recovery](src/tripflow_api/main.py) scans every two seconds for eligible work. Another worker can continue within the original [58-second time limit](src/tripflow_api/hotel_tools.py). Restarting the process does not reset that clock.
 
 <br clear="both">
 
@@ -106,11 +106,11 @@ The [portal](https://tripflow-api-x1p5.onrender.com/portal) has its own integrat
 4. Select or skip lodging, mark places and calculate the estimate. The builder also supports an estimate before any selections.
 5. Inspect the JSON panel and find the task ID in the task log.
 
-The builder uses a session. For an external client, issue a key from the access key panel. Copy the full key once and store it on your server. Reissuing invalidates the previous key. [Roles and access](../docs/api/PORTAL.md#заявки-и-роли) · [Storage](tripflow_api/portal_store.py)
+The builder uses a session. For an external client, issue a key from the access key panel. Copy the full key once and store it on your server. Reissuing invalidates the previous key. [Roles and access](../docs/PORTAL.md#заявки-и-роли) · [Storage](src/tripflow_api/portal_store.py)
 
 ## Expense estimate
 
-<a href="../docs/api/images/budget.png"><img align="right" src="../docs/art/breakdown.svg" width="365" alt="$505.66 in additional expenses"></a>
+<a href="../docs/images/api/budget.png"><img align="right" src="../docs/art/cards/breakdown.svg" width="365" alt="$505.66 in additional expenses"></a>
 
 Two people spend May 10–13 in Moscow. The stay lasts **three nights**. Daily costs cover **four days**. A group budget of $960.01 gives a 10% reserve of **$96.01**, rounded up to the next whole ruble.
 
@@ -118,11 +118,11 @@ The four expense fields total **$505.66**. C# adds lodging at $253.20 and any kn
 
 <br clear="both">
 
-Confirmed breakfast affects food costs from the day after check-in. DeepSeek proposes spending patterns and [Python](tripflow_api/budget.py) checks rates and calculates amounts. Missing required evidence produces `failed` and `expenses: null`. [Budget request](../docs/api/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора) · [Response](../docs/api/BACKEND-HANDOFF.md#4-итоговый-результат-бюджета)
+Confirmed breakfast affects food costs from the day after check-in. DeepSeek proposes spending patterns and [Python](src/tripflow_api/budget.py) checks rates and calculates amounts. Missing required evidence produces `failed` and `expenses: null`. [Budget request](../docs/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора) · [Response](../docs/BACKEND-HANDOFF.md#4-итоговый-результат-бюджета)
 
 ## Task lifecycle
 
-<a href="../docs/api/BACKEND-HANDOFF.md"><img align="right" src="../docs/art/request.svg" width="365" alt="Submit a search, then poll its task"></a>
+<a href="../docs/BACKEND-HANDOFF.md"><img align="left" src="../docs/art/cards/request.svg" width="365" alt="Submit a search, then poll its task"></a>
 
 Use `X-API-Key` for all three routes. Persist each ID and request body before sending. Start a separate task for each category, then a third task after selection.
 
@@ -181,7 +181,7 @@ A GET can return a pending task.
 
 When `completed`, read `result.results.hotels`. Keep available items on `partial`. For places use another ID, change `targets` to `attractions`, remove `targetHotelTotalRub` and set an appropriate per-visit ceiling for the group.
 
-[Full response](../docs/api/BACKEND-HANDOFF.md#2-итоговый-результат-подбора) · [Selection payload](../docs/api/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора)
+[Full response](../docs/BACKEND-HANDOFF.md#2-итоговый-результат-подбора) · [Selection payload](../docs/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора)
 
 ### Completed budget
 
@@ -218,15 +218,15 @@ The outer status tells you when to read the result. Check the inner status to se
 |---|---|
 | Lost POST response | Retry the same ID with the same operation and normalized body. Expect `202`. |
 | New budget with an old ID | Expect `409 TASK_ID_CONFLICT`. Keep the original task and use a new ID. |
-| Process restarted | Resume GET at the stored path. [TaskStore](tripflow_api/tasks.py) recovers unfinished work. |
+| Process restarted | Resume GET at the stored path. [TaskStore](src/tripflow_api/tasks.py) recovers unfinished work. |
 | Need more options | Send a new ID, the full refinement and all previously shown IDs in this category. |
 | Measuring reuse | Repeat the same inputs with a new ID in the same account. Polling the original ID reads its saved result. |
 
-Profile B can reuse complete hotel batches for 30 minutes and some incomplete ones for two minutes. Successful nonempty place searches and completed estimates use a 30-minute window. Verified city rates can last six hours. [Cache policy](../docs/api/EXTERNAL_APIS.md#когда-используется-кэш) · [Tests](tests/test_search_optimization.py)
+Profile B can reuse complete hotel batches for 30 minutes and some incomplete ones for two minutes. Successful nonempty place searches and completed estimates use a 30-minute window. Verified city rates can last six hours. [Cache policy](../docs/EXTERNAL_APIS.md#когда-используется-кэш) · [Tests](tests/test_search_optimization.py)
 
 ## Compare a retry with a cache hit
 
-<a href="tests/test_polling.py"><img align="right" src="../docs/art/scope.svg" width="350" alt="The same payload returns 202 while a changed budget conflicts"></a>
+<a href="tests/test_polling.py"><img align="right" src="../docs/art/cards/scope.svg" width="350" alt="The same payload returns 202 while a changed budget conflicts"></a>
 
 A second POST with the same ID tests **identity**. There is only one stored task. Changing the budget under that ID conflicts before the service starts another search.
 
@@ -298,13 +298,13 @@ with httpx.Client(
 
 </details>
 
-Restarting this snippet creates a fresh ID. The [C# client](../Backend/README.md#python-integration) persists each ID with the card version and applies a result once. [Sequence diagram](../docs/api/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы)
+Restarting this snippet creates a fresh ID. The [C# client](../Backend/README.md#python-integration) persists each ID with the card version and applies a result once. [Sequence diagram](../docs/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы)
 
 ## Where the task lives
 
-<a href="tripflow_api/database.py"><img align="left" src="../docs/art/api-store.svg" width="350" alt="SQLite locally or PostgreSQL on Render, keyed by client and task"></a>
+<a href="src/tripflow_api/database.py"><img align="left" src="../docs/art/cards/api-store.svg" width="350" alt="SQLite locally or PostgreSQL on Render, keyed by client and task"></a>
 
-The [database adapter](tripflow_api/database.py) lets the same task store run on a laptop and on a hosted instance. Without `DATABASE_URL` the local service uses `.state/tasks.sqlite3`. On Render, [startup](tripflow_api/main.py) requires a persistent PostgreSQL connection.
+The [database adapter](src/tripflow_api/database.py) lets the same task store run on a laptop and on a hosted instance. Without `DATABASE_URL` the local service uses `.state/tasks.sqlite3`. On Render, [startup](src/tripflow_api/main.py) requires a persistent PostgreSQL connection.
 
 The Python store owns provider work, diagnostics and portal accounts. The [application database](../Backend/src/PostgresStore.cs) owns people, boards and votes. A portal key identifies an integration account. It cannot grant membership on a board.
 
@@ -337,9 +337,11 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 
 Wait for `healthy`. Open the [portal](http://127.0.0.1:8000/portal), [Swagger](http://127.0.0.1:8000/docs) or [schema](http://127.0.0.1:8000/openapi.json). Apply environment changes with `docker compose up -d --force-recreate api`. Use `docker compose down` to stop while keeping the volume.
 
+To run without Docker, install the [dependencies](requirements.txt) in a virtual environment. From `API/` run `python -m uvicorn src.tripflow_api.main:app --host 127.0.0.1 --port 8000`. Export settings in your shell first. This command does not load `.env` automatically.
+
 ## Metrics
 
-<a href="../docs/api/images/events.png"><img align="right" src="../docs/art/metrics.svg" width="365" alt="Three places returned with six of twelve fields populated"></a>
+<a href="../docs/images/api/events.png"><img align="right" src="../docs/art/cards/metrics.svg" width="365" alt="Three places returned with six of twelve fields populated"></a>
 
 The sample search returned **3 of 3** places. Two include an address, coordinates and a photo. None has a price. That gives **6 of 12 fields** and 50% coverage, even though the count reached 100%.
 
@@ -347,7 +349,7 @@ Filter anomalies by city and operation, then match the ID in the task log. The c
 
 <br clear="both">
 
-[Metrics guide](../docs/api/PORTAL.md#метрики-и-отклонения) · [Implementation](tripflow_api/portal_metrics.py) · [Task log](../docs/api/images/tasks.png)
+[Metrics guide](../docs/PORTAL.md#метрики-и-отклонения) · [Implementation](src/tripflow_api/portal_metrics.py) · [Task log](../docs/images/api/tasks.png)
 
 ### Troubleshooting
 
@@ -380,7 +382,7 @@ The [Dockerfile](Dockerfile) needs the repository root as its build context to i
 
 ## Release
 
-1. Check `git status -sb` and `git fetch origin`. Compare the tested main commit with [deploy/api](https://github.com/AndZas/TripFlow/tree/deploy/api). Match [main.py](tripflow_api/main.py) to OpenAPI.
+1. Check `git status -sb` and `git fetch origin`. Compare the tested main commit with [deploy/api](https://github.com/AndZas/TripFlow/tree/deploy/api). Match [main.py](src/tripflow_api/main.py) to OpenAPI.
 2. For an approved release, update the local release branch to its remote tip, merge the tested commit and verify the resulting tree before pushing.
 3. A push may trigger deployment. For preparation only, see [Render’s skip mechanism](https://render.com/docs/deploys#skipping-an-auto-deploy). Documentation can stay on `main`.
 4. For manual deployment, check the SHA, deploy the latest commit, wait for **Live** and verify health, version, one search, one estimate and the portal log.
@@ -389,16 +391,16 @@ The [Dockerfile](Dockerfile) needs the repository root as its build context to i
 
 The [catalog survey](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/data-source-survey/README.md) found coordinates and addresses for 100 Geoapify entries, websites for 27 and photos for three. None supplied numeric room rates or availability. This is why the service verifies location and prices independently. The [DeepSeek trial](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/deepseek-web-trip/report.md) compares search limits and actual usage across two runs.
 
-Detailed technical notes are in Russian. [Architecture](../docs/api/ARCHITECTURE.md) · [Contract](../docs/api/CONTRACT.md) · [Examples](../docs/api/BACKEND-HANDOFF.md) · [Scenarios](../docs/api/SCENARIOS.md) · [Provider limits](../docs/api/EXTERNAL_APIS.md) · [Research](../docs/history.md)
+Detailed technical notes are in Russian. [Architecture](../docs/ARCHITECTURE.md) · [Contract](../docs/CONTRACT.md) · [Examples](../docs/BACKEND-HANDOFF.md) · [Scenarios](../docs/SCENARIOS.md) · [Provider limits](../docs/EXTERNAL_APIS.md) · [Research](../docs/history.md)
 
 ## Portal gallery
 
 Open an individual capture from the test environment. Prices and counters are illustrative. TripFlow does not book rooms or tickets.
 
-- **Access**　[Sign in](../docs/api/images/login.png) · [Account](../docs/api/images/access.png) · [Keys](../docs/api/images/keys.png)
-- **Builder**　[Trip](../docs/api/images/example.png) · [Filters](../docs/api/images/builder.png) · [Mobile](../docs/api/images/mobile.png) · [Hotels](../docs/api/images/results.png) · [Places](../docs/api/images/places.png) · [Budget](../docs/api/images/budget.png)
-- **Requests**　[Console](../docs/api/images/api-console.png) · [Swagger](../docs/api/images/swagger.png) · [POST](../docs/api/images/swagger-request.png)
-- **Monitoring**　[Tasks](../docs/api/images/tasks.png) · [Metrics](../docs/api/images/metrics.png) · [Anomalies](../docs/api/images/events.png)
+- **Access**　[Sign in](../docs/images/api/login.png) · [Account](../docs/images/api/access.png) · [Keys](../docs/images/api/keys.png)
+- **Builder**　[Trip](../docs/images/api/example.png) · [Filters](../docs/images/api/builder.png) · [Mobile](../docs/images/api/mobile.png) · [Hotels](../docs/images/api/results.png) · [Places](../docs/images/api/places.png) · [Budget](../docs/images/api/budget.png)
+- **Requests**　[Console](../docs/images/api/api-console.png) · [Swagger](../docs/images/api/swagger.png) · [POST](../docs/images/api/swagger-request.png)
+- **Monitoring**　[Tasks](../docs/images/api/tasks.png) · [Metrics](../docs/images/api/metrics.png) · [Anomalies](../docs/images/api/events.png)
 
 [↑ Back to demo](#browser-demo)
 

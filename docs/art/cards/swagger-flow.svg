@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>SWAGGER   /   FIRST BOARD</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#f6af88"/>
+<stop offset=".54" stop-color="#fff1d8"/>
+<stop offset="1" stop-color="#dfc3aa"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)"/>
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff"/>
+<text x="51" y="63" font-size="17" fill="#813e22" font-weight="700" letter-spacing="1.25">SWAGGER   /   FIRST BOARD</text>
+<g transform="translate(361 42) scale(0.62)">
+<path d="M21 13a10 10 0 1 1 -20 0 10 10 0 1 1 20 0M19 20l18 18M30 31l6 -6M25 26l4 -4" stroke="#813e22" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(50 83) scale(1)">
+<rect x="0" y="0" width="340" height="35" rx="8" fill="#f6f7fa"/>
+<rect x="0" y="0" width="75" height="35" rx="8" fill="#d3f0e2"/>
+<text x="37" y="23" font-size="16" fill="#174d3e" font-weight="700" text-anchor="middle">GET</text>
+<text x="90" y="24" font-size="19" fill="#112344" font-weight="500" >/api/health</text>
+</g>
+<g transform="translate(50 124) scale(1)">
+<rect x="0" y="0" width="340" height="35" rx="8" fill="#f6f7fa"/>
+<rect x="0" y="0" width="75" height="35" rx="8" fill="#ffdfc5"/>
+<text x="37" y="23" font-size="16" fill="#813e22" font-weight="700" text-anchor="middle">POST</text>
+<text x="90" y="24" font-size="19" fill="#112344" font-weight="500" >/api/auth/login</text>
+</g>
+<g transform="translate(50 165) scale(1)">
+<rect x="0" y="0" width="340" height="35" rx="8" fill="#f6f7fa"/>
+<rect x="0" y="0" width="75" height="35" rx="8" fill="#d3f0e2"/>
+<text x="37" y="23" font-size="16" fill="#174d3e" font-weight="700" text-anchor="middle">GET</text>
+<text x="90" y="24" font-size="19" fill="#112344" font-weight="500" >/api/auth/me</text>
+<g transform="translate(306 7) scale(0.5)">
+<path d="M6 16h28v21H6ZM11 15v-4a9 9 0 0 1 18 0v4M20 24v5" stroke="#813e22" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(50 206) scale(1)">
+<rect x="0" y="0" width="340" height="35" rx="8" fill="#f6f7fa"/>
+<rect x="0" y="0" width="75" height="35" rx="8" fill="#ffdfc5"/>
+<text x="37" y="23" font-size="16" fill="#813e22" font-weight="700" text-anchor="middle">POST</text>
+<text x="90" y="24" font-size="19" fill="#112344" font-weight="500" >/api/dashboards</text>
+<g transform="translate(306 7) scale(0.5)">
+<path d="M6 16h28v21H6ZM11 15v-4a9 9 0 0 1 18 0v4M20 24v5" stroke="#813e22" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+</svg>

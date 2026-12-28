@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>Один голос для двух версий</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#f6af88"/>
+<stop offset=".54" stop-color="#fff1d8"/>
+<stop offset="1" stop-color="#dfc3aa"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)" />
+<rect x="28" y="22" width="384" height="239" rx="20" fill="#ffffff" />
+<text x="50" y="60" font-size="16" fill="#142747" font-weight="700" letter-spacing="1.5">ГОЛОС МАКСИМА</text>
+<rect x="276" y="38" width="113" height="34" rx="17" fill="#ffe7ed" />
+<path transform="translate(-12 0)" d="M312 65C310 63 300 57 300 51a6.5 6.5 0 0 1 12 -3a6.5 6.5 0 0 1 12 3C324 57 314 63 312 65Z" fill="#fa2857" />
+<text x="372" y="62" font-size="18" fill="#142747" font-weight="700" text-anchor="end">1 → 1</text>
+<path d="M70 105V215" fill="none" stroke="#ced5df" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(70 107)" >
+<circle cx="0" cy="0" r="18" fill="#142747" />
+<text x="0" y="6" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">v3</text>
+<text x="34" y="7" font-size="20" fill="#142747" font-weight="600" >Голос принят</text>
+</g>
+<g transform="translate(70 160)" >
+<circle cx="0" cy="0" r="18" fill="#ffd159" />
+<text x="0" y="6" font-size="16" fill="#142747" font-weight="700" text-anchor="middle">v4</text>
+<text x="34" y="7" font-size="20" fill="#142747" font-weight="600" >Анна меняет отель</text>
+</g>
+<g transform="translate(70 213)" >
+<circle cx="0" cy="0" r="18" fill="#144b3e" />
+<text x="0" y="6" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">v4</text>
+<text x="34" y="7" font-size="20" fill="#142747" font-weight="600" >Максим подтверждает</text>
+</g>
+</svg>

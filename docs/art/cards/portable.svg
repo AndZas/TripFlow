@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>PORTABLE BUILD</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#a8d7ce"/>
+<stop offset=".54" stop-color="#f1f8d7"/>
+<stop offset="1" stop-color="#9bcca9"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)"/>
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff"/>
+<text x="51" y="63" font-size="17" fill="#174d3e" font-weight="700" letter-spacing="1.25">PORTABLE BUILD</text>
+<g transform="translate(361 42) scale(0.62)">
+<path d="M20 3v23M10 16l10 10 10 -10M3 27v9h34v-9" stroke="#174d3e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<rect x="50" y="84" width="340" height="43" rx="9" fill="#dff5c6"/>
+<path d="M66 97h9l4 4h12v14H66Z M66 104h25" stroke="#174d3e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<text x="105" y="112" font-size="21" fill="#174d3e" font-weight="600" >portable-dist/</text>
+<path d="M78 127V224H98 M78 151H98 M78 187H98" stroke="#87b7a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<text x="110" y="157" font-size="19" fill="#112344" font-weight="600" >site/</text>
+<text x="381" y="157" font-size="17" fill="#51627c" font-weight="500" text-anchor="end">Web app</text>
+<text x="110" y="193" font-size="19" fill="#112344" font-weight="600" >server.mjs</text>
+<text x="381" y="193" font-size="17" fill="#51627c" font-weight="500" text-anchor="end">Local server</text>
+<text x="110" y="229" font-size="19" fill="#112344" font-weight="600" >licenses/</text>
+<text x="381" y="229" font-size="17" fill="#51627c" font-weight="500" text-anchor="end">Licenses</text>
+</svg>

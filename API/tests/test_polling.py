@@ -13,8 +13,8 @@ from fastapi.testclient import TestClient
 from hotel_fixtures import HotelProvider
 from test_hotels import isolated_test_url
 
-from tripflow_api.main import app, budget_examples, recommendation_examples
-from tripflow_api.schemas import BudgetRequest
+from src.tripflow_api.main import app, budget_examples, recommendation_examples
+from src.tripflow_api.schemas import BudgetRequest
 
 
 class PollingTest(unittest.TestCase):
@@ -32,7 +32,7 @@ class PollingTest(unittest.TestCase):
         }))
         original = httpx.AsyncClient
         self.hotel_provider = HotelProvider()
-        self.resources.enter_context(patch("tripflow_api.main.httpx.AsyncClient", side_effect=lambda **kwargs:
+        self.resources.enter_context(patch("src.tripflow_api.main.httpx.AsyncClient", side_effect=lambda **kwargs:
                                            original(transport=httpx.MockTransport(self.hotel_provider), **kwargs)))
         self.client = self.resources.enter_context(TestClient(app))
         self.client.headers["X-Portal-Request"] = "1"
@@ -112,7 +112,7 @@ class PollingTest(unittest.TestCase):
         self.assertFalse(any("portal" in p for p in self.client.get("/openapi.json").json()["paths"]))
 
     def test_metrics_quality_zero_and_missing(self):
-        from tripflow_api.portal_metrics import aggregate, describe, issues
+        from src.tripflow_api.portal_metrics import aggregate, describe, issues
         body = recommendation_examples["attractions"]["value"]
         batch = {"status": "succeeded", "items": [
             {"price": 0, "address": "Park", "coordinates": {"latitude": 10, "longitude": 20}},
@@ -411,7 +411,7 @@ class PollingTest(unittest.TestCase):
         example = budget_examples["budget"]["value"]
         self.hotel_provider.budget_bad_quote = True
         # A bad quote cannot be used when the country has no statistical fallback.
-        with patch("tripflow_api.budget.national_estimates", return_value=[]):
+        with patch("src.tripflow_api.budget.national_estimates", return_value=[]):
             accepted = self.client.post("/v1/budget", json=dict(example, taskId=uuid4().hex), headers=key)
             result = self.client.get(accepted.headers["Location"], headers=key).json()["result"]
         self.assertEqual(result["status"], "failed")

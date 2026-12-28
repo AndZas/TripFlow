@@ -1,6 +1,6 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [Overview](https://andzas.github.io/TripFlow/) · [API guide](API/README.md) · [Report an issue](https://github.com/AndZas/TripFlow/issues/new/choose)
+**English** · [Русский](README.ru.md) · [Overview](https://andzas.github.io/TripFlow/) · [Docs](docs/README.md) · [API guide](API/README.md) · [Report an issue](https://github.com/AndZas/TripFlow/issues/new/choose)
 
 <a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/tripflow.svg" alt="TripFlow"></a>
 
@@ -22,7 +22,7 @@
 
 <sub>Illustrative USD amounts throughout this tour use $1 = 100 RUB. The app and API use whole rubles.</sub>
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/vote.svg" width="365" alt="Two Moscow plans with group budgets and votes"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/cards/vote.svg" width="365" alt="Two Moscow plans with group budgets and votes"></a>
 
 **Five nights or a weekend?** Anna has $750 for two people. Max would rather spend a weekend by the river. They can put both ideas on the same board and see who prefers which.
 
@@ -34,7 +34,7 @@
 
 ### Keep the hotel, explore more places
 
-<a href="docs/images/hotel.png"><img align="left" src="docs/art/stay.svg" width="365" alt="Two rooms at $27 for five nights"></a>
+<a href="docs/images/hotel.png"><img align="left" src="docs/art/cards/stay.svg" width="365" alt="Two rooms at $27 for five nights"></a>
 
 Pick the hotel at **$27 per room per night**. Two rooms for five nights cost **$270**. Ask for more options whenever you like. Your selection stays in place.
 
@@ -46,7 +46,7 @@ Add the city museum at $6.50 per person and a free walk through Muzeon Park. A g
 
 ### Check the total, then vote
 
-<a href="docs/images/budget.png"><img align="right" src="docs/art/sum.svg" width="365" alt="$544 for two travelers"></a>
+<a href="docs/images/budget.png"><img align="right" src="docs/art/cards/sum.svg" width="365" alt="$544 for two travelers"></a>
 
 Five nights mean six days of meals and local travel. With tickets and a 10% reserve, the total comes to **$544**. That leaves **$206**. Travel to the city is separate.
 
@@ -61,19 +61,19 @@ Publish your plan. Switch to Max, join the board and vote. If the author edits t
 
 ## Inside the API
 
-<a href="https://andzas.github.io/TripFlow/api/#console"><img align="left" src="docs/art/request.svg" width="365" alt="From POST to a completed task"></a>
+<a href="https://andzas.github.io/TripFlow/api/#console"><img align="left" src="docs/art/cards/request.svg" width="365" alt="From POST to a completed task"></a>
 
 C# creates separate tasks for hotels and places. FastAPI checks sources and returns prices. After selection, a third task estimates everyday expenses. C# checks the card version and adds lodging and tickets once.
 
 [Open the API console](https://andzas.github.io/TripFlow/api/#console) to edit JSON and try a conflicting task ID. The simulator runs entirely in your tab.
 
-[API walkthrough](API/README.md) · [HTTP contract](docs/api/CONTRACT.md) · [Research](docs/history.md)
+[API walkthrough](API/README.md) · [HTTP contract](docs/CONTRACT.md) · [Research](docs/history.md)
 
 <br clear="both">
 
 ## Let an agent plan for three
 
-<a href="MCP/README.md"><img align="right" src="docs/art/agent-card.svg" width="365" alt="A private draft for three costs $771 and leaves $429"></a>
+<a href="MCP/README.md"><img align="right" src="docs/art/cards/agent-card.svg" width="365" alt="A private draft for three costs $771 and leaves $429"></a>
 
 **What if a third friend joins?** The [local MCP demo](MCP/README.md#demo) creates a separate draft for July 10–15. The agent picks the cheapest hotel with a known price, a museum and a free park.
 
@@ -85,7 +85,7 @@ That leaves **$429** of the **$1,200** budget. Open the board, swap the hotel an
 
 ## From city to estimate
 
-<a href="#code-map"><picture><source media="(max-width: 640px)" srcset="docs/art/route-trip-mobile.svg"><img width="100%" src="docs/art/route-trip.svg" alt="Choose a city, plan in React or MCP, search with FastAPI and total the cost in C#"></picture></a>
+<a href="#code-map"><picture><source media="(max-width: 640px)" srcset="docs/art/flows/route-trip-mobile.svg"><img width="100%" src="docs/art/flows/route-trip.svg" alt="Choose a city, plan in React or MCP, search with FastAPI and total the cost in C#"></picture></a>
 
 **Why does the total sometimes say “at least”?** Add the gallery to Anna’s museum and park visit. A free park adds exactly zero. The gallery has no published ticket price. The group still needs at least **$544**, but the planner can no longer promise how much money will be left.
 
@@ -94,7 +94,7 @@ That leaves **$429** of the **$1,200** budget. Open the board, swap the hotel an
 ## Take it offline
 
 <p align="center">
-<a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip"><img width="47%" src="docs/art/pack-windows.svg" alt="Download ZIP · Windows x64"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip"><img width="47%" src="docs/art/pack-node.svg" alt="Download ZIP · Node.js 24"></a>
+<a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip"><img width="47%" src="docs/art/downloads/pack-windows.svg" alt="Download ZIP · Windows x64"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip"><img width="47%" src="docs/art/downloads/pack-node.svg" alt="Download ZIP · Node.js 24"></a>
 </p>
 
 [All builds](https://github.com/AndZas/TripFlow/releases/latest) · [Checksums](https://github.com/AndZas/TripFlow/releases/latest/download/SHA256SUMS.txt)
@@ -113,7 +113,7 @@ If the browser stays closed, open the URL printed in the terminal. The [v1.3.1 r
 Use Node.js 24. From the repository root, run these commands and open the demo from the Vite sign-in page.
 
 ```sh
-cd Frontend/TripFlow
+cd Frontend
 npm ci
 npm run dev
 ```
@@ -124,7 +124,7 @@ Start Docker with Linux containers. Set `TRIPFLOW_POSTGRES_PASSWORD` in `Backend
 
 ```sh
 docker compose -f Backend/compose.yaml up --build -d
-cd Frontend/TripFlow
+cd Frontend
 npm ci
 npm run dev:backend
 ```
@@ -173,6 +173,6 @@ We built TripFlow as a university project in a team of three. Our shared test wa
 
 [Documentation](docs/README.md) · [Early requirements](docs/mvp-functional-requirements.md) · [Research notes](docs/history.md) · [MIT license](LICENSE)
 
-Room photos come from the teaching prototype. Muzeon Park photo by [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). See [third-party data terms](docs/api/EXTERNAL_APIS.md).
+Room photos come from the teaching prototype. Muzeon Park photo by [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). See [third-party data terms](docs/EXTERNAL_APIS.md).
 
 [↑ Back to the tour](#one-trip-two-plans)

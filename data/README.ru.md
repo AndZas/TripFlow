@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Список городов](destinations.json) · [Ставки](#от-ставки-до-ячейки-таблицы)
 
-<a href="../README.ru.md"><img width="100%" src="../docs/art/cities.svg" alt="TripFlow · Shared data"></a>
+<a href="../README.ru.md"><img width="100%" src="../docs/art/headers/cities.svg" alt="TripFlow · Shared data"></a>
 
 **Четыре стартовых города и ставки для расчёта ежедневных расходов.**
 
@@ -12,15 +12,15 @@
 
 ## Один город в трёх представлениях
 
-<a href="destinations.json"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-city-mobile-ru.svg"><img width="100%" src="../docs/art/route-city-ru.svg" alt="По названию находим ID города и сохраняем снимок с координатами"></picture></a>
+<a href="destinations.json"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-city-mobile-ru.svg"><img width="100%" src="../docs/art/flows/route-city-ru.svg" alt="По названию находим ID города и сохраняем снимок с координатами"></picture></a>
 
-1. **Строка справочника.** В корневом массиве `destinations` хранятся русские названия. [Демо](../Frontend/TripFlow/mock/boards.ts) импортирует файл. [Проект .NET](../Backend/src/TripFlow.Backend.csproj) копирует его в папку сборки, откуда его читает [DestinationCatalog](../Backend/src/Storage.cs).
+1. **Строка справочника.** В корневом массиве `destinations` хранятся русские названия. [Демо](../Frontend/src/mock/boards.ts) импортирует файл. [Проект .NET](../Backend/src/TripFlow.Backend.csproj) копирует его в папку сборки, откуда его читает [DestinationCatalog](../Backend/src/Storage.cs).
 2. **Параметр карточки.** Для Москвы редактор отправляет `"destinationId": "ru-moscow"` внутри `trip`. Сервер находит запись по ID и сохраняет снимок вместе с карточкой. После правки справочника прежняя поездка сохранит свои координаты.
-3. **Запрос Python.** Новые задачи получают название, код страны и координаты. [При запуске FastAPI](../API/tripflow_api/main.py) также создаётся таблица для старых запросов с `destinationId`.
+3. **Запрос Python.** Новые задачи получают название, код страны и координаты. [При запуске FastAPI](../API/src/tripflow_api/main.py) также создаётся таблица для старых запросов с `destinationId`.
 
 ### Москва в общем файле
 
-<a href="destinations.json"><img align="right" width="310" src="../docs/art/snapshot-ru.svg" alt="Москва · 55.75204° N, 37.61781° E"></a>
+<a href="destinations.json"><img align="right" width="310" src="../docs/art/cards/snapshot-ru.svg" alt="Москва · 55.75204° N, 37.61781° E"></a>
 
 Метка на схеме обозначает центр города. Для поиска важны три поля — название, код страны и координаты. Название региона поможет отличить города с одинаковыми именами.
 
@@ -43,7 +43,7 @@
 
 ## Почему два источника дают один город
 
-<a href="../Backend/src/DestinationSearch.cs"><img align="left" src="../docs/art/lookup-ru.svg" width="350" alt="Название, страна и отдельная проверка каждой координаты"></a>
+<a href="../Backend/src/DestinationSearch.cs"><img align="left" src="../docs/art/cards/lookup-ru.svg" width="350" alt="Название, страна и отдельная проверка каждой координаты"></a>
 
 [Первый справочник](https://github.com/AndZas/TripFlow/commit/ea37226f82fec4eb5b741fd46152cc6a59a5a420) дал карточкам постоянные ID. [Расширенный поиск](https://github.com/AndZas/TripFlow/commit/bb01119de696cc304b7a604e1f6571bd948d337e) добавил внешние подсказки. Внешний источник может отметить центр того же города парой улиц дальше.
 
@@ -66,11 +66,11 @@
 
 ## От ставки до ячейки таблицы
 
-<a href="rosstat-budget-reference-2026-09.json"><img align="right" src="../docs/art/reference-ru.svg" width="350" alt="Обед в Москве, показатель 3606 из ячейки EG84"></a>
+<a href="rosstat-budget-reference-2026-09.json"><img align="right" src="../docs/art/cards/reference-ru.svg" width="350" alt="Обед в Москве, показатель 3606 из ячейки EG84"></a>
 
-В [срезе за сентябрь 2026 года](rosstat-budget-reference-2026-09.json) 373 строки территорий. [Поиск ставок](../API/tripflow_api/budget_rates.py) сопоставляет Москву с официальным названием. Для обеда показатель `3606` указывает на столбец `EG`. Москва занимает строку `84`. В ставке остаются лист, ячейка, период и ссылка на источник.
+В [срезе за сентябрь 2026 года](rosstat-budget-reference-2026-09.json) 373 строки территорий. [Поиск ставок](../API/src/tripflow_api/budget_rates.py) сопоставляет Москву с официальным названием. Для обеда показатель `3606` указывает на столбец `EG`. Москва занимает строку `84`. В ставке остаются лист, ячейка, период и ссылка на источник.
 
-Подходят только положительные суммы из однозначно найденной строки. Городские значения имеют приоритет над региональными. Для оценки по стране есть [отдельные коэффициенты](../API/tripflow_api/price_levels.json). У демо свои [фиксированные ставки](../Frontend/TripFlow/mock/card.ts).
+Подходят только положительные суммы из однозначно найденной строки. Городские значения имеют приоритет над региональными. Для оценки по стране есть [отдельные коэффициенты](../API/src/tripflow_api/price_levels.json). У демо свои [фиксированные ставки](../Frontend/src/mock/card.ts).
 
 В метаданных исходной выгрузки указано, что при загрузке пропустили проверку сертификата. Перед обновлением независимо сверьте исходную таблицу.
 
@@ -80,13 +80,13 @@
 
 Добавьте запись с уникальным ID, двухбуквенным кодом страны и числовыми координатами. Выполните `python -m json.tool data/destinations.json` из корня. Проверьте порядок широты и долготы, пересоберите клиент и C#, перезапустите Python и создайте пробную карточку.
 
-При добавлении города сохраняйте прежние ID. Проверьте подсказку в [интерфейсе](../Frontend/README.ru.md), [поиск C#](../Backend/src/DestinationSearch.cs) и [кабинет Python](../docs/api/PORTAL.md). Для новых демонстрационных отелей и мест отдельно обновите [варианты демо](../Frontend/TripFlow/mock/card.ts). Для демо API добавьте места в [каталог](../API/pages/catalog.js).
+При добавлении города сохраняйте прежние ID. Проверьте подсказку в [интерфейсе](../Frontend/README.ru.md), [поиск C#](../Backend/src/DestinationSearch.cs) и [кабинет Python](../docs/PORTAL.md). Для новых демонстрационных отелей и мест отдельно обновите [варианты демо](../Frontend/src/mock/card.ts). Для демо API добавьте места в [каталог](../API/src/pages/catalog.js).
 
 ---
 
 <div align="center">
 
-[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.md)
+[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.ru.md)
 
 <a href="../Frontend/README.ru.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.ru.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../API/README.ru.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../MCP/README.ru.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a>
 

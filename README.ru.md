@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · **Русский** · [Обзор](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
+[English](README.md) · **Русский** · [Документация](docs/README.ru.md) · [Обзор](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
 
 <a href="https://andzas.github.io/TripFlow/demo/"><img width="100%" src="docs/art/tripflow.svg" alt="TripFlow"></a>
 
@@ -20,7 +20,7 @@
 
 ## Одна поездка, два плана
 
-<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/vote-ru.svg" width="365" alt="Два плана поездки в Москву с бюджетами и голосами"></a>
+<a href="https://andzas.github.io/TripFlow/demo/"><img align="right" src="docs/art/cards/vote-ru.svg" width="365" alt="Два плана поездки в Москву с бюджетами и голосами"></a>
 
 **Пять ночей или выходные?** Анна планирует поездку в Москву с бюджетом 75 000 ₽ на двоих. Максиму больше нравятся выходные у набережной. На общей доске видно, какой вариант поддерживают друзья.
 
@@ -32,7 +32,7 @@
 
 ### Отель оставим, а куда сходим?
 
-<a href="docs/images/hotel.png"><img align="left" src="docs/art/stay-ru.svg" width="365" alt="Два номера по 2 700 ₽ на пять ночей"></a>
+<a href="docs/images/hotel.png"><img align="left" src="docs/art/cards/stay-ru.svg" width="365" alt="Два номера по 2 700 ₽ на пять ночей"></a>
 
 Выберите **Бульварный дом**. Два номера на пять ночей стоят **27 000 ₽**. Если попросить ещё варианты, выбранный отель останется в плане.
 
@@ -44,7 +44,7 @@
 
 ### Хватит ли бюджета?
 
-<a href="docs/images/budget.png"><img align="right" src="docs/art/sum-ru.svg" width="365" alt="54 400 ₽ за двоих"></a>
+<a href="docs/images/budget.png"><img align="right" src="docs/art/cards/sum-ru.svg" width="365" alt="54 400 ₽ за двоих"></a>
 
 Пять ночей означают шесть дней питания и поездок по городу. Вместе с билетами и резервом 10% получается **54 400 ₽**. Остаётся **20 600 ₽**. Дорогу до города считаем отдельно.
 
@@ -59,19 +59,19 @@
 
 ## Как работает API
 
-<a href="https://andzas.github.io/TripFlow/api/#console"><img align="left" src="docs/art/request.svg" width="365" alt="От отправки запроса до результата"></a>
+<a href="https://andzas.github.io/TripFlow/api/#console"><img align="left" src="docs/art/cards/request.svg" width="365" alt="От отправки запроса до результата"></a>
 
 C# отправляет отдельные задачи на отели и места. FastAPI сверяет источники и возвращает цены. После выбора третья задача оценивает ежедневные расходы. C# добавляет отель и билеты один раз и проверяет версию карточки.
 
 [Откройте консоль API](https://andzas.github.io/TripFlow/api/#console), измените JSON и попробуйте повторить запрос с прежним ID. Симулятор работает в вашей вкладке.
 
-[Руководство API](API/README.ru.md) · [Контракт](docs/api/CONTRACT.md) · [Исследования](docs/history.md)
+[Руководство API](API/README.ru.md) · [Контракт](docs/CONTRACT.md) · [Исследования](docs/history.md)
 
 <br clear="both">
 
 ## Поездка с агентом
 
-<a href="MCP/README.ru.md"><img align="right" src="docs/art/agent-card-ru.svg" width="365" alt="Черновик на троих за 77 100 ₽. Осталось 42 900 ₽"></a>
+<a href="MCP/README.ru.md"><img align="right" src="docs/art/cards/agent-card-ru.svg" width="365" alt="Черновик на троих за 77 100 ₽. Осталось 42 900 ₽"></a>
 
 **А если поедем втроём?** В [локальном примере MCP](MCP/README.ru.md#показ-за-минуту) агент создаёт отдельный черновик на 10–15 июля. Он выбирает самый доступный отель с известной ценой, музей и бесплатный парк.
 
@@ -83,7 +83,7 @@ C# отправляет отдельные задачи на отели и ме�
 
 ## От города до сметы
 
-<a href="#как-связаны-сервисы"><picture><source media="(max-width: 640px)" srcset="docs/art/route-trip-mobile-ru.svg"><img width="100%" src="docs/art/route-trip-ru.svg" alt="Справочник городов, план в React или MCP, подбор через FastAPI и итоговый расчёт в C#"></picture></a>
+<a href="#как-связаны-сервисы"><picture><source media="(max-width: 640px)" srcset="docs/art/flows/route-trip-mobile-ru.svg"><img width="100%" src="docs/art/flows/route-trip-ru.svg" alt="Справочник городов, план в React или MCP, подбор через FastAPI и итоговый расчёт в C#"></picture></a>
 
 **Почему в плане иногда написано «от»?** Добавьте к музею и парку галерею без цены билета. Бесплатный парк добавляет ровно ноль, а билет в галерею ещё нужно уточнить. У прежнего плана останется минимум **54 400 ₽**, но свободный остаток уже неизвестен.
 
@@ -92,7 +92,7 @@ C# отправляет отдельные задачи на отели и ме�
 ## Автономные сборки
 
 <p align="center">
-<a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip"><img width="47%" src="docs/art/pack-windows-ru.svg" alt="Скачать ZIP · Windows x64"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip"><img width="47%" src="docs/art/pack-node-ru.svg" alt="Скачать ZIP · Node.js 24"></a>
+<a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-win-x64.zip"><img width="47%" src="docs/art/downloads/pack-windows-ru.svg" alt="Скачать ZIP · Windows x64"></a> &nbsp; <a href="https://github.com/AndZas/TripFlow/releases/latest/download/TripFlow-node.zip"><img width="47%" src="docs/art/downloads/pack-node-ru.svg" alt="Скачать ZIP · Node.js 24"></a>
 </p>
 
 [Релиз v1.3.1](https://github.com/AndZas/TripFlow/releases/tag/v1.3.1) · [Контрольные суммы](https://github.com/AndZas/TripFlow/releases/latest/download/SHA256SUMS.txt)
@@ -112,7 +112,7 @@ C# отправляет отдельные задачи на отели и ме�
 Понадобится Node.js 24. Выполните из корня репозитория и нажмите **Открыть демо** по адресу Vite.
 
 ```sh
-cd Frontend/TripFlow
+cd Frontend
 npm ci
 npm run dev
 ```
@@ -123,12 +123,12 @@ npm run dev
 
 ```sh
 docker compose -f Backend/compose.yaml up --build -d
-cd Frontend/TripFlow
+cd Frontend
 npm ci
 npm run dev:backend
 ```
 
-Проверьте [состояние C#](http://127.0.0.1:5080/api/health), откройте адрес Vite и зарегистрируйтесь. Для живого подбора укажите в `Backend/.env` ключ `API_TRIPFLOW` от [кабинета Python](docs/api/PORTAL.md#получение-api-ключа). Для расширенного поиска городов нужен `GEOAPIFY_API_KEY`. После изменения настроек пересоздайте контейнер backend. [Подробности интеграции](Backend/README.ru.md#связь-с-python) · [Запуск FastAPI](API/README.ru.md#локальный-запуск)
+Проверьте [состояние C#](http://127.0.0.1:5080/api/health), откройте адрес Vite и зарегистрируйтесь. Для живого подбора укажите в `Backend/.env` ключ `API_TRIPFLOW` от [кабинета Python](docs/PORTAL.md#получение-api-ключа). Для расширенного поиска городов нужен `GEOAPIFY_API_KEY`. После изменения настроек пересоздайте контейнер backend. [Подробности интеграции](Backend/README.ru.md#связь-с-python) · [Запуск FastAPI](API/README.ru.md#локальный-запуск)
 
 <details>
 <summary>Внешние стенды и размещение</summary>
@@ -178,8 +178,8 @@ flowchart LR
 
 [Вклад участников](https://github.com/AndZas/TripFlow/graphs/contributors) · [Как помочь](CONTRIBUTING.md) · [Общение](CODE_OF_CONDUCT.md) · [Доступность](ACCESSIBILITY.md) · [Безопасность](SECURITY.md)
 
-[Документация](docs/README.md) · [Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](docs/history.md) · [Лицензия MIT](LICENSE)
+[Документация](docs/README.ru.md) · [Ранние требования](docs/mvp-functional-requirements.md) · [Исследования](docs/history.md) · [Лицензия MIT](LICENSE)
 
-Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](docs/api/EXTERNAL_APIS.md).
+Фотографии номеров взяты из учебного макета. Снимок парка «Музеон» — [Perituss, CC0 1.0](https://commons.wikimedia.org/wiki/File:Moscow_2026-08-26_059.jpg). Для сторонних данных действуют [условия источников](docs/EXTERNAL_APIS.md).
 
 [↑ К началу обзора](#одна-поездка-два-плана)

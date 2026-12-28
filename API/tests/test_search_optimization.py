@@ -8,19 +8,19 @@ from unittest.mock import AsyncMock, patch
 import httpx
 
 from hotel_fixtures import ATTRACTIONS
-from tripflow_api.attraction_cache import attraction_fingerprint
-from tripflow_api.attraction_web import admission_price, photo_url, web_candidate
-from tripflow_api.attractions import discover, excluded_place_categories, wikidata_images
-from tripflow_api.budget_rates import numbeo_rates
-from tripflow_api.database import Database
-from tripflow_api.hotel_evidence import Exchange, Rate, checked_rate, quoted_amounts, unit_problem
-from tripflow_api.hotel_catalog import same_listing_name
-from tripflow_api.hotel_market import references
-from tripflow_api.hotel_sources import HotelSources
-from tripflow_api.hotel_tools import fetch_global_fx
-from tripflow_api.preference_model import parse_conditions
-from tripflow_api.schemas import Destination, RecommendationsRequest
-from tripflow_api.tasks import TaskStore
+from src.tripflow_api.attraction_cache import attraction_fingerprint
+from src.tripflow_api.attraction_web import admission_price, photo_url, web_candidate
+from src.tripflow_api.attractions import discover, excluded_place_categories, wikidata_images
+from src.tripflow_api.budget_rates import numbeo_rates
+from src.tripflow_api.database import Database
+from src.tripflow_api.hotel_evidence import Exchange, Rate, checked_rate, quoted_amounts, unit_problem
+from src.tripflow_api.hotel_catalog import same_listing_name
+from src.tripflow_api.hotel_market import references
+from src.tripflow_api.hotel_sources import HotelSources
+from src.tripflow_api.hotel_tools import fetch_global_fx
+from src.tripflow_api.preference_model import parse_conditions
+from src.tripflow_api.schemas import Destination, RecommendationsRequest
+from src.tripflow_api.tasks import TaskStore
 
 
 PARIS = Destination(city="Paris", countryCode="FR", latitude=48.8566, longitude=2.3522)

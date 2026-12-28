@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>Дополнительные расходы</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#abb6ff"/>
+<stop offset=".54" stop-color="#ecf4ff"/>
+<stop offset="1" stop-color="#93d7e4"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)" />
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff" />
+<text x="50" y="60" font-size="16" fill="#284dc8" font-weight="700" letter-spacing="1.5">РАСХОДЫ</text>
+<text x="386" y="62" font-size="22" fill="#284dc8" font-weight="700" text-anchor="end">50 566 ₽</text>
+<rect x="48" y="81" width="344" height="37" rx="8" fill="#edf1ff" />
+<text x="60" y="106" font-size="19" fill="#101e3f" font-weight="500" >Питание</text>
+<text x="378" y="106" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">34 694 ₽</text>
+<rect x="48" y="123" width="344" height="37" rx="8" fill="#ffffff" />
+<text x="60" y="148" font-size="19" fill="#101e3f" font-weight="500" >Транспорт</text>
+<text x="378" y="148" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">1 271 ₽</text>
+<rect x="48" y="165" width="344" height="37" rx="8" fill="#edf1ff" />
+<text x="60" y="190" font-size="19" fill="#101e3f" font-weight="500" >Прочее</text>
+<text x="378" y="190" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">5 000 ₽</text>
+<rect x="48" y="207" width="344" height="37" rx="8" fill="#ffffff" />
+<text x="60" y="232" font-size="19" fill="#101e3f" font-weight="500" >Резерв</text>
+<text x="378" y="232" font-size="22" fill="#101e3f" font-weight="700" text-anchor="end">9 601 ₽</text>
+</svg>

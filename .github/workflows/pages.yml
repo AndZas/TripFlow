@@ -4,10 +4,10 @@ on:
     branches: [main]
     paths:
       - docs/**
-      - Frontend/TripFlow/**
+      - Frontend/**
       - data/destinations.json
-      - API/pages/**
-      - API/tripflow_api/portal_assets/**
+      - API/src/pages/**
+      - API/src/tripflow_api/portal_assets/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -27,15 +27,17 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build:pages && npm run test:pages
-        working-directory: Frontend/TripFlow
+        working-directory: Frontend
       - name: Assemble overview and demo
         run: |
-          site=Frontend/TripFlow/pages-dist
-          cp -r docs/index.html docs/images "$site/"
-          cp docs/api/images/results.png "$site/images/api.png"
+          site=Frontend/pages-dist
+          mkdir -p "$site/images"
+          cp docs/index.html "$site/"
+          cp docs/images/*.png "$site/images/"
+          cp docs/images/api/results.png "$site/images/api.png"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: Frontend/TripFlow/pages-dist
+          path: Frontend/pages-dist
 
   deploy:
     needs: build

@@ -1,14 +1,14 @@
 <div align="center">
 
-[English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Кабинет на Render](https://tripflow-api-x1p5.onrender.com/portal) · [OpenAPI](https://tripflow-api-x1p5.onrender.com/openapi.json) · [Контракт](../docs/api/CONTRACT.md)
+[English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Кабинет на Render](https://tripflow-api-x1p5.onrender.com/portal) · [OpenAPI](https://tripflow-api-x1p5.onrender.com/openapi.json) · [Контракт](../docs/CONTRACT.md)
 
-<a href="https://andzas.github.io/TripFlow/api/"><img width="100%" src="../docs/art/api.svg" alt="TripFlow API"></a>
+<a href="https://andzas.github.io/TripFlow/api/"><img width="100%" src="../docs/art/headers/api.svg" alt="TripFlow API"></a>
 
 **Подбор отелей и мест, проверка цен и оценка расходов на поездку.**
 
 <a href="https://andzas.github.io/TripFlow/api/"><img width="186" src="../docs/art/portal-ru.svg" alt="Демо API"></a> &nbsp; <a href="https://andzas.github.io/TripFlow/api/#console"><img width="186" src="../docs/art/console-ru.svg" alt="Консоль JSON"></a> &nbsp; <a href="https://tripflow-api-x1p5.onrender.com/docs"><img width="186" src="../docs/art/swagger.svg" alt="Swagger UI"></a>
 
-[![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![FastAPI](https://img.shields.io/badge/FastAPI-1.3.0-3154cb)](tripflow_api/main.py) [![Python](https://img.shields.io/badge/Python-3.13-12685b)](requirements.txt) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](../LICENSE)
+[![Checks](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/checks.yml) [![Pages](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/AndZas/TripFlow/actions/workflows/pages.yml) [![FastAPI](https://img.shields.io/badge/FastAPI-1.3.0-3154cb)](src/tripflow_api/main.py) [![Python](https://img.shields.io/badge/Python-3.13-12685b)](requirements.txt) [![MIT](https://img.shields.io/badge/license-MIT-22594a)](../LICENSE)
 
 [Демо](#демо-в-браузере) · [Повторы](#почему-запрос-можно-повторить) · [Поиск](#как-устроен-поиск) · [HTTP](#жизненный-цикл-задачи) · [Python](#запрос-из-python) · [Запуск](#локальный-запуск) · [Метрики](#наблюдение-за-api) · [Тесты](#тесты) · [Выпуск](#выпуск-новой-версии) · [Галерея](#галерея-кабинета)
 
@@ -16,7 +16,7 @@
 
 ## Демо в браузере
 
-<a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/console-card.svg" width="365" alt="Фрагмент ответа готовой задачи сметы"></a>
+<a href="https://andzas.github.io/TripFlow/api/#console"><img align="right" src="../docs/art/cards/console-card.svg" width="365" alt="Фрагмент ответа готовой задачи сметы"></a>
 
 1. [Откройте конструктор](https://andzas.github.io/TripFlow/api/). Пример для Москвы уже заполнен. Выберите «Бульварный дом» и музей, нажмите **Рассчитать смету**. В ответе будут четыре статьи дополнительных расходов.
 2. Раскройте **Запрос и результат JSON → Изменить запрос в консоли**. Поменяйте бюджет группы и нажмите **Отправить POST**. После `202 Accepted` нажмите **Проверить GET**. Если видите `pending`, повторите через две секунды.
@@ -24,14 +24,14 @@
 
 <br clear="both">
 
-Демо использует интерфейс кабинета и [локальную имитацию API](pages/README.ru.md). Цены, ключи, пользователи и исходная история учебные. Поддерживаются четыре города и несколько ключевых слов. Данные хранятся в текущей вкладке. Для полноценной проверки схем и работы с провайдерами используйте FastAPI.
+Демо использует интерфейс кабинета и [локальную имитацию API](src/pages/README.ru.md). Цены, ключи, пользователи и исходная история учебные. Поддерживаются четыре города и несколько ключевых слов. Данные хранятся в текущей вкладке. Для полноценной проверки схем и работы с провайдерами используйте FastAPI.
 
 ## С чего начать
 
 | Цель | Куда перейти |
 |---|---|
 | Посмотреть работу без регистрации и внешних ключей | [Демо в браузере](#демо-в-браузере) · [Экраны кабинета](#кабинет-разработчика) · [Пример сметы](#смета-поездки) |
-| Проверить одну поездку в браузере | [Портал на Render](https://tripflow-api-x1p5.onrender.com/portal) · [Настройки поиска](../docs/api/PORTAL.md#конструктор-карточки) |
+| Проверить одну поездку в браузере | [Портал на Render](https://tripflow-api-x1p5.onrender.com/portal) · [Настройки поиска](../docs/PORTAL.md#конструктор-карточки) |
 | Написать серверный клиент | [HTTP по шагам](#жизненный-цикл-задачи) · [Swagger](#проверка-в-swagger) · [Клиент Python](#запрос-из-python) |
 | Разобраться в реализации | [Поиск и проверка данных](#как-устроен-поиск) · [Кэш и повторы](#повторы-и-кэш) · [Диагностика](#наблюдение-за-api) |
 | Поднять отдельный экземпляр | [Локальный запуск](#локальный-запуск) · [Размещение](#размещение-на-render) · [Выпуск](#выпуск-новой-версии) |
@@ -40,13 +40,13 @@
 
 ## Почему запрос можно повторить
 
-<a href="tripflow_api/tasks.py"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-api-mobile-ru.svg"><img width="100%" src="../docs/art/route-api-ru.svg" alt="Проверка данных, поиск задачи клиента, выбор обработчика и чтение результата"></picture></a>
+<a href="src/tripflow_api/tasks.py"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-api-mobile-ru.svg"><img width="100%" src="../docs/art/flows/route-api-ru.svg" alt="Проверка данных, поиск задачи клиента, выбор обработчика и чтение результата"></picture></a>
 
 Сервер получил запрос на отели, но клиент потерял ответ. Нужно ли запускать подбор заново? Проследим за `moscow-hotels-001` из [примера](#пример-запроса-отелей).
 
-1. **Проверка.** FastAPI разбирает тело через Pydantic. [accept_task](tripflow_api/main.py) передаёт в хранилище идентификатор клиента, операцию и проверенный запрос.
-2. **Регистрация.** [TaskStore.accept](tripflow_api/tasks.py) записывает нормализованные параметры в транзакции по паре `(client_id, task_id)`. Если у клиента уже есть такой ID, метод сравнивает операцию и тело.
-3. **Запуск.** Только новая запись запускает фоновую работу из этого POST. `TaskStore.run` читает сохранённую версию обработчика и выбирает `run_hotels`, `run_attractions` или `run_budget`. [Метрики](tripflow_api/portal_metrics.py) привязаны к той же задаче.
+1. **Проверка.** FastAPI разбирает тело через Pydantic. [accept_task](src/tripflow_api/main.py) передаёт в хранилище идентификатор клиента, операцию и проверенный запрос.
+2. **Регистрация.** [TaskStore.accept](src/tripflow_api/tasks.py) записывает нормализованные параметры в транзакции по паре `(client_id, task_id)`. Если у клиента уже есть такой ID, метод сравнивает операцию и тело.
+3. **Запуск.** Только новая запись запускает фоновую работу из этого POST. `TaskStore.run` читает сохранённую версию обработчика и выбирает `run_hotels`, `run_attractions` или `run_budget`. [Метрики](src/tripflow_api/portal_metrics.py) привязаны к той же задаче.
 4. **Чтение.** Откройте `Location` от имени того же клиента. Пока результат равен `null`, выдерживайте паузу из `Retry-After`. Когда внешний статус станет `completed`, проверьте, успешно ли отработала нужная категория или смета.
 
 | Действие в [консоли](https://andzas.github.io/TripFlow/api/#console) | Ожидаемый ответ |
@@ -79,21 +79,21 @@ flowchart TD
 
 ### Разбор свободного текста
 
-<a href="tripflow_api/preferences.py"><img align="right" src="../docs/art/filter-ru.svg" width="365" alt="Условия для отеля и музеев"></a>
+<a href="src/tripflow_api/preferences.py"><img align="left" src="../docs/art/cards/filter-ru.svg" width="365" alt="Условия для отеля и музеев"></a>
 
 Фразу «до 3 000 ₽ за человека за ночь, заезд после 22:00» нельзя свести к двум числам. У стоимости есть единица, а у времени — направление ограничения. В кабинете откройте **Как модель поняла запрос** и сопоставьте условия с исходными цитатами.
 
-1. [Разбор](tripflow_api/preferences.py) связывает исходные пожелания и уточнение категории. Одинаковый разбор для параллельных задач одного аккаунта можно использовать повторно.
-2. [Модель условий](tripflow_api/preference_model.py) и [проверки чисел](tripflow_api/preference_numbers.py) позволяют найти расхождения с цитатой. Для исправления предусмотрена ещё одна попытка.
+1. [Разбор](src/tripflow_api/preferences.py) связывает исходные пожелания и уточнение категории. Одинаковый разбор для параллельных задач одного аккаунта можно использовать повторно.
+2. [Модель условий](src/tripflow_api/preference_model.py) и [проверки чисел](src/tripflow_api/preference_numbers.py) позволяют найти расхождения с цитатой. Для исправления предусмотрена ещё одна попытка.
 3. При запросе дополнительных вариантов клиент передаёт полный текст уточнений и исключает уже показанные `objectId`. Новое условие про цену не должно потерять требование к позднему заезду.
 
-[Примеры уточнений и диагностика по шагам](../docs/api/PORTAL.md#разбор-пожеланий) · [Регрессионные тесты](tests/test_preferences.py)
+[Примеры уточнений и диагностика по шагам](../docs/PORTAL.md#разбор-пожеланий) · [Регрессионные тесты](tests/test_preferences.py)
 
 <br clear="both">
 
 ### Отель и основание цены
 
-<a href="../docs/api/images/results.png"><img align="right" src="../docs/art/rate-ru.svg" width="365" alt="Ориентир, стоимость номера и лимит"></a>
+<a href="../docs/images/api/results.png"><img align="right" src="../docs/art/cards/rate-ru.svg" width="365" alt="Ориентир, стоимость номера и лимит"></a>
 
 Python сверяет город, тип объекта, условия проживания, тариф и период действия цены. У предложения есть источник, а в диагностике можно проверить основание оценки. Скидка в 2 000 ₽ и цена за койку не подтверждают стоимость отдельного номера.
 
@@ -110,7 +110,7 @@ Python сверяет город, тип объекта, условия прож
 
 Доступность на выбранные даты и основание цены проверяются отдельно. Перед покупкой перейдите к источнику и сверьте свободные номера, питание и условия отмены.
 
-[Поиск отелей](tripflow_api/hotels.py) · [Подтверждения](tripflow_api/hotel_evidence.py) · [Проверка времени](tripflow_api/hotel_timing.py) · [Оценка по аналогам](tripflow_api/hotel_market.py)
+[Поиск отелей](src/tripflow_api/hotels.py) · [Подтверждения](src/tripflow_api/hotel_evidence.py) · [Проверка времени](src/tripflow_api/hotel_timing.py) · [Оценка по аналогам](src/tripflow_api/hotel_market.py)
 
 ### Место и стоимость посещения
 
@@ -123,15 +123,15 @@ Python сверяет город, тип объекта, условия прож
 | `amountRub: 0` | Бесплатный вход подтверждён |
 | `price: null` | Сведения о цене отсутствуют. Итог поездки неполный |
 
-[Поиск мест](tripflow_api/attractions.py) · [Веб-источники](tripflow_api/attraction_web.py) · [Формат стоимости билета](../docs/api/BACKEND-HANDOFF.md#admissionpricequote)
+[Поиск мест](src/tripflow_api/attractions.py) · [Веб-источники](src/tripflow_api/attraction_web.py) · [Формат стоимости билета](../docs/BACKEND-HANDOFF.md#admissionpricequote)
 
 ## Кто выполняет поиск отелей?
 
-<a href="tripflow_api/tasks.py"><img align="left" src="../docs/art/lease-ru.svg" width="350" alt="Аренда на 18 секунд продлевается каждые шесть секунд"></a>
+<a href="src/tripflow_api/tasks.py"><img align="left" src="../docs/art/cards/lease-ru.svg" width="350" alt="Аренда на 18 секунд продлевается каждые шесть секунд"></a>
 
-[Поиск отелей](https://github.com/AndZas/TripFlow/commit/5972a44f31ca4d388f719605eda69aaaeb312b04) может пережить HTTP-соединение. [TaskStore](tripflow_api/tasks.py) занимает один из **трёх** слотов в базе и помечает задачу тем же временным идентификатором. Каждые шесть секунд он продлевает обе записи. Сохранить результат может только текущий исполнитель.
+[Поиск отелей](https://github.com/AndZas/TripFlow/commit/5972a44f31ca4d388f719605eda69aaaeb312b04) может пережить HTTP-соединение. [TaskStore](src/tripflow_api/tasks.py) занимает один из **трёх** слотов в базе и помечает задачу тем же временным идентификатором. Каждые шесть секунд он продлевает обе записи. Сохранить результат может только текущий исполнитель.
 
-Если процесс остановился, через 18 секунд после последнего продления слот освободится. [Фоновая проверка](tripflow_api/main.py) идёт раз в две секунды. Другой обработчик продолжит работу в пределах исходных [58 секунд](tripflow_api/hotel_tools.py). Перезапуск не обнуляет отсчёт.
+Если процесс остановился, через 18 секунд после последнего продления слот освободится. [Фоновая проверка](src/tripflow_api/main.py) идёт раз в две секунды. Другой обработчик продолжит работу в пределах исходных [58 секунд](src/tripflow_api/hotel_tools.py). Перезапуск не обнуляет отсчёт.
 
 <br clear="both">
 
@@ -142,22 +142,22 @@ Python сверяет город, тип объекта, условия прож
 ### Первая поездка в браузере
 
 1. В [портале](https://tripflow-api-x1p5.onrender.com/portal) нажмите **Запросить доступ**. Укажите email и пароль. После одобрения войдите под тем же аккаунтом. Для локального экземпляра можно войти как [первый владелец](#локальный-запуск).
-2. Откройте **Конструктор**, нажмите **Заполнить пример** и выберите город из подсказок. Даты, число путешественников и бюджет можно изменить. [Пример с бюджетом 85 000 ₽](../docs/api/images/example.png).
+2. Откройте **Конструктор**, нажмите **Заполнить пример** и выберите город из подсказок. Даты, число путешественников и бюджет можно изменить. [Пример с бюджетом 85 000 ₽](../docs/images/api/example.png).
 3. В **Настройках подбора** укажите количество объектов, ориентир на проживание и лимит на посещение. Нажмите **Подобрать отели и места**. Списки появятся независимо друг от друга.
 4. Выберите отель или **Без отеля**, отметьте места и нажмите **Рассчитать смету**. Для проверки только расходов есть **Рассчитать смету без подбора**.
-5. Раскройте **Запрос и результат JSON**. Сравните поля с [примерами для C#](../docs/api/BACKEND-HANDOFF.md), затем найдите задачу по ID в журнале.
+5. Раскройте **Запрос и результат JSON**. Сравните поля с [примерами для C#](../docs/BACKEND-HANDOFF.md), затем найдите задачу по ID в журнале.
 
-[Настройки подбора](../docs/api/images/builder.png) · [Мобильный вид](../docs/api/images/mobile.png)
+[Настройки подбора](../docs/images/api/builder.png) · [Мобильный вид](../docs/images/api/mobile.png)
 
 ### Ключ для внешнего клиента
 
-В браузере конструктор использует сессию. Для Swagger и C# в разделе **Ключ доступа** нажмите **Выпустить ключ**. Скопируйте значение сразу и сохраните на сервере. Перевыпуск отключает предыдущий ключ. [Пример экрана до выпуска ключа](../docs/api/images/access.png).
+В браузере конструктор использует сессию. Для Swagger и C# в разделе **Ключ доступа** нажмите **Выпустить ключ**. Скопируйте значение сразу и сохраните на сервере. Перевыпуск отключает предыдущий ключ. [Пример экрана до выпуска ключа](../docs/images/api/access.png).
 
-[Получение ключа и отзыв](../docs/api/PORTAL.md#получение-api-ключа) · [Роли и права](../docs/api/PORTAL.md#заявки-и-роли) · [Хранение аккаунтов](tripflow_api/portal_store.py)
+[Получение ключа и отзыв](../docs/PORTAL.md#получение-api-ключа) · [Роли и права](../docs/PORTAL.md#заявки-и-роли) · [Хранение аккаунтов](src/tripflow_api/portal_store.py)
 
 ## Смета поездки
 
-<a href="../docs/api/images/budget.png"><img align="right" src="../docs/art/breakdown-ru.svg" width="365" alt="Четыре статьи расходов"></a>
+<a href="../docs/images/api/budget.png"><img align="right" src="../docs/art/cards/breakdown-ru.svg" width="365" alt="Четыре статьи расходов"></a>
 
 Пример расчёта — двое путешественников в Москве с 10 по 13 мая. Получается **три ночи** проживания и **четыре дня** ежедневных расходов. Целевой бюджет на двоих составляет 96 001 ₽.
 
@@ -179,7 +179,7 @@ C# прибавляет отель за 25 320 ₽ и известную сто�
 - Цена билета за человека умножается на размер группы. Групповой билет учитывается один раз. `null` означает неизвестную цену, нулевая сумма — подтверждённый бесплатный вход.
 - DeepSeek помогает составить план расходов. Python проверяет ставки и рассчитывает суммы. Если обосновать обязательные расходы не удалось, результат содержит `failed` и `expenses: null`.
 
-[Как формируются ставки](../docs/api/CONTRACT.md#смета-после-выбора) · [Запрос сметы с выбором](../docs/api/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора) · [Ответ сметы](../docs/api/BACKEND-HANDOFF.md#4-итоговый-результат-бюджета)
+[Как формируются ставки](../docs/CONTRACT.md#смета-после-выбора) · [Запрос сметы с выбором](../docs/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора) · [Ответ сметы](../docs/BACKEND-HANDOFF.md#4-итоговый-результат-бюджета)
 
 ## Жизненный цикл задачи
 
@@ -240,7 +240,7 @@ Content-Type: application/json
 
 После `completed` прочитайте `result.results.hotels`. При `partial` сохраните доступные варианты. Для посещений создайте новый ID, укажите `targets: "attractions"`, уберите `targetHotelTotalRub` и задайте подходящий лимит за одно посещение.
 
-[Полный ответ поиска](../docs/api/BACKEND-HANDOFF.md#2-итоговый-результат-подбора) · [Что отправить после выбора](../docs/api/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора)
+[Полный ответ поиска](../docs/BACKEND-HANDOFF.md#2-итоговый-результат-подбора) · [Что отправить после выбора](../docs/BACKEND-HANDOFF.md#3-запрос-бюджета-после-выбора)
 
 ### Пример готовой сметы
 
@@ -273,7 +273,7 @@ Content-Type: application/json
 
 ### Повторы и кэш
 
-<a href="../docs/api/BACKEND-HANDOFF.md"><img align="right" src="../docs/art/request.svg" width="365" alt="Опрос по пути из Location"></a>
+<a href="../docs/BACKEND-HANDOFF.md"><img align="left" src="../docs/art/cards/request.svg" width="365" alt="Опрос по пути из Location"></a>
 
 Сохраните ID и тело до первого запроса. Для чтения результата используйте тот же аккаунт. После ответа `202` повторяйте GET по пути из `Location`. Время ожидания задаёт заголовок `Retry-After`.
 
@@ -289,13 +289,13 @@ Content-Type: application/json
 | Нужны дополнительные варианты | Новый ID, полный текст уточнения и исключения | Сформирует следующий пакет с учётом уже показанных объектов |
 | Хочется измерить ускорение | Создать новый ID с теми же условиями | При совпадении условий сможет использовать готовый расчёт или отдельные его части |
 
-В [TaskStore](tripflow_api/tasks.py) запись определяется парой аккаунта и ID. После перезапуска процесс подхватывает незавершённые задания из базы. В C# результат связан с версией карточки. Даже если старая смета пришла после редактирования, она не должна заменить новую.
+В [TaskStore](src/tripflow_api/tasks.py) запись определяется парой аккаунта и ID. После перезапуска процесс подхватывает незавершённые задания из базы. В C# результат связан с версией карточки. Даже если старая смета пришла после редактирования, она не должна заменить новую.
 
-Для профиля B полный пакет отелей можно повторно использовать 30 минут, некоторые неполные пакеты — 2 минуты. Для успешного непустого поиска мест и готовой сметы окно составляет 30 минут. Проверенные веб-ставки города пригодны до 6 часов. [Условия кэширования](../docs/api/EXTERNAL_APIS.md#когда-используется-кэш) · [Проверки повторов](tests/test_search_optimization.py)
+Для профиля B полный пакет отелей можно повторно использовать 30 минут, некоторые неполные пакеты — 2 минуты. Для успешного непустого поиска мест и готовой сметы окно составляет 30 минут. Проверенные веб-ставки города пригодны до 6 часов. [Условия кэширования](../docs/EXTERNAL_APIS.md#когда-используется-кэш) · [Проверки повторов](tests/test_search_optimization.py)
 
 ## Чем повтор отличается от кэша
 
-<a href="tests/test_polling.py"><img align="right" src="../docs/art/scope-ru.svg" width="350" alt="Тот же запрос получает 202, новый бюджет с прежним ID даёт 409"></a>
+<a href="tests/test_polling.py"><img align="right" src="../docs/art/cards/scope-ru.svg" width="350" alt="Тот же запрос получает 202, новый бюджет с прежним ID даёт 409"></a>
 
 Второй POST с тем же ID проверяет **идентичность** запроса. В базе остаётся одна задача. Если под тем же ID изменить бюджет, конфликт возникнет до запуска нового поиска.
 
@@ -326,7 +326,7 @@ Content-Type: application/json
 
 У отелей `targetHotelTotalRub` задаёт желаемую сумму, поэтому варианты могут быть дороже. В публичном API `maxTotalRub` задаёт верхний предел. Он относится ко всем номерам и ночам. Для посещений положительный лимит допускает места с неизвестной ценой, а нулевой требует подтверждённой бесплатности. Поля `refinement` и `excludedObjectIds` передавайте даже при отсутствии уточнений и исключений.
 
-[Полный пример запроса и ответа](../docs/api/BACKEND-HANDOFF.md#1-запрос-рекомендаций) · [Ошибки HTTP](../docs/api/CONTRACT.md#http-ошибки)
+[Полный пример запроса и ответа](../docs/BACKEND-HANDOFF.md#1-запрос-рекомендаций) · [Ошибки HTTP](../docs/CONTRACT.md#http-ошибки)
 
 ## Запрос из Python
 
@@ -382,13 +382,13 @@ with httpx.Client(
 
 </details>
 
-В интеграции сохраняйте ID и тело до отправки. Если ответ на POST потерялся, повторите его с прежним ID и тем же телом. Запуск скрипта заново создаст другой ID. C# хранит задачу вместе с версией карточки и применяет результат один раз. [Схема обмена](../docs/api/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы) · [Настройки C#](../Backend/README.ru.md#связь-с-python)
+В интеграции сохраняйте ID и тело до отправки. Если ответ на POST потерялся, повторите его с прежним ID и тем же телом. Запуск скрипта заново создаст другой ID. C# хранит задачу вместе с версией карточки и применяет результат один раз. [Схема обмена](../docs/BACKEND-HANDOFF.md#сценарий-от-черновика-до-сметы) · [Настройки C#](../Backend/README.ru.md#связь-с-python)
 
 ## Где хранится задача
 
-<a href="tripflow_api/database.py"><img align="left" src="../docs/art/api-store-ru.svg" width="350" alt="SQLite локально или PostgreSQL на Render, ключ из клиента и задачи"></a>
+<a href="src/tripflow_api/database.py"><img align="left" src="../docs/art/cards/api-store-ru.svg" width="350" alt="SQLite локально или PostgreSQL на Render, ключ из клиента и задачи"></a>
 
-[Адаптер БД](tripflow_api/database.py) позволяет использовать одно хранилище задач на ноутбуке и на сервере. Без `DATABASE_URL` локальный сервис открывает `.state/tasks.sqlite3`. На Render [при старте](tripflow_api/main.py) обязательно подключение к постоянной PostgreSQL.
+[Адаптер БД](src/tripflow_api/database.py) позволяет использовать одно хранилище задач на ноутбуке и на сервере. Без `DATABASE_URL` локальный сервис открывает `.state/tasks.sqlite3`. На Render [при старте](src/tripflow_api/main.py) обязательно подключение к постоянной PostgreSQL.
 
 Python хранит задачи, диагностику и аккаунты кабинета. [База приложения](../Backend/src/PostgresStore.cs) хранит участников, доски и голоса. Ключ портала определяет аккаунт интеграции. С его помощью нельзя вступить в доску.
 
@@ -421,27 +421,29 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 
 Дождитесь статуса `healthy`. Откройте [локальный кабинет](http://127.0.0.1:8000/portal), [Swagger](http://127.0.0.1:8000/docs) или [схему](http://127.0.0.1:8000/openapi.json). При изменении переменных выполните `docker compose up -d --force-recreate api`. Для остановки с сохранением тома используйте `docker compose down`.
 
+Для запуска без Docker установите [зависимости](requirements.txt) в виртуальное окружение и из `API/` выполните `python -m uvicorn src.tripflow_api.main:app --host 127.0.0.1 --port 8000`. Передайте настройки через переменные окружения. В этом режиме файл `.env` автоматически не читается.
+
 ## Наблюдение за API
 
 ### Журнал одного аккаунта
 
-В [журнале задач](../docs/api/images/tasks.png) видны операция, ID и время создания. Метка «Завершена» говорит, что обработка закончилась. В примере на снимке задача отправлена без ключа модели. Для проверки успеха расчёта откройте результат. Для поиска с пожеланиями в журнале дополнительно доступны детали разбора и число токенов.
+В [журнале задач](../docs/images/api/tasks.png) видны операция, ID и время создания. Метка «Завершена» говорит, что обработка закончилась. В примере на снимке задача отправлена без ключа модели. Для проверки успеха расчёта откройте результат. Для поиска с пожеланиями в журнале дополнительно доступны детали разбора и число токенов.
 
 ### Метрики и качество выдачи
 
 В [Метриках](https://tripflow-api-x1p5.onrender.com/portal) сравните время по операциям, число внешних вызовов и токены модели. График считает HTTP-запросы, включая опросы. Таблица считает завершённые задачи. Один подбор может вызвать несколько GET. Показатель «Выдано вариантов» отвечает за количество, «Заполненность» — за наличие отдельных полей.
 
-[Открыть отчёт учебного аккаунта](../docs/api/images/metrics.png) · [Фильтры отклонений](../docs/api/images/events.png)
+[Открыть отчёт учебного аккаунта](../docs/images/api/metrics.png) · [Фильтры отклонений](../docs/images/api/events.png)
 
-Для оценки повтора используйте **новый** `taskId` с тем же входом и тем же аккаунтом. Повторный GET старой задачи читает сохранённый результат. Для сравнения проверяйте столбцы «Без кэша» и «Из кэша». Даже при новом расчёте могут работать каталог и кэш отдельных шагов. [Источники и сроки хранения](../docs/api/EXTERNAL_APIS.md) · [Журнал отклонений](../docs/api/PORTAL.md#метрики-и-отклонения)
+Для оценки повтора используйте **новый** `taskId` с тем же входом и тем же аккаунтом. Повторный GET старой задачи читает сохранённый результат. Для сравнения проверяйте столбцы «Без кэша» и «Из кэша». Даже при новом расчёте могут работать каталог и кэш отдельных шагов. [Источники и сроки хранения](../docs/EXTERNAL_APIS.md) · [Журнал отклонений](../docs/PORTAL.md#метрики-и-отклонения)
 
 ### Почему трёх найденных мест иногда мало
 
-<a href="../docs/api/images/events.png"><img align="right" src="../docs/art/metrics-ru.svg" width="365" alt="В трёх карточках заполнено 6 из 12 полей"></a>
+<a href="../docs/images/api/events.png"><img align="right" src="../docs/art/cards/metrics-ru.svg" width="365" alt="В трёх карточках заполнено 6 из 12 полей"></a>
 
 В московском примере найдены **3 из 3** запрошенных мест. Ни у одного нет цены. Адрес, координаты и фотография известны у двух объектов. Это **6 из 12 полей**, то есть заполненность 50% при полной выдаче по количеству. Чтобы воспроизвести проблему, отфильтруйте город и операцию и найдите ID в журнале.
 
-[Как считаются показатели](../docs/api/PORTAL.md#метрики-и-отклонения) · [Реализация метрик](tripflow_api/portal_metrics.py)
+[Как считаются показатели](../docs/PORTAL.md#метрики-и-отклонения) · [Реализация метрик](src/tripflow_api/portal_metrics.py)
 
 <br clear="both">
 
@@ -493,11 +495,11 @@ python -m venv .venv
 | Docker Build Context Directory | `.` |
 | Health Check Path | `/health` |
 
-В **Environment** задайте `DATABASE_URL` из **Internal Database URL** PostgreSQL и ключи обоих поставщиков из [таблицы настроек](#локальный-запуск). При первом запуске с пустой базой задайте данные владельца. Секреты храните в настройках сервиса. [Кабинет и роли](../docs/api/PORTAL.md#заявки-и-роли)
+В **Environment** задайте `DATABASE_URL` из **Internal Database URL** PostgreSQL и ключи обоих поставщиков из [таблицы настроек](#локальный-запуск). При первом запуске с пустой базой задайте данные владельца. Секреты храните в настройках сервиса. [Кабинет и роли](../docs/PORTAL.md#заявки-и-роли)
 
 ## Выпуск новой версии
 
-1. Проверьте `git status -sb`, выполните `git fetch origin`. Определите проверенный коммит в `main` и сравните его с `origin/deploy/api`. Сверьте версию в [main.py](tripflow_api/main.py) и OpenAPI.
+1. Проверьте `git status -sb`, выполните `git fetch origin`. Определите проверенный коммит в `main` и сравните его с `origin/deploy/api`. Сверьте версию в [main.py](src/tripflow_api/main.py) и OpenAPI.
 2. Для согласованного релиза обновите локальную `deploy/api` до `origin/deploy/api` и влейте проверенный коммит отдельным merge. У ветки выпуска могут быть свои коммиты слияния. Перед отправкой сравните итоговое дерево с выбранным релизом.
 3. При автоматической публикации по коммиту отправка в `deploy/api` может запустить сборку. Для подготовки без публикации используйте `[skip render]` в сообщении последнего коммита. Документацию можно оставить только в `main`.
 4. При ручном выпуске проверьте SHA в Render, выберите **Manual Deploy → Deploy latest commit** и дождитесь **Live**. Сверьте `/health`, `info.version` и результаты одного подбора и сметы. В кабинете проверьте журнал и токены.
@@ -508,15 +510,15 @@ python -m venv .venv
 
 Сначала команда проверила, какие сведения можно получить без модели. В [исследовании каталогов](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/data-source-survey/README.md) у 100 объектов Geoapify были адреса и координаты, у 27 — сайты, у трёх — фотографии. Числовых цен и доступности номеров в этой выборке не оказалось. Поэтому в готовом сервисе источник расположения и доказательство цены проверяются отдельно.
 
-Следующий шаг — [веб-поиск через DeepSeek](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/deepseek-web-trip/report.md). В отчёте можно сравнить два запуска, ограничения выдачи и фактический расход на подбор. Текущие этапы проверки цены и повторного использования ответов собраны в [архитектуре](../docs/api/ARCHITECTURE.md).
+Следующий шаг — [веб-поиск через DeepSeek](https://github.com/AndZas/TripFlow/blob/89244c13318d0f052bc3e05c5d1bf0cfbe0eefad/API/docs/research/deepseek-web-trip/report.md). В отчёте можно сравнить два запуска, ограничения выдачи и фактический расход на подбор. Текущие этапы проверки цены и повторного использования ответов собраны в [архитектуре](../docs/ARCHITECTURE.md).
 
 ## Документация
 
 | Задача | Материал |
 |---|---|
-| Проверить подбор в браузере | [Пошаговое руководство по порталу](../docs/api/PORTAL.md) |
-| Подключить клиент | [Контракт](../docs/api/CONTRACT.md) · [Поля и JSON](../docs/api/BACKEND-HANDOFF.md) · [Сценарии](../docs/api/SCENARIOS.md) |
-| Разобраться в реализации | [Архитектура](../docs/api/ARCHITECTURE.md) · [Поставщики и ограничения](../docs/api/EXTERNAL_APIS.md) |
+| Проверить подбор в браузере | [Пошаговое руководство по порталу](../docs/PORTAL.md) |
+| Подключить клиент | [Контракт](../docs/CONTRACT.md) · [Поля и JSON](../docs/BACKEND-HANDOFF.md) · [Сценарии](../docs/SCENARIOS.md) |
+| Разобраться в реализации | [Архитектура](../docs/ARCHITECTURE.md) · [Поставщики и ограничения](../docs/EXTERNAL_APIS.md) |
 | Изучить, как выбирали источники | [Исследования и исторические материалы](../docs/history.md) |
 | Изменить сервис | [Инструкции для агента](AGENTS.md) · [Проверки](#тесты) |
 
@@ -524,10 +526,10 @@ python -m venv .venv
 
 Откройте нужный экран тестового стенда. Цены и счётчики приведены для примера. TripFlow не бронирует номера и билеты.
 
-- **Доступ**　[Вход](../docs/api/images/login.png) · [Кабинет](../docs/api/images/access.png) · [Ключи](../docs/api/images/keys.png)
-- **Конструктор**　[Поездка](../docs/api/images/example.png) · [Настройки](../docs/api/images/builder.png) · [Телефон](../docs/api/images/mobile.png) · [Отели](../docs/api/images/results.png) · [Места](../docs/api/images/places.png) · [Смета](../docs/api/images/budget.png)
-- **Запросы**　[Консоль](../docs/api/images/api-console.png) · [Swagger](../docs/api/images/swagger.png) · [POST](../docs/api/images/swagger-request.png)
-- **Диагностика**　[Задачи](../docs/api/images/tasks.png) · [Метрики](../docs/api/images/metrics.png) · [Отклонения](../docs/api/images/events.png)
+- **Доступ**　[Вход](../docs/images/api/login.png) · [Кабинет](../docs/images/api/access.png) · [Ключи](../docs/images/api/keys.png)
+- **Конструктор**　[Поездка](../docs/images/api/example.png) · [Настройки](../docs/images/api/builder.png) · [Телефон](../docs/images/api/mobile.png) · [Отели](../docs/images/api/results.png) · [Места](../docs/images/api/places.png) · [Смета](../docs/images/api/budget.png)
+- **Запросы**　[Консоль](../docs/images/api/api-console.png) · [Swagger](../docs/images/api/swagger.png) · [POST](../docs/images/api/swagger-request.png)
+- **Диагностика**　[Задачи](../docs/images/api/tasks.png) · [Метрики](../docs/images/api/metrics.png) · [Отклонения](../docs/images/api/events.png)
 
 [↑ К демо](#демо-в-браузере)
 
@@ -535,7 +537,7 @@ python -m venv .venv
 
 <div align="center">
 
-[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.md)
+[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.ru.md)
 
 <a href="../Frontend/README.ru.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.ru.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../MCP/README.ru.md"><img width="116" src="../docs/art/tag-agent.svg" alt="MCP"></a> <a href="../data/README.ru.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 

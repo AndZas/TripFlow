@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский** · [TripFlow](../README.ru.md) · [Демо](#показ-за-минуту) · [Агент](#подключение-агента) · [C#](#подключение-c-вместо-демо)
 
-<a href="../README.ru.md"><img width="100%" src="../docs/art/mcp.svg" alt="TripFlow MCP"></a>
+<a href="../README.ru.md"><img width="100%" src="../docs/art/headers/mcp.svg" alt="TripFlow MCP"></a>
 
 **Соберите черновик и проверьте расходы с помощью агента.**
 
@@ -10,11 +10,11 @@
 
 MCP-сервер позволяет агенту собрать черновик поездки, подобрать варианты и проверить расходы. Агент получает каталог методов через `search` и вызывает их через `execute`. Результат можно открыть в обычном дашборде.
 
-**Стенд на Amvera, если доступен** — [подключение и задание для агента](../docs/mcp/TEACHER.md). В режиме `--live` сервер обращается к опубликованному C# и использует сессию из домашнего каталога. Ключ Python остаётся на backend.
+**Стенд на Amvera, если доступен** — [подключение и задание для агента](../docs/TEACHER.md). В режиме `--live` сервер обращается к опубликованному C# и использует сессию из домашнего каталога. Ключ Python остаётся на backend.
 
 ## От просьбы до личного черновика
 
-<a href="src/server.ts"><picture><source media="(max-width: 640px)" srcset="../docs/art/route-mcp-mobile-ru.svg"><img width="100%" src="../docs/art/route-mcp-ru.svg" alt="Агент находит методы, выполняет JavaScript в QuickJS и сохраняет личный черновик"></picture></a>
+<a href="src/server.ts"><picture><source media="(max-width: 640px)" srcset="../docs/art/flows/route-mcp-mobile-ru.svg"><img width="100%" src="../docs/art/flows/route-mcp-ru.svg" alt="Агент находит методы, выполняет JavaScript в QuickJS и сохраняет личный черновик"></picture></a>
 
 1. **Поиск методов.** Клиент подключается через stdio. [search](src/server.ts) фильтрует доступные сигнатуры. Попробуйте `{"query":"select"}`, чтобы увидеть оба метода выбора без изменения поездки.
 2. **Выполнение.** [Рабочий поток](src/worker.ts) запускает асинхронную функцию в QuickJS. Сервер находит метод, проверяет аргументы по [схеме](src/tripflow.ts) и отправляет HTTP-запрос. Скрипт получает JSON.
@@ -23,9 +23,9 @@ MCP-сервер позволяет агенту собрать черновик
 
 ### Проверка сметы вручную
 
-<a href="src/demo.mjs"><img align="right" src="../docs/art/agent-card-ru.svg" width="365" alt="10–15 июля, трое гостей, смета 77 100 ₽, остаток 42 900 ₽"></a>
+<a href="src/demo.mjs"><img align="right" src="../docs/art/cards/agent-card-ru.svg" width="365" alt="10–15 июля, трое гостей, смета 77 100 ₽, остаток 42 900 ₽"></a>
 
-Троим нужны **три номера на пять ночей** и питание на **шесть дней**. По [ставкам демо](../Frontend/TripFlow/mock/card.ts) проживание стоит 35 250 ₽. Билеты в музей добавят 1 950 ₽. Вход в парк бесплатный.
+Троим нужны **три номера на пять ночей** и питание на **шесть дней**. По [ставкам демо](../Frontend/src/mock/card.ts) проживание стоит 35 250 ₽. Билеты в музей добавят 1 950 ₽. Вход в парк бесплатный.
 
 Питание и транспорт добавят 27 900 ₽. С резервом 12 000 ₽ группа потратит **77 100 ₽** из **120 000 ₽**. В ответе будут `totalRub: 77100` и `remainingRub: 42900`.
 
@@ -35,11 +35,11 @@ MCP-сервер позволяет агенту собрать черновик
 
 Демо использует фиксированный адрес Vite на порту 5173. Для этого сценария запускайте клиент из исходников. Переносная ZIP-сборка для просмотра сайта выбирает свободный порт автоматически.
 
-На подготовленном компьютере откройте [Show-TripFlow.cmd](scripts/Show-TripFlow.cmd) двойным щелчком или выполните `node MCP/src/demo.mjs` из корня проекта. Оставьте окно открытым. На новой машине сначала поставьте Node.js 24 и зависимости из корня проекта.
+На подготовленном компьютере откройте [Show-TripFlow.cmd](src/scripts/Show-TripFlow.cmd) двойным щелчком или выполните `node MCP/src/demo.mjs` из корня проекта. Оставьте окно открытым. На новой машине сначала поставьте Node.js 24 и зависимости из корня проекта.
 
 ```powershell
 npm ci --prefix MCP
-npm ci --prefix Frontend/TripFlow
+npm ci --prefix Frontend
 ```
 
 1. [Демонстрационный клиент](src/demo.mjs) запускает демо сайта, если порт 5173 свободен, и подключается к MCP по stdio. Если порт занят, там должно работать демо TripFlow.
@@ -48,7 +48,7 @@ npm ci --prefix Frontend/TripFlow
 
 ## Зачем нужны всего два инструмента?
 
-<a href="src/worker.ts"><img align="left" src="../docs/art/sandbox-ru.svg" width="350" alt="24 вызова, 45 секунд и 32 МиБ на выполнение"></a>
+<a href="src/worker.ts"><img align="left" src="../docs/art/cards/sandbox-ru.svg" width="350" alt="24 вызова, 45 секунд и 32 МиБ на выполнение"></a>
 
 [Code Mode](https://github.com/AndZas/TripFlow/commit/86e915025d30b8b24aff10c79be85951bf138a53) позволяет найти подходящие методы и вызвать несколько из них в одном скрипте. Например, агент сравнивает цены в рабочем потоке и возвращает одну строку.
 
@@ -84,7 +84,7 @@ async () => {
 
 ## Что останется после остановки скрипта?
 
-<a href="src/tripflow.ts"><img align="right" src="../docs/art/agent-write-ru.svg" width="350" alt="updateCard читает поездку, объединяет поля и отправляет PUT"></a>
+<a href="src/tripflow.ts"><img align="right" src="../docs/art/cards/agent-write-ru.svg" width="350" alt="updateCard читает поездку, объединяет поля и отправляет PUT"></a>
 
 [updateCard](src/tripflow.ts) принимает отдельные поля, а сервер ожидает все параметры. Метод читает карточку, добавляет изменения и отправляет PUT. Если между запросами кто-то поменяет план, его правка может потеряться.
 
@@ -112,7 +112,7 @@ async () => {
 
 <div align="center">
 
-[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.md)
+[Карта проекта](../README.ru.md#как-связаны-сервисы) · [Документация](../docs/README.ru.md)
 
 <a href="../Frontend/README.ru.md"><img width="116" src="../docs/art/tag-frontend.svg" alt="React"></a> <a href="../Backend/README.ru.md"><img width="116" src="../docs/art/tag-dotnet.svg" alt="ASP.NET"></a> <a href="../API/README.ru.md"><img width="116" src="../docs/art/tag-python.svg" alt="FastAPI"></a> <a href="../data/README.ru.md"><img width="116" src="../docs/art/tag-data.svg" alt="JSON"></a>
 

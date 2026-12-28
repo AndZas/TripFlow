@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>TRIP PLAN   /   SERVICES</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#8acfc3"/>
+<stop offset=".54" stop-color="#edf9f2"/>
+<stop offset="1" stop-color="#a4d5ef"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)"/>
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff"/>
+<text x="51" y="63" font-size="17" fill="#115951" font-weight="700" letter-spacing="1.25">TRIP PLAN   /   SERVICES</text>
+<g transform="translate(361 42) scale(0.62)">
+<path d="M3 6l12 -4 13 5 11 -4v30l-11 4 -13 -5 -12 4ZM15 2v30M28 7v30" stroke="#115951" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<path d="M174 109h46v104h-46 M220 161h29" stroke="#115951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<path d="M240 153l9 8 -9 8" stroke="#115951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<rect x="49" y="87" width="125" height="44" rx="10" fill="#dff5c6"/>
+<text x="111" y="116" font-size="21" fill="#174d3e" font-weight="700" text-anchor="middle">React</text>
+<rect x="49" y="191" width="125" height="44" rx="10" fill="#e7dfff"/>
+<text x="111" y="220" font-size="21" fill="#4b3085" font-weight="700" text-anchor="middle">MCP</text>
+<rect x="257" y="134" width="135" height="54" rx="10" fill="#112344"/>
+<text x="325" y="168" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">ASP.NET</text>
+<text x="110" y="167" font-size="18" fill="#51627c" font-weight="500" text-anchor="middle">/api</text>
+</svg>

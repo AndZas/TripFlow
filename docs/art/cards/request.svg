@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="309" viewBox="0 0 440 309" font-family="Arial, Helvetica, sans-serif">
+<title>API polling</title>
+<defs>
+<linearGradient id="wash" x1="0%" y1="0%" x2="100%" y2="84%">
+<stop stop-color="#abb6ff"/>
+<stop offset=".54" stop-color="#ecf4ff"/>
+<stop offset="1" stop-color="#93d7e4"/>
+</linearGradient>
+</defs>
+<rect x="8" y="3" width="424" height="279" rx="29" fill="url(#wash)" />
+<rect x="28" y="22" width="384" height="241" rx="20" fill="#ffffff" />
+<rect x="44" y="40" width="352" height="54" rx="10" fill="#101e3f" />
+<text x="57" y="74" font-size="18" fill="#a6ecd7" font-weight="700" >POST</text>
+<text x="117" y="74" font-size="19" fill="#ffffff" font-weight="600" >/v1/recommendations</text>
+<path d="M65 98V229" fill="none" stroke="#ccd5ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="65" cy="120" r="9" fill="#284dc8" />
+<text x="90" y="127" font-size="21" fill="#101e3f" font-weight="600" >202 Accepted</text>
+<circle cx="65" cy="169" r="9" fill="#284dc8" />
+<text x="90" y="176" font-size="21" fill="#101e3f" font-weight="600" >GET   /v1/tasks/{taskId}</text>
+<circle cx="65" cy="218" r="9" fill="#144b3e" />
+<text x="90" y="225" font-size="21" fill="#144b3e" font-weight="600" >200   completed</text>
+<path d="M357 216l5 5 10 -11" fill="none" stroke="#144b3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
