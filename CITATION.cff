@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use TripFlow in your work, please cite this release."
+type: software
+title: TripFlow
+abstract: >-
+  TripFlow helps groups plan trips on a shared board. Travelers can propose
+  itineraries, compare hotels and activities, estimate costs for the whole
+  group, and vote on their preferred plan.
+
+authors:
+  - given-names: Andrey
+    family-names: Zasimov
+    website: https://github.com/AndZas
+  - given-names: Amir
+    family-names: Abdel-Gani
+    website: https://github.com/am1rch1k
+  - given-names: Vitaly
+    family-names: Loktev
+    website: https://github.com/VitalyLoktev
+
+version: "1.3.1"
+date-released: "2026-12-26"
+commit: bb3a414818194cd71d5c90d72d0b18f81032a06e
+license: MIT
+repository-code: https://github.com/AndZas/TripFlow
+repository-artifact: https://github.com/AndZas/TripFlow/releases/tag/v1.3.1
+url: https://andzas.github.io/TripFlow/
+keywords:
+  - group travel
+  - trip planning
+  - budget estimation
+  - collaborative decision making
