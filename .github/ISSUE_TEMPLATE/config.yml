@@ -1,5 +1,2 @@
+# GitHub adds the private security report link while vulnerability reporting is enabled.
 blank_issues_enabled: true
-contact_links:
-  - name: Report a vulnerability
-    url: https://github.com/AndZas/TripFlow/security/advisories/new
-    about: Share details privately with the repository owner.
