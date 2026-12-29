@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - Frontend/**
+      - docs/art/previews/*.png
       - data/destinations.json
       - API/src/pages/**
       - API/src/tripflow_api/portal_assets/**

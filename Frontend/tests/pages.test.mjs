@@ -1,7 +1,25 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+
+test('Both demos expose distinct link previews before JavaScript runs', async () => {
+  for (const [path, file] of [['', 'planner.png'], ['api/', 'api.png']]) {
+    const dir = new URL('../pages-dist/' + path, import.meta.url)
+    const url = 'https://andzas.github.io/TripFlow/' + path
+    const head = (await readFile(new URL('index.html', dir), 'utf8')).split('</head>')[0]
+    assert.equal(head.match(/name="description"/g)?.length, 1)
+    assert.ok(head.includes(`property="og:url" content="${url}"`))
+    assert.ok(head.includes(`property="og:image" content="${url + file}"`))
+    assert.ok(head.includes(`name="twitter:image" content="${url + file}"`))
+    assert.ok(head.includes('name="twitter:card" content="summary_large_image"'))
+    const png = await readFile(new URL(file, dir))
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    assert.equal(png.readUInt32BE(16), 1280)
+    assert.equal(png.readUInt32BE(20), 640)
+  }
+})
 
 test('Pages runs from a subdirectory, persists a trip and separates demo users', { timeout: 90000 }, async t => {
   const site = await preview({
