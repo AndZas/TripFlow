@@ -1,0 +1,45 @@
+name: "📖 Correct the documentation"
+description: Flag a broken link, unclear step, outdated screenshot or translation error.
+title: "[Docs] "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ![TripFlow · Documentation](https://raw.githubusercontent.com/AndZas/TripFlow/main/docs/art/headers/issue-docs.svg)
+
+        English or Russian is welcome. Можно отвечать по-русски.
+
+        Link to a public page in the [English](https://github.com/AndZas/TripFlow/blob/main/README.md) or [Russian](https://github.com/AndZas/TripFlow/blob/main/README.ru.md) guides. Keep private links and credentials out of examples.
+
+  - type: input
+    id: page
+    attributes:
+      label: Page and section
+      description: Paste a public link or give the file name and heading.
+      placeholder: "Frontend/README.ru.md · Демо на GitHub Pages"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Which version is affected?
+      options:
+        - English
+        - Русский
+        - Both languages
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs correcting?
+      description: Quote the relevant line or explain where you got stuck.
+    validations:
+      required: true
+
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction
+      description: A replacement sentence, working link or tested command is welcome.

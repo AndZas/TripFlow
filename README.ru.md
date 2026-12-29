@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · **Русский** · [Документация](docs/README.ru.md) · [Сайт](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Сообщить об ошибке](https://github.com/AndZas/TripFlow/issues/new/choose)
+[English](README.md) · **Русский** · [Документация](docs/README.ru.md) · [Сайт](https://andzas.github.io/TripFlow/) · [Руководство API](API/README.ru.md) · [Обратная связь](https://github.com/AndZas/TripFlow/issues/new/choose)
 
 <a href="https://andzas.github.io/TripFlow/"><img width="100%" src="docs/art/headers/tripflow.svg" alt="TripFlow"></a>
 

@@ -17,4 +17,4 @@ Some screenshots contain small text. The [project tour](README.md) and [API guid
 
 ## Reporting a barrier
 
-[Open an issue](https://github.com/AndZas/TripFlow/issues/new/choose) with the page, action, device and browser. If relevant, include the zoom level, assistive technology and where focus gets lost. A text description is enough. Remove personal data and invitation links.
+[Report an accessibility barrier](https://github.com/AndZas/TripFlow/issues/new?template=03-accessibility.yml) with the page, action, device and browser. If relevant, include the zoom level, assistive technology and where focus gets lost. A text description is enough. Remove personal data and invitation links.

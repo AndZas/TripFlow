@@ -1,0 +1,77 @@
+name: "🐞 Report a bug"
+description: Reproduce a problem in the planner, API, MCP server or local setup.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ![TripFlow · Bug report](https://raw.githubusercontent.com/AndZas/TripFlow/main/docs/art/headers/issue-bug.svg)
+
+        English or Russian is welcome. Можно отвечать по-русски.
+
+        **This report is public.** Use test data and remove keys, cookies, invitation links and personal details. [Report vulnerabilities privately](https://github.com/AndZas/TripFlow/security/advisories/new).
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Where did the problem appear?
+      options:
+        - Trip planner (React)
+        - Developer portal or API console
+        - Backend (ASP.NET Core)
+        - Python API (FastAPI)
+        - MCP server
+        - Installation or startup
+        - Other or unsure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you run TripFlow?
+      options:
+        - GitHub Pages
+        - Portable ZIP
+        - Local demo from source
+        - Local services or Docker
+        - Hosted service
+        - Other or unsure
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the release or commit if known, your operating system and the browser or runtime.
+      placeholder: "v1.3.1 · Windows 11 · Chrome"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a budget issue, include dates, traveler count and how each price is charged.
+      placeholder: |
+        1. Open the Moscow demo board.
+        2. Choose a hotel for two travelers.
+        3. Ask for more hotels.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: The selected hotel should stay on the card.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: You can attach a cropped screenshot or include an error code. Leave out raw logs.
+    validations:
+      required: true

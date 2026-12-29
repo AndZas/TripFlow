@@ -1,0 +1,49 @@
+name: "💡 Suggest an improvement"
+description: Share a specific idea for an existing TripFlow workflow.
+title: "[Idea] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ![TripFlow · Suggestions](https://raw.githubusercontent.com/AndZas/TripFlow/main/docs/art/headers/issue-idea.svg)
+
+        English or Russian is welcome. Можно отвечать по-русски.
+
+        TripFlow is a completed university project. Ideas are welcome as feedback, but no further releases are planned. Use fictional travelers and keep private links out of your example.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of TripFlow would change?
+      options:
+        - City search and trip settings
+        - Hotels and places
+        - Prices and group budget
+        - Invitations, sharing and voting
+        - API or MCP integration
+        - Setup or offline demo
+        - Other
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Who runs into this problem?
+      description: Describe the goal and what the person has to do today.
+      placeholder: Two friends want to compare the cost of a weekend with a five-night stay.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: For permissions or budgets, show what each of two travelers would see.
+    validations:
+      required: true
+
+  - type: input
+    id: outcome
+    attributes:
+      label: How could someone check the result?
+      placeholder: Both travelers can see the difference in total cost without opening either card.

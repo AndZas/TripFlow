@@ -2,6 +2,8 @@
 
 [Project tour](README.md) · [Open an issue](https://github.com/AndZas/TripFlow/issues/new/choose) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Accessibility](ACCESSIBILITY.md)
 
+TripFlow is a completed university project. You can [report a bug](https://github.com/AndZas/TripFlow/issues/new?template=01-bug.yml), [correct the documentation](https://github.com/AndZas/TripFlow/issues/new?template=02-docs.yml), [report an accessibility barrier](https://github.com/AndZas/TripFlow/issues/new?template=03-accessibility.yml) or [suggest an improvement](https://github.com/AndZas/TripFlow/issues/new?template=04-idea.yml) in English or Russian.
+
 Start with one trip you can reproduce. For example, choose two places, ask for more suggestions and check whether both places stay selected. For a bug fix, describe the expected result and add a test that reproduces the problem.
 
 ## Getting started

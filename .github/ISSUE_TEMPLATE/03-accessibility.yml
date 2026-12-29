@@ -1,0 +1,47 @@
+name: "♿ Report an accessibility barrier"
+description: Describe a problem with the keyboard, screen reader, zoom or layout.
+title: "[Accessibility] "
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ![TripFlow · Accessibility](https://raw.githubusercontent.com/AndZas/TripFlow/main/docs/art/headers/issue-accessibility.svg)
+
+        English or Russian is welcome. Можно отвечать по-русски.
+
+        A text description is enough. Please leave out personal details and invitation links. [Keyboard shortcuts and tested flows](https://github.com/AndZas/TripFlow/blob/main/ACCESSIBILITY.md)
+
+  - type: input
+    id: task
+    attributes:
+      label: Page and task
+      placeholder: Choosing a city in the trip editor
+    validations:
+      required: true
+
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What made the task difficult?
+      description: Describe the action, what happened and where you expected to go next.
+      placeholder: After I close the dialog with Escape, I cannot tell which button has focus.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: Which areas are affected?
+      options:
+        - label: Keyboard or focus
+        - label: Screen reader or accessible names
+        - label: Color or contrast
+        - label: Zoom, text size or narrow screens
+
+  - type: input
+    id: setup
+    attributes:
+      label: Device and browser
+      description: Include zoom level or assistive technology if relevant.
+      placeholder: "Windows 11 · Firefox · 200% zoom"
