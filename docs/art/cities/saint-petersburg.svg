@@ -15,7 +15,7 @@
 <path fill="none" stroke="#193972" stroke-width="3" d="M0 68h68l40-41M252 68h-68l-40-41"/>
 <path fill="#193972" d="M57 78h20l-3 15H60Zm118 0h20l-3 15h-14Z"/>
 <rect y="98" width="252" height="56" fill="#2755a2"/>
-<text x="16" y="134" font-size="21" font-weight="700" fill="#fff">Saint Petersburg</text>
-<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="12" y="134" letter-spacing="-0.6" font-size="23" font-weight="700" fill="#fff">Saint Petersburg</text>
+<path d="M222 133l15-15m-14 0h14v14" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
 </g>
 </svg>

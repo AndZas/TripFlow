@@ -10,7 +10,7 @@
 
 ## Карта городов
 
-Четыре города из [справочника](destinations.json) доступны в подсказках без ключа Geoapify. Нажмите на метку, чтобы узнать ID города и найти место с бесплатным входом в демо.
+[Справочник](destinations.json) подсказывает города даже без ключа Geoapify. Нажмите на метку, чтобы увидеть ID города и пример места со свободным входом в демо.
 
 ```geojson
 {
@@ -18,22 +18,22 @@
   "features": [
     {
       "type": "Feature",
-      "properties": {"Город": "Санкт-Петербург", "ID": "ru-saint-petersburg", "Вход свободный": "Марсово поле", "marker-color": "#2755a2"},
+      "properties": {"Город": "Санкт-Петербург", "ID": "ru-saint-petersburg", "Вход свободный": "Марсово поле"},
       "geometry": { "type": "Point", "coordinates": [30.31413, 59.93863] }
     },
     {
       "type": "Feature",
-      "properties": {"Город": "Москва", "ID": "ru-moscow", "Вход свободный": "Парк «Музеон»", "marker-color": "#116453"},
+      "properties": {"Город": "Москва", "ID": "ru-moscow", "Вход свободный": "Парк «Музеон»"},
       "geometry": { "type": "Point", "coordinates": [37.61781, 55.75204] }
     },
     {
       "type": "Feature",
-      "properties": {"Город": "Нижний Новгород", "ID": "ru-nizhny-novgorod", "Вход свободный": "Парк «Швейцария»", "marker-color": "#b04e25"},
+      "properties": {"Город": "Нижний Новгород", "ID": "ru-nizhny-novgorod", "Вход свободный": "Парк «Швейцария»"},
       "geometry": { "type": "Point", "coordinates": [44.00205, 56.32867] }
     },
     {
       "type": "Feature",
-      "properties": {"Город": "Казань", "ID": "ru-kazan", "Вход свободный": "Парк «Чёрное озеро»", "marker-color": "#684ba2"},
+      "properties": {"Город": "Казань", "ID": "ru-kazan", "Вход свободный": "Парк «Чёрное озеро»"},
       "geometry": { "type": "Point", "coordinates": [49.12214, 55.78874] }
     }
   ]
@@ -42,12 +42,12 @@
 
 <div align="center">
 
-**Выберите город, чтобы открыть места и цены в демо.**
+**Места и цены в демо**
 
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-saint-petersburg"><img width="178" src="../docs/art/cities/saint-petersburg-ru.svg" alt="Санкт-Петербург — места и цены в демо"></a>
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-moscow"><img width="178" src="../docs/art/cities/moscow-ru.svg" alt="Москва — места и цены в демо"></a>
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-nizhny-novgorod"><img width="178" src="../docs/art/cities/nizhny-novgorod-ru.svg" alt="Нижний Новгород — места и цены в демо"></a>
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-kazan"><img width="178" src="../docs/art/cities/kazan-ru.svg" alt="Казань — места и цены в демо"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-saint-petersburg"><img width="150" src="../docs/art/cities/saint-petersburg-ru.svg" alt="Санкт-Петербург — места и цены в демо"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-moscow"><img width="150" src="../docs/art/cities/moscow-ru.svg" alt="Москва — места и цены в демо"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-nizhny-novgorod"><img width="150" src="../docs/art/cities/nizhny-novgorod-ru.svg" alt="Нижний Новгород — места и цены в демо"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-kazan"><img width="150" src="../docs/art/cities/kazan-ru.svg" alt="Казань — места и цены в демо"></a>
 
 </div>
 

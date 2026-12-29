@@ -15,7 +15,7 @@
 <path fill="#793620" d="M0 99V88Q32 78 79 82T166 73Q221 58 252 63v37Z"/>
 <path d="M130 103c-36-16 67-20 27-32-37-11-46 17-3 18s49-14 26-21" fill="none" stroke="#ffd693" stroke-width="4" stroke-linecap="round"/>
 <rect y="98" width="252" height="56" fill="#b04e25"/>
-<text x="16" y="134" font-size="21" font-weight="700" fill="#fff">Nizhny Novgorod</text>
-<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="12" y="134" letter-spacing="-0.6" font-size="23" font-weight="700" fill="#fff">Nizhny Novgorod</text>
+<path d="M222 133l15-15m-14 0h14v14" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
 </g>
 </svg>

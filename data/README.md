@@ -18,22 +18,22 @@ The [starter catalog](destinations.json) suggests these four cities without a Ge
   "features": [
     {
       "type": "Feature",
-      "properties": {"City": "Saint Petersburg", "ID": "ru-saint-petersburg", "Free admission": "Field of Mars", "marker-color": "#2755a2"},
+      "properties": {"City": "Saint Petersburg", "ID": "ru-saint-petersburg", "Free admission": "Field of Mars"},
       "geometry": { "type": "Point", "coordinates": [30.31413, 59.93863] }
     },
     {
       "type": "Feature",
-      "properties": {"City": "Moscow", "ID": "ru-moscow", "Free admission": "Muzeon Park", "marker-color": "#116453"},
+      "properties": {"City": "Moscow", "ID": "ru-moscow", "Free admission": "Muzeon Park"},
       "geometry": { "type": "Point", "coordinates": [37.61781, 55.75204] }
     },
     {
       "type": "Feature",
-      "properties": {"City": "Nizhny Novgorod", "ID": "ru-nizhny-novgorod", "Free admission": "Switzerland Park", "marker-color": "#b04e25"},
+      "properties": {"City": "Nizhny Novgorod", "ID": "ru-nizhny-novgorod", "Free admission": "Switzerland Park"},
       "geometry": { "type": "Point", "coordinates": [44.00205, 56.32867] }
     },
     {
       "type": "Feature",
-      "properties": {"City": "Kazan", "ID": "ru-kazan", "Free admission": "Black Lake Park", "marker-color": "#684ba2"},
+      "properties": {"City": "Kazan", "ID": "ru-kazan", "Free admission": "Black Lake Park"},
       "geometry": { "type": "Point", "coordinates": [49.12214, 55.78874] }
     }
   ]
@@ -42,12 +42,12 @@ The [starter catalog](destinations.json) suggests these four cities without a Ge
 
 <div align="center">
 
-**Choose a city to see demo places and prices in Russian.**
+**Demo places and prices (in Russian)**
 
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-saint-petersburg"><img width="178" src="../docs/art/cities/saint-petersburg.svg" alt="Saint Petersburg · Demo places and prices"></a>
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-moscow"><img width="178" src="../docs/art/cities/moscow.svg" alt="Moscow · Demo places and prices"></a>
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-nizhny-novgorod"><img width="178" src="../docs/art/cities/nizhny-novgorod.svg" alt="Nizhny Novgorod · Demo places and prices"></a>
-<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-kazan"><img width="178" src="../docs/art/cities/kazan.svg" alt="Kazan · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-saint-petersburg"><img width="150" src="../docs/art/cities/saint-petersburg.svg" alt="Saint Petersburg · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-moscow"><img width="150" src="../docs/art/cities/moscow.svg" alt="Moscow · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-nizhny-novgorod"><img width="150" src="../docs/art/cities/nizhny-novgorod.svg" alt="Nizhny Novgorod · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-kazan"><img width="150" src="../docs/art/cities/kazan.svg" alt="Kazan · Demo places and prices"></a>
 
 </div>
 

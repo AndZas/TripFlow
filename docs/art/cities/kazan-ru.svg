@@ -16,7 +16,7 @@
 <path fill="#fff5e0" d="M115 92V76l11-12 11 12v16Zm-10-13v-9h4v9Zm38 0v-9h4v9Z"/>
 <path fill="#684ba2" d="M131 24a8 8 0 1 1-7-13 8 8 0 0 0 7 13Z"/>
 <rect y="98" width="252" height="56" fill="#684ba2"/>
-<text x="16" y="134" font-size="24" font-weight="700" fill="#fff">Казань</text>
-<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="12" y="134" letter-spacing="-0.6" font-size="26" font-weight="700" fill="#fff">Казань</text>
+<path d="M222 133l15-15m-14 0h14v14" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
 </g>
 </svg>
