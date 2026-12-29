@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="154" viewBox="0 0 252 154" font-family="Arial, Helvetica, sans-serif">
+<title>Moscow</title>
+<defs><clipPath id="frame"><rect width="252" height="154" rx="20"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<rect width="252" height="154" fill="#caf0d9"/>
+<circle cx="45" cy="43" r="24" fill="#ffb24c" opacity=".3"/>
+<circle cx="45" cy="43" r="18" fill="#ff9750"/>
+<path stroke="white" opacity=".85" stroke-linecap="round" stroke-width="3" d="M12 43h30m-20 7h27m145-29h29m-19 6h32"/>
+<path fill="#74bda6" d="M0 79Q18 51 59 64T120 61Q150 37 191 58T252 52V100H0Z"/>
+<path fill="#307c69" d="M0 83h252v17H0ZM50 81V62h19v19Zm129 0V61h19v20Z"/>
+<path fill="#103f34" d="M45 62l15-29 14 29Zm129 0 15-29 14 29Z"/>
+<path stroke="#103f34" stroke-width="9" stroke-dasharray="9 6" d="M0 78h252"/>
+<path fill="#103f34" d="M101 99V55h5V42h6l13-27 13 27h6v13h5v44Z"/>
+<path fill="#fff3ca" d="M117 99v-6a8 8 0 0 1 16 0v6ZM110 45h30v5h-30Z"/>
+<circle cx="125" cy="68" r="13" fill="#ffdb83"/>
+<path fill="none" stroke="#103f34" stroke-width="3.5" stroke-linecap="round" d="M125 60v8l6 3"/>
+<path fill="#ed613d" d="M125 3l3 7 8 1-6 5 2 7-7-4-7 4 2-7-6-5 8-1Z"/>
+<rect y="98" width="252" height="56" fill="#116453"/>
+<text x="16" y="134" font-size="24" font-weight="700" fill="#fff">Moscow</text>
+<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</g>
+</svg>

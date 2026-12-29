@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="154" viewBox="0 0 252 154" font-family="Arial, Helvetica, sans-serif">
+<title>Казань</title>
+<defs><clipPath id="frame"><rect width="252" height="154" rx="20"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<rect width="252" height="154" fill="#e1dcff"/>
+<circle cx="45" cy="43" r="24" fill="#ffb24c" opacity=".3"/>
+<circle cx="45" cy="43" r="18" fill="#ff9750"/>
+<path stroke="white" opacity=".85" stroke-linecap="round" stroke-width="3" d="M12 43h30m-20 7h27m145-29h29m-19 6h32"/>
+<path fill="#ac9add" d="M0 85Q25 51 66 65T132 64T195 60T252 57V99H0Z"/>
+<path fill="#735ca9" d="M0 85Q21 61 48 77T90 77T155 76T213 74T252 76V100H0Z"/>
+<path fill="#422f72" d="M69 94V42h10v52Zm104 0V42h10v52ZM89 92V32h9v60Zm65 0V32h9v60Z"/>
+<path fill="#684ba2" d="M66 42l8-27 8 27Zm104 0 8-27 8 27ZM86 32l8-29 7 29Zm65 0 7-29 8 29Z"/>
+<path stroke="#fff5e0" stroke-width="4" d="M67 47h14m90 0h14M87 37h13m52 0h13"/>
+<path fill="#422f72" d="M54 100V87h144v13ZM98 90V61h56v29Z"/>
+<path fill="#684ba2" d="M97 61q0-18 29-34 29 16 29 34Z"/>
+<path fill="#fff5e0" d="M115 92V76l11-12 11 12v16Zm-10-13v-9h4v9Zm38 0v-9h4v9Z"/>
+<path fill="#684ba2" d="M131 24a8 8 0 1 1-7-13 8 8 0 0 0 7 13Z"/>
+<rect y="98" width="252" height="56" fill="#684ba2"/>
+<text x="16" y="134" font-size="24" font-weight="700" fill="#fff">Казань</text>
+<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</g>
+</svg>

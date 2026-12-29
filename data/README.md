@@ -1,6 +1,6 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [City list](destinations.json) · [Rates](#trace-a-rate-back-to-a-spreadsheet)
+**English** · [Русский](README.ru.md) · [TripFlow](../README.md) · [City map](#city-map) · [City list](destinations.json) · [Rates](#trace-a-rate-back-to-a-spreadsheet)
 
 <a href="../README.md"><img width="100%" src="../docs/art/headers/cities.svg" alt="TripFlow · Shared data"></a>
 
@@ -8,7 +8,48 @@
 
 </div>
 
-[destinations.json](destinations.json) supplies suggestions for Moscow, Kazan, Saint Petersburg and Nizhny Novgorod without a Geoapify key. Configured servers can search beyond the starter list.
+## City map
+
+The [starter catalog](destinations.json) suggests these four cities without a Geoapify key. Select a pin to see the city ID and a place with free admission in the demo.
+
+```geojson
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"City": "Saint Petersburg", "ID": "ru-saint-petersburg", "Free admission": "Field of Mars", "marker-color": "#2755a2"},
+      "geometry": { "type": "Point", "coordinates": [30.31413, 59.93863] }
+    },
+    {
+      "type": "Feature",
+      "properties": {"City": "Moscow", "ID": "ru-moscow", "Free admission": "Muzeon Park", "marker-color": "#116453"},
+      "geometry": { "type": "Point", "coordinates": [37.61781, 55.75204] }
+    },
+    {
+      "type": "Feature",
+      "properties": {"City": "Nizhny Novgorod", "ID": "ru-nizhny-novgorod", "Free admission": "Switzerland Park", "marker-color": "#b04e25"},
+      "geometry": { "type": "Point", "coordinates": [44.00205, 56.32867] }
+    },
+    {
+      "type": "Feature",
+      "properties": {"City": "Kazan", "ID": "ru-kazan", "Free admission": "Black Lake Park", "marker-color": "#684ba2"},
+      "geometry": { "type": "Point", "coordinates": [49.12214, 55.78874] }
+    }
+  ]
+}
+```
+
+<div align="center">
+
+**Choose a city to see demo places and prices in Russian.**
+
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-saint-petersburg"><img width="178" src="../docs/art/cities/saint-petersburg.svg" alt="Saint Petersburg · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-moscow"><img width="178" src="../docs/art/cities/moscow.svg" alt="Moscow · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-nizhny-novgorod"><img width="178" src="../docs/art/cities/nizhny-novgorod.svg" alt="Nizhny Novgorod · Demo places and prices"></a>
+<a href="https://andzas.github.io/TripFlow/api/catalog.html#ru-kazan"><img width="178" src="../docs/art/cities/kazan.svg" alt="Kazan · Demo places and prices"></a>
+
+</div>
 
 ## One city, three representations
 
@@ -78,7 +119,7 @@ The snapshot records a certificate verification exception during the original do
 
 ## Add a city
 
-Add a row with a unique ID, a two-letter country code and numeric coordinates. Run `python -m json.tool data/destinations.json` from the repository root. Check latitude and longitude order, rebuild the client and C# app, restart Python and create a test card.
+Add a row with a unique ID, a two-letter country code and numeric coordinates. Run `python -m json.tool data/destinations.json` from the repository root. Update the [map](#city-map) in both READMEs. GeoJSON lists longitude first, then latitude. Rebuild the client and C# app, restart Python and create a test card.
 
 Keep existing IDs stable. Check [React](../Frontend/README.md), [C# search](../Backend/src/DestinationSearch.cs) and the [Python portal](../API/README.md#developer-portal). When adding cities, update the [planner examples](../Frontend/src/mock/card.ts) and [API demo catalog](../API/src/pages/catalog.js).
 

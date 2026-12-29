@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="154" viewBox="0 0 252 154" font-family="Arial, Helvetica, sans-serif">
+<title>Санкт-Петербург</title>
+<defs><clipPath id="frame"><rect width="252" height="154" rx="20"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<rect width="252" height="154" fill="#c9e8ff"/>
+<circle cx="45" cy="43" r="24" fill="#ffb24c" opacity=".3"/>
+<circle cx="45" cy="43" r="18" fill="#ff9750"/>
+<path stroke="white" opacity=".85" stroke-linecap="round" stroke-width="3" d="M12 43h30m-20 7h27m145-29h29m-19 6h32"/>
+<path fill="#749cd3" d="M0 75h25V57h10v-9h8v9h15v14h31v-9h50v-7h10v8h31V52h17v-6h10v6h18v20h27v23H0Z"/>
+<path fill="#3769ac" d="M148 81V52h5V40h4l4-34 4 34h4v12h5v29Z"/>
+<path fill="#ffedac" d="M159 51v-7h4v7Z"/>
+<path fill="#75b1e6" d="M0 80h252v23H0Z"/>
+<path stroke="#e1faff" stroke-width="2.5" stroke-linecap="round" d="M7 92h23m54 2h30m11-7h27m29 7h30m19-7h16"/>
+<path fill="#193972" d="M0 73h71l41-42 5 5-43 49H60Q44 72 26 85H0Zm252 0h-71l-41-42-5 5 43 49h14q16-13 34 0h26Z"/>
+<path fill="none" stroke="#193972" stroke-width="3" d="M0 68h68l40-41M252 68h-68l-40-41"/>
+<path fill="#193972" d="M57 78h20l-3 15H60Zm118 0h20l-3 15h-14Z"/>
+<rect y="98" width="252" height="56" fill="#2755a2"/>
+<text x="16" y="134" font-size="21" font-weight="700" fill="#fff">Санкт-Петербург</text>
+<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</g>
+</svg>

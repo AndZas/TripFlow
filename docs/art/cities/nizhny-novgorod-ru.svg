@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="154" viewBox="0 0 252 154" font-family="Arial, Helvetica, sans-serif">
+<title>Нижний Новгород</title>
+<defs><clipPath id="frame"><rect width="252" height="154" rx="20"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<rect width="252" height="154" fill="#ffe4c5"/>
+<circle cx="45" cy="43" r="24" fill="#ffb24c" opacity=".3"/>
+<circle cx="45" cy="43" r="18" fill="#ff9750"/>
+<path stroke="white" opacity=".85" stroke-linecap="round" stroke-width="3" d="M12 43h30m-20 7h27m145-29h29m-19 6h32"/>
+<path fill="#f3a268" d="M0 83Q55 82 90 60T181 57T252 52V100H0Z"/>
+<path fill="#d37040" d="M0 91Q45 57 98 68T176 58T252 68V100H0Z"/>
+<path fill="#a14a2a" d="M0 98V79l97-12V38h32v24l66-20v-9h25v18l32 3v46Z"/>
+<path stroke="#a14a2a" stroke-dasharray="7 5" stroke-width="9" d="M0 77l95-12m32-5 68-20m23 9 34 3"/>
+<path fill="#793620" d="M87 42l26-30 26 30Zm101-8 19-23 20 23Z"/>
+<path fill="#ffe4c5" d="M105 48h5v9h-5Zm11 0h5v9h-5Zm84-9h5v8h-5Zm10 0h5v8h-5Z"/>
+<path fill="#793620" d="M0 99V88Q32 78 79 82T166 73Q221 58 252 63v37Z"/>
+<path d="M130 103c-36-16 67-20 27-32-37-11-46 17-3 18s49-14 26-21" fill="none" stroke="#ffd693" stroke-width="4" stroke-linecap="round"/>
+<rect y="98" width="252" height="56" fill="#b04e25"/>
+<text x="16" y="134" font-size="21" font-weight="700" fill="#fff">Нижний Новгород</text>
+<path d="M218 134l16-16m-15 0h15v15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</g>
+</svg>
