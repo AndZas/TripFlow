@@ -91,6 +91,12 @@ function PrivateLayout() {
   </>
 }
 
+// GitHub Pages cannot see the fragment of a broken planner link.
+function MissingPagesRoute() {
+  useEffect(() => window.location.replace('./404.html'), [])
+  return <a href="./404.html">Страница не найдена</a>
+}
+
 const Router = isPages ? HashRouter : BrowserRouter
 
 createRoot(document.getElementById('root')!).render(
@@ -106,8 +112,9 @@ createRoot(document.getElementById('root')!).render(
         {!isMockApi && <Route path="/dashboards/demo" element={<DemoDashboard />} />}
         <Route path="/dashboards/:id" element={<Dashboard />} />
         <Route path="/join/:token" element={<JoinDashboard />} />
-        <Route path="*" element={<><h1>Страница не найдена</h1><Link to="/dashboards">Мои дашборды</Link></>} />
+        {!isPages && <Route path="*" element={<><h1>Страница не найдена</h1><Link to="/dashboards">Мои дашборды</Link></>} />}
       </Route>
+      {isPages && <Route path="*" element={<MissingPagesRoute />} />}
     </Routes>
   </Router>,
 )

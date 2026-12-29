@@ -9,7 +9,7 @@ export default defineConfig(({ command, mode }) => ({
   // One city index serves both the planner and the static portal.
   build: mode === 'pages' ? {
     rollupOptions: {
-      input: { index: 'index.html', cities: 'src/mock/pagesCities.ts' },
+      input: { index: 'index.html', notFound: '404.html', cities: 'src/mock/pagesCities.ts' },
       preserveEntrySignatures: 'strict',
       output: { entryFileNames: entry => entry.name === 'cities' ? 'cities.js' : 'assets/[name]-[hash].js' },
     },

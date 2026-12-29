@@ -129,6 +129,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory pages-dist
 
 Open the [planner](http://127.0.0.1:8000/) and [API sandbox](http://127.0.0.1:8000/api/). Relative URLs and HashRouter support a subdirectory. [Pages](../.github/workflows/pages.yml) runs [planner tests](tests/pages.test.mjs) and [portal tests](tests/api-pages.test.mjs) and publishes both interfaces from `main`. [Simulator internals](../API/src/pages/README.md)
 
+GitHub Pages serves [404.html](404.html) for missing paths under `/TripFlow/` and `/TripFlow/api/`. The portal variant puts the API link first. Unknown planner routes after `#/` open the same page in the browser. Python’s local server uses its own error page, so open [the preview](http://127.0.0.1:8000/404.html) directly.
+
 ---
 
 <div align="center">

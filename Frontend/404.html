@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>404 · Страница не найдена — TripFlow</title>
+  <link rel="icon" href="/TripFlow/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ink: #103f34;
+      --muted: #38594e;
+      --paper: #fffdf2;
+      --sky: linear-gradient(#cfece4, #faf5d8 56%, #ffe1a3 80%);
+      --sun: #ff9950;
+      --snow: #fffde9;
+      --far: #9dcbb1;
+      --peak: #5da796;
+      --shade: #388477;
+      --hill: #216452;
+      --lake: #90d4bc;
+      --pine: #144e42;
+      --near: #0a362f;
+      --windows: #113d39;
+    }
+    :root.api {
+      --ink: #f7fbff;
+      --muted: #d3e2ff;
+      --paper: #142960;
+      --sky: linear-gradient(#101f46, #213e83 55%, #647fc5 82%);
+      --sun: #ffedb4;
+      --snow: #c7e9f9;
+      --far: #668ec7;
+      --peak: #396eaf;
+      --shade: #244e91;
+      --hill: #193969;
+      --lake: #417dba;
+      --pine: #122e5d;
+      --near: #081c3e;
+      --windows: #ffdf86;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--sky);
+    }
+    header, a, nav { display: flex; align-items: center }
+    header {
+      width: min(100%, 90rem);
+      margin: auto;
+      padding: clamp(1rem, 3vw, 2rem) clamp(1.25rem, 5vw, 4rem);
+      justify-content: space-between;
+    }
+    a {
+      gap: .55rem;
+      min-height: 44px;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 650;
+      border-radius: .7rem;
+    }
+    a:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px }
+    header a:hover { text-decoration: underline; text-underline-offset: .25em }
+    .brand { font-size: 1.4rem; font-weight: 800; letter-spacing: -.05em }
+    .brand svg { width: 2.4rem; height: 2.4rem }
+    .github { font-size: .95rem }
+    main {
+      text-align: center;
+      align-self: center;
+      position: relative;
+      z-index: 1;
+      padding: clamp(1rem, 3vh, 3rem) 1rem 0;
+    }
+    .code {
+      display: block;
+      width: min(100%, clamp(32rem, 80vh, 54rem));
+      margin: 0 auto;
+      overflow: visible;
+    }
+    h1 {
+      font: 400 clamp(2.1rem, min(5.2vw, 7vh), 4.65rem)/1.08 Georgia, "Times New Roman", serif;
+      letter-spacing: -.045em;
+      margin: .35em 0 .22em;
+      text-wrap: balance;
+    }
+    p {
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.18rem);
+      margin: 0;
+      text-wrap: balance;
+    }
+    nav {
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .8rem;
+      margin-top: clamp(1.35rem, 3.6vh, 2.25rem);
+    }
+    nav a {
+      justify-content: center;
+      background: var(--paper);
+      border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+      padding: .8rem 1.3rem;
+      font-weight: 700;
+    }
+    nav a:first-child { background: var(--ink); color: var(--paper); border-color: transparent }
+    .api nav a:first-child { background: #a4eddc }
+    nav a:hover { box-shadow: 0 4px 14px #0e29462e; transform: translateY(-2px) }
+    nav svg, .github svg {
+      width: 1.25rem; height: 1.25rem;
+      fill: none; stroke: currentColor; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .landscape {
+      position: relative;
+      overflow: hidden;
+      height: min(25vw, max(12rem, 39vh));
+      margin-top: clamp(-6rem, -8vh, -2rem);
+    }
+    .landscape svg {
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .api .day, :root:not(.api) .night { display: none }
+    @media (max-width: 58rem) {
+      .landscape { margin-top: 1rem; height: max(11rem, 25vw) }
+      .landscape svg { width: max(100%, 44rem) }
+    }
+    @media (max-width: 38rem) {
+      .landscape { --scene: clamp(11rem, 53vw, 15rem); height: var(--scene) }
+      .landscape svg { width: calc(4 * var(--scene)) }
+      .sun { transform: translate(1060px, 144px) }
+      .traveler { transform: translate(558px, 366px) scale(1.3) }
+      .train { transform: translate(693px, 277px) }
+    }
+    @media (max-width: 35rem) {
+      .code { width: 100% }
+      h1 { font-size: clamp(1.85rem, 8.6vw, 2.8rem) }
+      nav { flex-direction: column; gap: .7rem }
+      nav a { width: min(100%, 18rem); padding: .7rem 1rem }
+    }
+    @media (max-height: 31rem) and (min-width: 36rem) {
+      header { padding-block: .4rem }
+      main { padding-top: 0 }
+      .code { width: 20rem }
+      h1 { font-size: 2rem }
+      nav { margin-top: 1rem }
+      .landscape { height: 9rem; margin-top: -.5rem }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      nav a { transition: transform .18s, box-shadow .18s }
+      .needle { animation: settle 1.8s ease-in-out }
+      @keyframes settle {
+        0% { transform: rotate(-100deg) }
+        53% { transform: rotate(20deg) }
+        80% { transform: rotate(-8deg) }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/TripFlow/">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="currentColor"/>
+        <g stroke="var(--paper)" fill="none" stroke-width="1.8" stroke-linejoin="round">
+          <circle cx="20" cy="20" r="11"/>
+          <path d="m25 15-3 7-7 3 3-7Z"/>
+        </g>
+      </svg>
+      TripFlow
+    </a>
+    <a class="github" href="https://github.com/AndZas/TripFlow">
+      GitHub
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <svg class="code" viewBox="0 0 800 200" fill="currentColor" role="img" aria-label="Ошибка 404">
+      <defs>
+        <path id="four" fill-rule="evenodd" d="M77 0H120V104H143V137H120V174H80V137H0V107ZM80 47 39 104H80Z"/>
+        <path id="spark" d="M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12Z"/>
+      </defs>
+      <use href="#four" x="143" y="13"/>
+      <use href="#four" x="514" y="13"/>
+      <g transform="translate(400 100)">
+        <circle r="95"/>
+        <circle r="82" fill="var(--paper)"/>
+        <circle r="71" fill="none" stroke="currentColor" stroke-width="9" stroke-dasharray="2 7.294" opacity=".55"/>
+        <path d="M0-78V-59M0 78V59M-78 0H-59M78 0H59" stroke="currentColor" stroke-width="5"/>
+        <g class="needle">
+          <path d="M48-48 18 18-48 48-18-18Z"/>
+          <path d="M48-48 18 18-18-18Z" fill="#ff7645"/>
+          <circle r="10" fill="var(--paper)" stroke="currentColor" stroke-width="5"/>
+        </g>
+      </g>
+      <path d="M129 144C71 167 26 113 72 88S110 156 51 142Q24 136 9 109M671 104C731 106 708 20 669 45S699 99 751 48"
+            stroke="currentColor" stroke-width="2.6" stroke-dasharray="5 9" stroke-linecap="round" fill="none" opacity=".7"/>
+      <g transform="translate(765 35) rotate(-35)">
+        <path d="M-11-5H1L-12-28H-4L15-5H31Q44 0 31 5H15L-4 28H-12L1 5H-11L-18 12H-24L-21 0-24-12H-18Z"/>
+      </g>
+      <use href="#spark" transform="translate(102 30)"/>
+      <use href="#spark" transform="translate(20 61) scale(.6)"/>
+      <use href="#spark" transform="translate(306 177) scale(.7)"/>
+      <use href="#spark" transform="translate(507 20) scale(.65)"/>
+      <use href="#spark" transform="translate(738 150)"/>
+      <use href="#spark" transform="translate(683 174) scale(.55)"/>
+    </svg>
+    <h1>Сбились с маршрута</h1>
+    <p>Такой страницы нет. Куда отправимся?</p>
+    <nav aria-label="Выберите раздел TripFlow">
+      <a href="/TripFlow/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg>
+        В планировщик
+      </a>
+      <a id="portal" href="/TripFlow/api/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+        В кабинет API
+      </a>
+    </nav>
+  </main>
+
+  <div class="landscape" aria-hidden="true">
+    <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <path id="fir" d="M0-110-13-68-7-72-21-38-11-43-28-9-4-14V0H4V-14L28-9 11-43 21-38 7-72 13-68Z"/>
+        <g id="grove">
+          <use href="#fir" transform="translate(0 3) scale(.8)"/>
+          <use href="#fir" transform="translate(34 -5) scale(1.13)"/>
+          <use href="#fir" transform="translate(65 4) scale(.55)"/>
+          <use href="#fir" transform="translate(88 0) scale(.9)"/>
+        </g>
+        <pattern id="forest" patternUnits="userSpaceOnUse" width="146" height="135">
+          <use href="#grove" transform="translate(22 125)" fill="var(--near)"/>
+          <use href="#fir" transform="translate(135 118) scale(.5)" fill="var(--near)"/>
+        </pattern>
+        <g id="arch" fill="var(--near)">
+          <path d="M0 0H120V120H111V64A51 51 0 0 0 9 64V120H0Z"/>
+          <path d="M0 0H120" stroke="var(--near)" stroke-width="13"/>
+        </g>
+        <g id="car">
+          <rect width="92" height="32" rx="4" fill="#fff5ce"/>
+          <path d="M0 20H92V28H0Z" fill="#ff7548"/>
+          <path d="M7 10H88" stroke="var(--windows)" stroke-width="10" stroke-dasharray="11 5"/>
+        </g>
+        <mask id="moon">
+          <circle r="80" fill="white"/>
+          <circle cx="32" cy="-26" r="69" fill="black"/>
+        </mask>
+      </defs>
+
+      <!-- Sky and snow line -->
+      <g class="sun" transform="translate(1276 112)" fill="var(--sun)">
+        <circle r="105" opacity=".18"/>
+        <circle class="day" r="82"/>
+        <circle class="night" r="80" mask="url(#moon)"/>
+      </g>
+      <g class="night" fill="#ffeeba">
+        <use href="#spark" transform="translate(220 91)"/>
+        <use href="#spark" transform="translate(372 48) scale(.65)"/>
+        <use href="#spark" transform="translate(1088 103) scale(.7)"/>
+        <use href="#spark" transform="translate(1430 44)"/>
+        <use href="#spark" transform="translate(1375 122) scale(.6)"/>
+      </g>
+      <path d="M55 91h168m-84-15h133m-59-15h102m38 80h141m-97-15h138m535-48h93m-58 15h121m228-17h115m-69-16h97"
+            stroke="var(--snow)" opacity=".55" fill="none" stroke-width="6" stroke-linecap="round"/>
+      <path fill="var(--far)" d="M-180 170 0 84 164 161 284 92 388 177 495 143 746 239 947 164 986 174 1149 90 1258 173 1460 91 1670 151V297H-180Z"/>
+      <path fill="var(--snow)" d="M205 137 284 92 344 141 300 123 287 137 270 119ZM1065 134 1149 90 1215 140 1166 121 1150 142 1133 118Z"/>
+      <path fill="var(--peak)" d="M-140 201 0 135 126 36 201 107 239 124 290 174 348 137 425 198 477 184 691 270H-140ZM731 272 1035 162 1087 188 1194 132 1221 144 1355 69 1437 148 1600 57 1780 158V285Z"/>
+      <path fill="var(--snow)" d="M45 100 126 36 201 107 239 124 262 148 190 120 165 136 149 95 110 133 102 87ZM1249 128 1355 69 1437 148 1391 125 1369 147 1347 112 1311 139 1308 115Z"/>
+      <path fill="var(--shade)" d="M126 36 201 107 239 124 290 174 406 233 253 197 149 95 110 133ZM1355 69 1437 148 1327 207 1369 147 1347 112 1311 139Z"/>
+      <path fill="var(--hill)" d="M-170 202L0 123Q115 185 247 170T524 232L700 272H-170ZM866 275Q1040 192 1156 211T1414 166L1600 84 1730 166V275Z"/>
+
+      <!-- Lake, bridge and train -->
+      <path fill="var(--lake)" d="M0 268H1600V400H0Z"/>
+      <path fill="none" stroke="var(--snow)" stroke-linecap="round" stroke-width="3" opacity=".52"
+            d="M438 283h66m40 0h91m12 13h92m110-13h112m36 13h54m12-13h102m-486 80h122m16-13h100m24 24h66m-352 11h127m301-27h72"/>
+      <path fill="var(--pine)" d="M-80 212L0 183Q256 126 540 289L418 317 680 400H-80ZM1700 167L1600 116Q1415 146 1198 261L1083 293 1224 309 995 400H1700Z"/>
+      <g fill="var(--pine)">
+        <use href="#grove" transform="translate(56 196) scale(1.2)"/>
+        <use href="#grove" transform="translate(366 249) scale(.65)"/>
+        <use href="#grove" transform="translate(448 276) scale(.47)"/>
+        <use href="#grove" transform="translate(1160 286) scale(.53)"/>
+        <use href="#grove" transform="translate(1323 216) scale(.8)"/>
+        <use href="#grove" transform="translate(1460 175) scale(1.2)"/>
+      </g>
+      <g transform="translate(380 318)">
+        <use href="#arch"/><use href="#arch" x="120"/><use href="#arch" x="240"/>
+        <use href="#arch" x="360"/><use href="#arch" x="480"/><use href="#arch" x="600"/>
+        <use href="#arch" x="720"/>
+      </g>
+      <g class="train" transform="translate(666 277)">
+        <path d="M6 33H357" stroke="var(--near)" stroke-width="6"/>
+        <use href="#car"/><use href="#car" x="95"/><use href="#car" x="190"/>
+        <g transform="translate(285 0)">
+          <path fill="#fff5ce" d="M0 0H42Q56 0 68 10L88 26Q93 32 77 32H0Z"/>
+          <path fill="#ff7548" d="M0 20H80L89 28H0Z"/>
+          <path fill="var(--windows)" d="M7 5H18V15H7ZM23 5H34V15H23ZM48 5H60L73 16H57Z"/>
+        </g>
+      </g>
+      <g fill="var(--near)">
+        <path d="M-4000 0H-310V135H-4000ZM1870 0H5600V135H1870Z" fill="url(#forest)"/>
+        <path d="M-4000 83H-350L0 236Q161 290 314 282T656 400H-4000ZM5600 83H1900L1600 193Q1433 224 1288 290T1010 400H5600Z"/>
+        <use href="#grove" transform="translate(-348 175) scale(1.3)"/>
+        <use href="#grove" transform="translate(-209 189) scale(1.45)"/>
+        <use href="#grove" transform="translate(-87 231) scale(1.25)"/>
+        <use href="#grove" transform="translate(15 287) scale(2.2)"/>
+        <use href="#grove" transform="translate(220 317) scale(1.1)"/>
+        <use href="#grove" transform="translate(522 376) scale(.65)"/>
+        <use href="#grove" transform="translate(1095 399) scale(.92)"/>
+        <use href="#grove" transform="translate(1190 360) scale(1.13)"/>
+        <use href="#grove" transform="translate(1322 320) scale(1.6)"/>
+        <use href="#grove" transform="translate(1470 301) scale(2.35)"/>
+        <use href="#grove" transform="translate(1630 207) scale(1.65)"/>
+        <use href="#grove" transform="translate(1795 139) scale(1.15)"/>
+      </g>
+
+      <!-- A traveler checking the map -->
+      <g class="traveler" transform="translate(433 323)">
+        <path d="M-102-11Q-37-23 42-9L86 13H-97Z" fill="var(--near)"/>
+        <path d="M-17 0l6-41h21L17 0m-34 0h8M14 0h10" stroke="#132b39" stroke-width="9" stroke-linecap="round"/>
+        <path d="M-23-33l3-40q23-15 38 1l14 24-17 11v9Z" fill="#ffd47a"/>
+        <circle cy="-88" r="17" fill="#182f39"/>
+        <path d="M-19-88q0-26 20-26t20 23Z" fill="#ff7145"/>
+        <path d="M-20-89l42-4" stroke="#ffa958" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-19-75q21 6 36-4" fill="none" stroke="#e65e36" stroke-width="8" stroke-linecap="round"/>
+        <rect x="-26" y="-70" width="36" height="45" rx="11" fill="#cd4f31"/>
+        <rect x="-22" y="-51" width="28" height="20" rx="5" fill="#ff8950"/>
+        <path fill="#fff6d5" d="M21-67l14-6 13 3 12-6 5 31-13 6-14-3-13 5Z"/>
+        <path fill="#a4dbc3" d="M35-73l13 3 4 31-14-3Z"/>
+        <path fill="none" stroke="#246759" stroke-dasharray="4 3" stroke-width="2" d="M28-49q5-13 14-8t13-10"/>
+        <path d="M-62-28v-11h14v11" fill="none" stroke="#ffe0a6" stroke-width="3"/>
+        <rect x="-76" y="-31" width="42" height="29" rx="5" fill="#ed9043"/>
+        <path d="M-67-31v29m23 0v-29" stroke="#92422b" stroke-width="4"/>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    // GitHub Pages serves this same document at every missing path in the project.
+    const sections = document.querySelector('nav')
+    const portal = document.getElementById('portal')
+    // The local static preview serves pages-dist at the origin root.
+    if (location.pathname === '/404.html') {
+      document.querySelectorAll('a[href="/TripFlow/"]').forEach(link => { link.href = '/' })
+      portal.href = '/api/'
+    }
+    if (location.pathname.startsWith(portal.pathname)) {
+      document.documentElement.classList.add('api')
+      sections.prepend(portal)
+    }
+  </script>
+</body>
+</html>

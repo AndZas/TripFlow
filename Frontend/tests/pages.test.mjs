@@ -21,6 +21,48 @@ test('Both demos expose distinct link previews before JavaScript runs', async ()
   }
 })
 
+test('Missing Pages paths lead back to the planner and the API portal', { timeout: 45000 }, async t => {
+  const live = process.env.TRIPFLOW_TEST_PUBLISHED_PAGES === '1'
+  const site = await preview({
+    configFile: false, base: '/TripFlow/', appType: 'mpa', build: { outDir: 'pages-dist' },
+    preview: { host: '127.0.0.1', port: 0 },
+  })
+  t.after(() => site.close())
+  const base = live ? 'https://andzas.github.io/TripFlow/' : site.resolvedUrls.local[0]
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  page.setDefaultTimeout(8000)
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  if (!live) {
+    // Vite preview has no custom error document. Emulate only the two missing requests.
+    await page.route('**/missing/example.html', route => route.fulfill({
+      status: 404, contentType: 'text/html; charset=utf-8', path: 'pages-dist/404.html',
+    }))
+  }
+  const heading = page.getByRole('heading', { name: 'Сбились с маршрута' })
+  for (const [prefix, width] of [['', 1280], ['api/', 390]]) {
+    await page.setViewportSize({ width, height: 800 })
+    const target = base + prefix + 'missing/example.html'
+    assert.equal((await page.goto(target)).status(), 404)
+    assert.equal(page.url(), target)
+    await heading.waitFor()
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    const links = page.getByRole('navigation').getByRole('link')
+    assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.href)),
+      prefix ? [base + 'api/', base] : [base, base + 'api/'])
+    await links.first().focus()
+    await page.keyboard.press('Enter')
+    if (prefix) await page.locator('#access .demo-banner').waitFor()
+    else await page.getByRole('heading', { name: 'Вход' }).waitFor()
+  }
+  await page.goto(base + '#/missing/route')
+  await heading.waitFor()
+  assert.equal(page.url(), base + '404.html')
+  assert.deepEqual(errors, [])
+})
+
 test('Pages runs from a subdirectory, persists a trip and separates demo users', { timeout: 90000 }, async t => {
   const site = await preview({
     configFile: false, base: '/TripFlow/', appType: 'mpa', build: { outDir: 'pages-dist' },
